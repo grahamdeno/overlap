@@ -49,8 +49,8 @@ struct TodayView: View {
                 }
             }
             .refreshable { await model.refreshAsync() }
-            .sheet(item: $trying) { m in
-                ScrubSheet(meeting: m)
+            .fullScreenCover(item: $trying) { m in
+                FindTimeSheet(meeting: m)
             }
             .sheet(item: $placing) { p in
                 PersonEditor(person: p)
@@ -85,6 +85,7 @@ struct TodayView: View {
     private func card(_ m: Meeting) -> some View {
         MeetingCard(meeting: m,
                     insight: Insights.insight(for: m, people: model.people, me: me, clock: clock),
+                    me: me,
                     clock: clock,
                     isPast: m.end < .now,
                     onTry: { trying = m },

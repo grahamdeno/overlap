@@ -8,6 +8,8 @@ struct DayBand: View {
     let day: Date
     /// 0...1 across your day.
     let marker: Double
+    /// Hours this person shares with you, drawn as amber windows.
+    var shared: [TimeRange] = []
 
     var body: some View {
         let flags = workFlags
@@ -24,6 +26,15 @@ struct DayBand: View {
         }
         .overlay {
             GeometryReader { geo in
+                ForEach(shared, id: \.self) { r in
+                    let a = Shared.fraction(r.start, day: day, fromMinute: 0, toMinute: 1440)
+                    let b = Shared.fraction(r.end, day: day, fromMinute: 0, toMinute: 1440)
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(Theme.sharedFill)
+                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(Theme.sharedEdge, lineWidth: 2))
+                        .frame(width: max(4, geo.size.width * (b - a)), height: 20)
+                        .offset(x: geo.size.width * a, y: -3)
+                }
                 let x = max(5, min(geo.size.width - 5, geo.size.width * marker))
                 RoundedRectangle(cornerRadius: 1)
                     .fill(Theme.ink)
@@ -77,6 +88,7 @@ struct DayBandAxis: View {
 
 struct PersonRow: View {
     let participant: Participant
+    let me: Participant
     let date: Date
     let day: Date
     let marker: Double
@@ -87,7 +99,8 @@ struct PersonRow: View {
         let offset = TimeMath.offsetMinutes(of: participant.timeZone, from: .current, at: date)
         let shift = TimeMath.dayShift(date, tz: participant.timeZone, base: .current)
         let time = clock.time(date, in: participant.timeZone)
-        VStack(alignment: .leading, spacing: 10) {
+        let shared: [TimeRange] = participant.isMe ? [] : Shared.ranges([participant, me], day: day)
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 12) {
                 StageBadge(stage: stage)
                 VStack(alignment: .leading, spacing: 2) {
@@ -122,7 +135,8 @@ struct PersonRow: View {
                     }
                 }
             }
-            DayBand(participant: participant, day: day, marker: marker)
+            DayBand(participant: participant, day: day, marker: marker, shared: shared)
+            SharedLine(isMe: participant.isMe, shared: shared, myStart: me.workStart, myEnd: me.workEnd, clock: clock, day: day)
         }
         .card()
         .accessibilityElement(children: .ignore)
@@ -135,6 +149,39 @@ struct PersonRow: View {
         s += ". \(stage.word)."
         if !participant.isMe { s += " \(TimeMath.offsetWords(offset).capitalizedFirst) of you." }
         return s
+    }
+}
+
+/// The words under a band, so shared hours never depend on color.
+struct SharedLine: View {
+    let isMe: Bool
+    let shared: [TimeRange]
+    let myStart: Int
+    let myEnd: Int
+    let clock: Clock
+    let day: Date
+
+    var body: some View {
+        HStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 3)
+                .fill(isMe ? Theme.ink : (shared.isEmpty ? Color.clear : Theme.sharedFill))
+                .overlay(RoundedRectangle(cornerRadius: 3).stroke(isMe ? Theme.ink : (shared.isEmpty ? Theme.muted : Theme.sharedEdge), lineWidth: 1.5))
+                .frame(width: 10, height: 10)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(isMe ? Theme.muted : (shared.isEmpty ? Theme.muted : Theme.sharedInk))
+        }
+    }
+
+    private var text: String {
+        if isMe {
+            let a = day.addingTimeInterval(TimeInterval(myStart * 60))
+            let b = day.addingTimeInterval(TimeInterval(myEnd * 60))
+            return "Your hours: \(clock.time(a)) to \(clock.time(b))"
+        }
+        if shared.isEmpty { return "No shared working hours" }
+        return "Shared with you: \(Shared.text(shared, clock: clock)) · \(Shared.length(shared))"
     }
 }
 

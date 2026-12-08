@@ -226,3 +226,61 @@ enum ClockChanges {
         return out.sorted { $0.text < $1.text }
     }
 }
+
+/// A stretch of time on your clock.
+struct TimeRange: Hashable {
+    let start: Date
+    let end: Date
+    var minutes: Int { Int(end.timeIntervalSince(start) / 60) }
+}
+
+enum Shared {
+    /// Where every participant is inside working hours, on your day, in half-hour steps
+    /// between `fromMinute` and `toMinute` after your midnight.
+    static func ranges(_ participants: [Participant], day: Date, fromMinute: Int = 0, toMinute: Int = 1440,
+                       step: Int = 30) -> [TimeRange] {
+        guard !participants.isEmpty else { return [] }
+        let start = Calendar.current.startOfDay(for: day)
+        var out: [TimeRange] = []
+        var runStart: Date? = nil
+        var m = fromMinute
+        while m < toMinute {
+            let slot = start.addingTimeInterval(TimeInterval(m * 60))
+            let mid = slot.addingTimeInterval(TimeInterval(step * 30))
+            let allIn = participants.allSatisfy { TimeMath.stage(for: $0, at: mid).kind == .work }
+            if allIn, runStart == nil { runStart = slot }
+            if !allIn, let s = runStart {
+                out.append(TimeRange(start: s, end: slot))
+                runStart = nil
+            }
+            m += step
+        }
+        if let s = runStart { out.append(TimeRange(start: s, end: start.addingTimeInterval(TimeInterval(toMinute * 60)))) }
+        return out
+    }
+
+    /// How many participants are in working hours at a moment.
+    static func count(_ participants: [Participant], at date: Date) -> Int {
+        participants.filter { TimeMath.stage(for: $0, at: date).kind == .work }.count
+    }
+
+    /// "12:00 pm to 5:00 pm" (several ranges joined with "and").
+    static func text(_ ranges: [TimeRange], clock: Clock) -> String {
+        ranges.map { "\(clock.time($0.start)) to \(clock.time($0.end))" }.joined(separator: " and ")
+    }
+
+    /// "5 hours", "1 hour", "2.5 hours", "30 minutes"
+    static func length(_ ranges: [TimeRange]) -> String {
+        let total = ranges.reduce(0) { $0 + $1.minutes }
+        if total < 60 { return "\(total) minutes" }
+        if total % 60 == 0 { return total == 60 ? "1 hour" : "\(total / 60) hours" }
+        return String(format: "%.1f hours", Double(total) / 60)
+    }
+
+    /// 0...1 position of a date between `fromMinute` and `toMinute` of your day.
+    static func fraction(_ date: Date, day: Date, fromMinute: Int, toMinute: Int) -> Double {
+        let start = Calendar.current.startOfDay(for: day).addingTimeInterval(TimeInterval(fromMinute * 60))
+        let f = date.timeIntervalSince(start) / TimeInterval((toMinute - fromMinute) * 60)
+        return min(1, max(0, f))
+    }
+}
