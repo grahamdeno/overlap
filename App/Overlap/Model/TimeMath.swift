@@ -53,9 +53,14 @@ enum TimeMath {
 
     /// Calendar days between the local date in `tz` and in `base`: 1 means it's already tomorrow there.
     static func dayShift(_ date: Date, tz: TimeZone, base: TimeZone) -> Int {
-        let a = calendar(tz).ordinality(of: .day, in: .era, for: date) ?? 0
-        let b = calendar(base).ordinality(of: .day, in: .era, for: date) ?? 0
-        return a - b
+        func dayIndex(_ zone: TimeZone) -> Int {
+            let c = calendar(zone).dateComponents([.year, .month, .day], from: date)
+            var utc = Calendar(identifier: .gregorian)
+            utc.timeZone = TimeZone(identifier: "UTC")!
+            let d = utc.date(from: DateComponents(year: c.year, month: c.month, day: c.day)) ?? date
+            return Int((d.timeIntervalSince1970 / 86400).rounded())
+        }
+        return dayIndex(tz) - dayIndex(base)
     }
 
     static func stage(minutes m: Int, workStart: Int, workEnd: Int) -> DayStage {
