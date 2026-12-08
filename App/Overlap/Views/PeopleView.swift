@@ -12,6 +12,7 @@ struct PeopleView: View {
     @State private var scrubMinutes: Double? = nil
     @State private var editing: Person? = nil
     @State private var showSettings = false
+    @State private var showFind = false
     @State private var copied = false
     @FocusState private var inputFocused: Bool
 
@@ -23,6 +24,10 @@ struct PeopleView: View {
             .background(Theme.ground)
             .navigationTitle("People")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showFind = true } label: { Label("Find a time", systemImage: "rectangle.on.rectangle") }
+                        .labelStyle(.titleAndIcon)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
@@ -31,6 +36,7 @@ struct PeopleView: View {
             .sheet(item: $editing) { person in
                 PersonEditor(person: person)
             }
+            .fullScreenCover(isPresented: $showFind) { FindTimeSheet(meeting: nil) }
             .sheet(isPresented: $showSettings) { SettingsView() }
         }
     }
@@ -83,9 +89,9 @@ struct PeopleView: View {
             .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
 
             Section {
-                PersonRow(participant: me, date: shown, day: day, marker: minutes / 1440, clock: clock)
+                PersonRow(participant: me, me: me, date: shown, day: day, marker: minutes / 1440, clock: clock)
                 ForEach(model.people) { person in
-                    PersonRow(participant: Participant(person: person), date: shown, day: day,
+                    PersonRow(participant: Participant(person: person), me: me, date: shown, day: day,
                               marker: minutes / 1440, clock: clock)
                         .contentShape(Rectangle())
                         .onTapGesture { editing = person }

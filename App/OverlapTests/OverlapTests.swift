@@ -104,3 +104,40 @@ final class InsightTests: XCTestCase {
         }
     }
 }
+
+final class SharedHoursTests: XCTestCase {
+    func person(_ tz: String) -> Participant {
+        Participant(person: Person(name: tz, city: tz, timeZoneID: tz))
+    }
+
+    func testOneTimeZoneIsItsOwnWorkingDay() {
+        let tz = TimeZone.current.identifier
+        let ranges = Shared.ranges([person(tz)], day: .now)
+        XCTAssertEqual(ranges.count, 1)
+        XCTAssertEqual(ranges.first?.minutes, 8 * 60)
+    }
+
+    func testNoOverlapIsEmpty() {
+        // Wilmington and Seoul 9 to 5 days never overlap (14 hours apart in December).
+        let ny = person("America/New_York")
+        let seoul = person("Asia/Seoul")
+        let ranges = Shared.ranges([ny, seoul], day: Date(timeIntervalSince1970: 1_796_742_000))
+        XCTAssertTrue(ranges.isEmpty)
+    }
+
+    func testLengthWords() {
+        let d = Date(timeIntervalSince1970: 0)
+        XCTAssertEqual(Shared.length([TimeRange(start: d, end: d.addingTimeInterval(5 * 3600))]), "5 hours")
+        XCTAssertEqual(Shared.length([TimeRange(start: d, end: d.addingTimeInterval(3600))]), "1 hour")
+        XCTAssertEqual(Shared.length([TimeRange(start: d, end: d.addingTimeInterval(1800))]), "30 minutes")
+        XCTAssertEqual(Shared.length([TimeRange(start: d, end: d.addingTimeInterval(9000))]), "2.5 hours")
+    }
+
+    func testBestWindowNeedsTwoPeople() {
+        let tz = TimeZone.current.identifier
+        XCTAssertNil(BestWindow.find([person(tz)], day: .now, fromMinute: 360, toMinute: 1320))
+        let best = BestWindow.find([person(tz), person(tz)], day: .now, fromMinute: 360, toMinute: 1320)
+        XCTAssertEqual(best?.count, 2)
+        XCTAssertEqual(best?.ranges.first?.minutes, 8 * 60)
+    }
+}

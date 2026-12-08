@@ -28,9 +28,20 @@ enum Theme {
     static let calmMark = Color(hex: 0x2F7A4F)
 
     static let night = Color(hex: 0x24304F)
-    static let dawn = Color(hex: 0xE9A86A)
+    /// Rose, not amber: amber only ever means shared working hours.
+    static let dawn = Color(hex: 0xE8A0AE)
     static let day = Color(hex: 0xCFE2F3)
     static let dusk = Color(hex: 0x8E7CC3)
+
+    /// Shared working hours, and nothing else.
+    static let shared = Color(hex: 0xF5A623)
+    static let sharedFill = Color(hex: 0xF5A623).opacity(0.62)
+    static let sharedEdge = Color(hex: 0x9A5B00)
+    static let sharedInk = Color(hex: 0x7A4700)
+
+    static let navy = Color(hex: 0x121A30)
+    static let navySoft = Color(hex: 0xB9C3D6)
+    static let navyPane = Color(hex: 0x223052)
 
     /// Sky color for a local time of day, in minutes after midnight.
     static func sky(minutes m: Int) -> Color {
