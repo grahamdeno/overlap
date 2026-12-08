@@ -55,29 +55,28 @@ struct FindTimeSheet: View {
 
         return NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    header(participants: participants, start: start, day: day)
-                    readout(participants: participants, start: start)
-                }
-                .padding(16)
+                header(participants: participants, start: start, day: day)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
             }
-            // The timeline and buttons sit at the bottom, where the thumb reaches (Graham, Dec 8 2026).
+            // Lanes and buttons sit at the bottom, where the thumb reaches (Graham, Dec 8 2026).
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 10) {
-                    buttons(participants: participants, start: start)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Slide your day under the line")
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Drag the lanes to try a time")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Theme.muted)
-                        DayTimeline(participants: participants, day: day, fromMinute: fromMinute, toMinute: toMinute,
-                                    best: BestWindow.find(participants, day: day, fromMinute: fromMinute, toMinute: toMinute),
-                                    clock: clock, minutes: $minutes)
+                        LanesTimeline(participants: participants, day: day,
+                                      best: BestWindow.find(participants, day: day, fromMinute: fromMinute, toMinute: toMinute),
+                                      clock: clock, minutes: $minutes)
                     }
+                    .card()
+                    buttons(participants: participants, start: start)
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 10)
+                .padding(.top, 8)
                 .padding(.bottom, 8)
-                .background(Theme.card.shadow(.drop(color: Theme.ink.opacity(0.08), radius: 6, y: -2)))
+                .background(Theme.ground)
             }
             .background(Theme.ground.ignoresSafeArea())
             .navigationTitle(meeting?.title ?? "Find a time")
