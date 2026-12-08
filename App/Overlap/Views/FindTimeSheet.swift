@@ -9,7 +9,6 @@ import UIKit
 struct FindTimeSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @AppStorage(SettingsKey.use24) private var use24 = false
     @AppStorage(SettingsKey.zulu) private var zulu = false
     @AppStorage(SettingsKey.myStart) private var myStart = 9 * 60
@@ -58,13 +57,27 @@ struct FindTimeSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     header(participants: participants, start: start, day: day)
-                    PaneTimeline(participants: participants, day: day, selected: start,
-                                 fromMinute: fromMinute, toMinute: toMinute, reduceTransparency: reduceTransparency)
-                    sliderBlock(participants: participants, day: day, start: start)
                     readout(participants: participants, start: start)
-                    buttons(participants: participants, start: start)
                 }
                 .padding(16)
+            }
+            // The timeline and buttons sit at the bottom, where the thumb reaches (Graham, Dec 8 2026).
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 10) {
+                    buttons(participants: participants, start: start)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Slide your day under the line")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.muted)
+                        DayTimeline(participants: participants, day: day, fromMinute: fromMinute, toMinute: toMinute,
+                                    best: BestWindow.find(participants, day: day, fromMinute: fromMinute, toMinute: toMinute),
+                                    clock: clock, minutes: $minutes)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
+                .background(Theme.card.shadow(.drop(color: Theme.ink.opacity(0.08), radius: 6, y: -2)))
             }
             .background(Theme.ground.ignoresSafeArea())
             .navigationTitle(meeting?.title ?? "Find a time")
@@ -111,21 +124,6 @@ struct FindTimeSheet: View {
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        }
-    }
-
-    private func sliderBlock(participants: [Participant], day: Date, start: Date) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Slider(value: Binding(get: { minutes }, set: { minutes = ($0 / 15).rounded() * 15 }),
-                   in: Double(fromMinute)...Double(toMinute - 15), step: 15)
-                .accessibilityLabel("Time to try")
-                .accessibilityValue(clock.time(start))
-                .sensoryFeedback(.selection, trigger: Int(minutes) / 60)
-            GlowStrip(participants: participants, day: day, fromMinute: fromMinute, toMinute: toMinute)
-            Text("The number in each hour is how many people are in working hours. Brighter amber means more people.")
-                .font(.caption)
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -208,124 +206,6 @@ struct BestWindow {
                                     end: start.addingTimeInterval(TimeInterval(toMinute * 60))))
         }
         return BestWindow(count: top, ranges: ranges)
-    }
-}
-
-/// One lane per person; their working hours are a pane. The best window shows in amber behind all lanes.
-struct PaneTimeline: View {
-    let participants: [Participant]
-    let day: Date
-    let selected: Date
-    let fromMinute: Int
-    let toMinute: Int
-    let reduceTransparency: Bool
-
-    var body: some View {
-        let best = BestWindow.find(participants, day: day, fromMinute: fromMinute, toMinute: toMinute)
-        VStack(alignment: .leading, spacing: 8) {
-            GeometryReader { geo in
-                let w = geo.size.width
-                ZStack(alignment: .topLeading) {
-                    ForEach(best?.ranges ?? [], id: \.self) { r in
-                        let a = Shared.fraction(r.start, day: day, fromMinute: fromMinute, toMinute: toMinute)
-                        let b = Shared.fraction(r.end, day: day, fromMinute: fromMinute, toMinute: toMinute)
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(Theme.shared.opacity(0.28))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.sharedEdge.opacity(0.6), lineWidth: 1.5))
-                            .frame(width: max(6, w * (b - a)), height: geo.size.height)
-                            .offset(x: w * a)
-                    }
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(participants) { p in
-                            lane(p, width: w)
-                        }
-                    }
-                    let x = w * Shared.fraction(selected, day: day, fromMinute: fromMinute, toMinute: toMinute)
-                    RoundedRectangle(cornerRadius: 1)
-                        .fill(Theme.ink)
-                        .frame(width: 2, height: geo.size.height + 8)
-                        .offset(x: min(max(0, x - 1), w - 2), y: -4)
-                }
-            }
-            .frame(height: CGFloat(participants.count) * 34 + CGFloat(max(0, participants.count - 1)) * 10)
-            HStack {
-                ForEach(Array(["6a", "10a", "2p", "6p", "10p"].enumerated()), id: \.offset) { pair in
-                    Text(pair.element)
-                    if pair.offset < 4 { Spacer(minLength: 0) }
-                }
-            }
-            .font(.caption2)
-            .foregroundStyle(Theme.muted)
-        }
-        .card()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText(best: best))
-    }
-
-    @ViewBuilder
-    private func lane(_ p: Participant, width w: CGFloat) -> some View {
-        let ranges = Shared.ranges([p], day: day, fromMinute: fromMinute, toMinute: toMinute)
-        let on = TimeMath.stage(for: p, at: selected).kind == .work
-        ZStack(alignment: .topLeading) {
-            Color.clear.frame(height: 34)
-            if ranges.isEmpty {
-                Text("\(p.isMe ? "You" : p.firstName): outside 6 am to 10 pm")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.muted)
-                    .frame(height: 34)
-            }
-            ForEach(Array(ranges.enumerated()), id: \.offset) { pair in
-                let a = Shared.fraction(pair.element.start, day: day, fromMinute: fromMinute, toMinute: toMinute)
-                let b = Shared.fraction(pair.element.end, day: day, fromMinute: fromMinute, toMinute: toMinute)
-                Text(pair.offset == 0 ? (p.isMe ? "You" : p.firstName) : "")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(on ? Color.white : Theme.accentDeep)
-                    .lineLimit(1)
-                    .padding(.horizontal, 8)
-                    .frame(width: max(8, w * (b - a)), height: 34, alignment: .leading)
-                    .background {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(paneStyle(on: on))
-                    }
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.accent.opacity(on ? 0.9 : 0.35)))
-                    .offset(x: w * a)
-            }
-        }
-    }
-
-    private func paneStyle(on: Bool) -> AnyShapeStyle {
-        on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.accentSoft)
-    }
-
-    private func accessibilityText(best: BestWindow?) -> String {
-        guard let best else { return "No time when two or more people are in working hours." }
-        return "Best window: \(best.count) of \(participants.count) in working hours."
-    }
-}
-
-/// Hour cells from 6 am to 10 pm. Each prints its head count; amber brightness only repeats it.
-struct GlowStrip: View {
-    let participants: [Participant]
-    let day: Date
-    let fromMinute: Int
-    let toMinute: Int
-
-    var body: some View {
-        let start = Calendar.current.startOfDay(for: day)
-        let total = max(1, participants.count)
-        HStack(spacing: 2) {
-            ForEach(Array(stride(from: fromMinute, to: toMinute, by: 60)), id: \.self) { m in
-                let n = Shared.count(participants, at: start.addingTimeInterval(TimeInterval((m + 30) * 60)))
-                let level = Double(n) / Double(total)
-                Text("\(n)")
-                    .font(.caption2.weight(.bold))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.ink)
-                    .frame(maxWidth: .infinity, minHeight: 24)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(Theme.shared.opacity(0.06 + 0.94 * level)))
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 
