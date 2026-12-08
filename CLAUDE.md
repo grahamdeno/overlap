@@ -1,7 +1,7 @@
 # Overlap
 
 iPhone app that shows coworkers' local times next to the meetings on your calendar. Bundle ID
-`com.grahamdeno.overlap`. Private repo `grahamdeno/overlap`. Playbook 1.5.0, with one approved exception: the first
+`com.grahamdeno.overlap`. Public repo `grahamdeno/overlap` (made public Dec 7 2026 so Actions minutes are free; no secrets or real people in it). Playbook 1.5.0, with one approved exception: the first
 TestFlight build (Dec 7 2026) was built by Claude and Grok without the usual stages. Normal stages apply from the
 next build.
 
