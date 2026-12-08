@@ -53,10 +53,11 @@ enum Theme {
         }
     }
 
-    static func badgeBackground(_ kind: DayKind) -> Color {
-        switch kind {
+    /// The badge matches the part of the band the person is in: day, dawn before hours, dusk in the evening, night.
+    static func badgeBackground(_ stage: DayStage) -> Color {
+        switch stage.kind {
         case .work: return day
-        case .edge: return dawn
+        case .edge: return stage.symbol == "sunset.fill" ? dusk : dawn
         case .night: return night
         }
     }
@@ -89,7 +90,7 @@ struct StageBadge: View {
             .font(.system(size: size * 0.45, weight: .semibold))
             .foregroundStyle(Theme.badgeSymbol(stage.kind))
             .frame(width: size, height: size)
-            .background(Theme.badgeBackground(stage.kind), in: Circle())
+            .background(Theme.badgeBackground(stage), in: Circle())
             .accessibilityHidden(true)
     }
 }
