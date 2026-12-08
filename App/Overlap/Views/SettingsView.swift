@@ -1,0 +1,55 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(SettingsKey.use24) private var use24 = false
+    @AppStorage(SettingsKey.zulu) private var zulu = false
+    @AppStorage(SettingsKey.myStart) private var myStart = 9 * 60
+    @AppStorage(SettingsKey.myEnd) private var myEnd = 17 * 60
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Clock") {
+                    Toggle("24-hour time", isOn: $use24)
+                    Toggle("Add Zulu time to copied times", isOn: $zulu)
+                }
+                Section("Your working hours") {
+                    DatePicker("Start", selection: binding($myStart), displayedComponents: .hourAndMinute)
+                    DatePicker("End", selection: binding($myEnd), displayedComponents: .hourAndMinute)
+                }
+                Section {
+                    Text("Overlap keeps your people and settings on this iPhone. It reads your calendar here, and it never sends anything anywhere.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                } header: {
+                    Text("Privacy")
+                }
+                Section {
+                    LabeledContent("Version", value: version)
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+
+    private var version: String {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return "\(v) (\(b))"
+    }
+
+    private func binding(_ value: Binding<Int>) -> Binding<Date> {
+        Binding(
+            get: { Calendar.current.startOfDay(for: .now).addingTimeInterval(TimeInterval(value.wrappedValue * 60)) },
+            set: { date in
+                let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+                value.wrappedValue = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+            }
+        )
+    }
+}

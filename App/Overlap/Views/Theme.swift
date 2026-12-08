@@ -1,0 +1,128 @@
+import SwiftUI
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(.sRGB,
+                  red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255,
+                  opacity: 1)
+    }
+}
+
+enum Theme {
+    static let ground = Color(hex: 0xF4F6F9)
+    static let card = Color.white
+    static let ink = Color(hex: 0x12161C)
+    static let muted = Color(hex: 0x4A5260)
+    static let line = Color(hex: 0xDDE2EA)
+    static let chip = Color(hex: 0xF1F4F8)
+    static let accent = Color(hex: 0x2F5BD3)
+    static let accentDeep = Color(hex: 0x1F3F9A)
+    static let accentSoft = Color(hex: 0xE8EEFB)
+    static let flag = Color(hex: 0x8A3D06)
+    static let flagMark = Color(hex: 0xB4530B)
+    static let flagSoft = Color(hex: 0xFFF4E8)
+    static let flagLine = Color(hex: 0xF0C9A0)
+    static let calm = Color(hex: 0x1E5235)
+    static let calmMark = Color(hex: 0x2F7A4F)
+
+    static let night = Color(hex: 0x24304F)
+    static let dawn = Color(hex: 0xE9A86A)
+    static let day = Color(hex: 0xCFE2F3)
+    static let dusk = Color(hex: 0x8E7CC3)
+
+    /// Sky color for a local time of day, in minutes after midnight.
+    static func sky(minutes m: Int) -> Color {
+        switch m {
+        case 360..<480: return dawn
+        case 480..<1080: return day
+        case 1080..<1260: return dusk
+        default: return night
+        }
+    }
+
+    static func badgeBackground(_ kind: DayKind) -> Color {
+        switch kind {
+        case .work: return day
+        case .edge: return dawn
+        case .night: return night
+        }
+    }
+
+    static func badgeSymbol(_ kind: DayKind) -> Color {
+        kind == .night ? .white : ink
+    }
+}
+
+struct CardStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(14)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .shadow(color: Theme.ink.opacity(0.07), radius: 1.5, y: 1)
+    }
+}
+
+extension View {
+    func card() -> some View { modifier(CardStyle()) }
+}
+
+/// The round sun, sunrise or moon mark that goes with every status word.
+struct StageBadge: View {
+    let stage: DayStage
+    var size: CGFloat = 36
+
+    var body: some View {
+        Image(systemName: stage.symbol)
+            .font(.system(size: size * 0.45, weight: .semibold))
+            .foregroundStyle(Theme.badgeSymbol(stage.kind))
+            .frame(width: size, height: size)
+            .background(Theme.badgeBackground(stage.kind), in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// Wraps chips onto as many lines as they need.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxW = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowH: CGFloat = 0
+        var widest: CGFloat = 0
+        for s in subviews {
+            let size = s.sizeThatFits(.unspecified)
+            let w = min(size.width, maxW)
+            if x > 0, x + w > maxW {
+                y += rowH + spacing
+                x = 0
+                rowH = 0
+            }
+            x += w + spacing
+            rowH = max(rowH, size.height)
+            widest = max(widest, x - spacing)
+        }
+        return CGSize(width: min(widest, maxW), height: y + rowH)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var rowH: CGFloat = 0
+        for s in subviews {
+            let size = s.sizeThatFits(.unspecified)
+            let w = min(size.width, bounds.width)
+            if x > bounds.minX, x + w > bounds.maxX {
+                y += rowH + spacing
+                x = bounds.minX
+                rowH = 0
+            }
+            s.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: w, height: size.height))
+            x += w + spacing
+            rowH = max(rowH, size.height)
+        }
+    }
+}

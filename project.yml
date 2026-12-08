@@ -1,0 +1,56 @@
+# Overlap. `xcodegen generate` makes Overlap.xcodeproj (not checked in).
+name: Overlap
+options:
+  bundleIdPrefix: com.grahamdeno
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 7MHDTK68M2
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Overlap:
+    type: application
+    platform: iOS
+    sources:
+      - App/Overlap
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.grahamdeno.overlap
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Overlap
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Overlap reads your meetings to show each attendee's local time. It only adds an event when you tap Make the event, and nothing leaves this iPhone."
+        INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription: "Overlap adds an event only when you tap Make the event. Nothing leaves this iPhone."
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIUserInterfaceStyle: Light
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+  OverlapTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - App/OverlapTests
+    dependencies:
+      - target: Overlap
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.grahamdeno.overlap.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Overlap:
+    build:
+      targets:
+        Overlap: all
+    test:
+      targets:
+        - OverlapTests
