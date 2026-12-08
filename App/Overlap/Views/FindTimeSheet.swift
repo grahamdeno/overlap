@@ -3,7 +3,7 @@ import EventKitUI
 import SwiftUI
 import UIKit
 
-/// Find a time, on navy: each person's working day is a frosted pane, the best window glows amber behind them,
+/// Find a time: each person's working day is a pane on one timeline, the best window shows in amber behind them,
 /// and a strip under the slider prints how many people are in hours each hour.
 /// Opens full screen from a meeting (its attendees) or from People (everyone).
 struct FindTimeSheet: View {
@@ -63,10 +63,9 @@ struct FindTimeSheet: View {
                 }
                 .padding(16)
             }
-            .background(Theme.navy.ignoresSafeArea())
+            .background(Theme.ground.ignoresSafeArea())
             .navigationTitle(meeting?.title ?? "Find a time")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.navy, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
@@ -80,8 +79,7 @@ struct FindTimeSheet: View {
                     .ignoresSafeArea()
             }
         }
-        .environment(\.colorScheme, .dark)
-        .tint(.white)
+        .tint(Theme.accent)
     }
 
     private func header(participants: [Participant], start: Date, day: Date) -> some View {
@@ -91,21 +89,21 @@ struct FindTimeSheet: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text(participants.count == 1 ? "Just you" : "\(participants.count) people")
                 .font(.subheadline.weight(.medium))
-                .foregroundStyle(Theme.navySoft)
+                .foregroundStyle(Theme.muted)
             Text(clock.time(start))
                 .font(.system(size: 52, weight: .bold))
                 .monospacedDigit()
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.ink)
                 .minimumScaleFactor(0.6)
             Text(all ? "Everyone in working hours" : "\(count) of \(participants.count) in working hours")
                 .font(.headline)
-                .foregroundStyle(all ? Theme.shared : .white)
+                .foregroundStyle(all ? Theme.sharedInk : Theme.accentDeep)
             if let best, participants.count > 1 {
                 Text(best.count == participants.count
                      ? "Shared by everyone: \(Shared.text(best.ranges, clock: clock))"
                      : "Best: \(Shared.text(best.ranges, clock: clock)), \(best.count) of \(participants.count)")
                     .font(.subheadline)
-                    .foregroundStyle(Theme.navySoft)
+                    .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -121,7 +119,7 @@ struct FindTimeSheet: View {
             GlowStrip(participants: participants, day: day, fromMinute: fromMinute, toMinute: toMinute)
             Text("The number in each hour is how many people are in working hours. Brighter amber means more people.")
                 .font(.caption)
-                .foregroundStyle(Theme.navySoft)
+                .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -134,28 +132,23 @@ struct FindTimeSheet: View {
                 HStack(spacing: 10) {
                     Image(systemName: stage.symbol)
                         .frame(width: 22)
-                        .foregroundStyle(stage.kind == .work ? Theme.shared : Theme.navySoft)
+                        .foregroundStyle(stage.kind == .work ? Theme.calmMark : Theme.muted)
                         .accessibilityHidden(true)
                     Text(p.isMe ? "You" : p.firstName)
                         .font(.body.weight(.semibold))
                     Text(stage.word)
                         .font(.subheadline)
-                        .foregroundStyle(Theme.navySoft)
+                        .foregroundStyle(Theme.muted)
                     Spacer(minLength: 4)
                     Text(clock.time(start, in: p.timeZone) + (shift == 0 ? "" : " " + clock.weekday(start, in: p.timeZone)))
                         .font(.body.weight(.bold))
                         .monospacedDigit()
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.ink)
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(14)
-        .background {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(reduceTransparency ? AnyShapeStyle(Theme.navyPane) : AnyShapeStyle(.ultraThinMaterial))
-        }
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.white.opacity(0.18)))
+        .card()
     }
 
     private func buttons(participants: [Participant], start: Date) -> some View {
@@ -176,7 +169,6 @@ struct FindTimeSheet: View {
             .disabled(!model.isCalendarAuthorized)
         }
         .font(.headline)
-        .foregroundStyle(.white)
     }
 }
 
@@ -214,7 +206,7 @@ struct BestWindow {
     }
 }
 
-/// One lane per person; their working hours are a frosted pane. The best window glows amber behind all lanes.
+/// One lane per person; their working hours are a pane. The best window shows in amber behind all lanes.
 struct PaneTimeline: View {
     let participants: [Participant]
     let day: Date
@@ -233,8 +225,8 @@ struct PaneTimeline: View {
                         let a = Shared.fraction(r.start, day: day, fromMinute: fromMinute, toMinute: toMinute)
                         let b = Shared.fraction(r.end, day: day, fromMinute: fromMinute, toMinute: toMinute)
                         RoundedRectangle(cornerRadius: 10)
-                            .fill(Theme.shared.opacity(0.24))
-                            .shadow(color: Theme.shared.opacity(0.5), radius: 12)
+                            .fill(Theme.shared.opacity(0.28))
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.sharedEdge.opacity(0.6), lineWidth: 1.5))
                             .frame(width: max(6, w * (b - a)), height: geo.size.height)
                             .offset(x: w * a)
                     }
@@ -245,7 +237,7 @@ struct PaneTimeline: View {
                     }
                     let x = w * Shared.fraction(selected, day: day, fromMinute: fromMinute, toMinute: toMinute)
                     RoundedRectangle(cornerRadius: 1)
-                        .fill(.white)
+                        .fill(Theme.ink)
                         .frame(width: 2, height: geo.size.height + 8)
                         .offset(x: min(max(0, x - 1), w - 2), y: -4)
                 }
@@ -258,11 +250,9 @@ struct PaneTimeline: View {
                 }
             }
             .font(.caption2)
-            .foregroundStyle(Theme.navySoft)
+            .foregroundStyle(Theme.muted)
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white.opacity(0.06)))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.14)))
+        .card()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText(best: best))
     }
@@ -276,7 +266,7 @@ struct PaneTimeline: View {
             if ranges.isEmpty {
                 Text("\(p.isMe ? "You" : p.firstName): outside 6 am to 10 pm")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.navySoft)
+                    .foregroundStyle(Theme.muted)
                     .frame(height: 34)
             }
             ForEach(Array(ranges.enumerated()), id: \.offset) { pair in
@@ -284,7 +274,7 @@ struct PaneTimeline: View {
                 let b = Shared.fraction(pair.element.end, day: day, fromMinute: fromMinute, toMinute: toMinute)
                 Text(pair.offset == 0 ? (p.isMe ? "You" : p.firstName) : "")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(on ? Color.white : Theme.accentDeep)
                     .lineLimit(1)
                     .padding(.horizontal, 8)
                     .frame(width: max(8, w * (b - a)), height: 34, alignment: .leading)
@@ -292,15 +282,14 @@ struct PaneTimeline: View {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .fill(paneStyle(on: on))
                     }
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.white.opacity(on ? 0.5 : 0.28)))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.accent.opacity(on ? 0.9 : 0.35)))
                     .offset(x: w * a)
             }
         }
     }
 
     private func paneStyle(on: Bool) -> AnyShapeStyle {
-        if reduceTransparency { return AnyShapeStyle(on ? Color(hex: 0x3A4A72) : Theme.navyPane) }
-        return on ? AnyShapeStyle(Color.white.opacity(0.26)) : AnyShapeStyle(Color.white.opacity(0.12))
+        on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.accentSoft)
     }
 
     private func accessibilityText(best: BestWindow?) -> String {
@@ -326,7 +315,7 @@ struct GlowStrip: View {
                 Text("\(n)")
                     .font(.caption2.weight(.bold))
                     .monospacedDigit()
-                    .foregroundStyle(level >= 0.6 ? Theme.navy : .white)
+                    .foregroundStyle(Theme.ink)
                     .frame(maxWidth: .infinity, minHeight: 24)
                     .background(RoundedRectangle(cornerRadius: 5).fill(Theme.shared.opacity(0.06 + 0.94 * level)))
             }
