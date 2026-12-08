@@ -135,7 +135,7 @@ struct PersonRow: View {
                     }
                 }
             }
-            DayBand(participant: participant, day: day, marker: marker, shared: shared)
+            DayBand(participant: participant, day: day, marker: marker)
             SharedLine(isMe: participant.isMe, shared: shared, myStart: me.workStart, myEnd: me.workEnd, clock: clock, day: day)
         }
         .card()
@@ -162,16 +162,9 @@ struct SharedLine: View {
     let day: Date
 
     var body: some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 3)
-                .fill(isMe ? Theme.ink : (shared.isEmpty ? Color.clear : Theme.sharedFill))
-                .overlay(RoundedRectangle(cornerRadius: 3).stroke(isMe ? Theme.ink : (shared.isEmpty ? Theme.muted : Theme.sharedEdge), lineWidth: 1.5))
-                .frame(width: 10, height: 10)
-                .accessibilityHidden(true)
-            Text(text)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(isMe ? Theme.muted : (shared.isEmpty ? Theme.muted : Theme.sharedInk))
-        }
+        Text(text)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(Theme.muted)
     }
 
     private var text: String {

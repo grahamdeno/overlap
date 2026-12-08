@@ -24,6 +24,8 @@ struct RootView: View {
                 .tabItem { Label("Today", systemImage: "calendar") }
             PeopleView()
                 .tabItem { Label("People", systemImage: "person.2") }
+            FindTimeSheet(meeting: nil, asTab: true)
+                .tabItem { Label("Find a time", systemImage: "clock.badge.checkmark") }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.refresh() }

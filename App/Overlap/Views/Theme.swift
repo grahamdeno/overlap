@@ -33,11 +33,11 @@ enum Theme {
     static let day = Color(hex: 0xCFE2F3)
     static let dusk = Color(hex: 0x8E7CC3)
 
-    /// Shared working hours, and nothing else.
-    static let shared = Color(hex: 0xF5A623)
-    static let sharedFill = Color(hex: 0xF5A623).opacity(0.62)
-    static let sharedEdge = Color(hex: 0x9A5B00)
-    static let sharedInk = Color(hex: 0x7A4700)
+    /// Shared working hours: the app's blue, as a light tint with an outline (Graham, Dec 8 2026: no yellow).
+    static let shared = Color(hex: 0x2F5BD3)
+    static let sharedFill = Color(hex: 0x2F5BD3).opacity(0.16)
+    static let sharedEdge = Color(hex: 0x2F5BD3).opacity(0.55)
+    static let sharedInk = Color(hex: 0x1F3F9A)
 
     static let navy = Color(hex: 0x121A30)
     static let navySoft = Color(hex: 0xB9C3D6)

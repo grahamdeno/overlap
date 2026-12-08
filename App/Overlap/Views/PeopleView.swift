@@ -12,7 +12,6 @@ struct PeopleView: View {
     @State private var scrubMinutes: Double? = nil
     @State private var editing: Person? = nil
     @State private var showSettings = false
-    @State private var showFind = false
     @State private var copied = false
     @FocusState private var inputFocused: Bool
 
@@ -24,10 +23,6 @@ struct PeopleView: View {
             .background(Theme.ground)
             .navigationTitle("People")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { showFind = true } label: { Label("Find a time", systemImage: "rectangle.on.rectangle") }
-                        .labelStyle(.titleAndIcon)
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
@@ -36,7 +31,6 @@ struct PeopleView: View {
             .sheet(item: $editing) { person in
                 PersonEditor(person: person)
             }
-            .fullScreenCover(isPresented: $showFind) { FindTimeSheet(meeting: nil) }
             .sheet(isPresented: $showSettings) { SettingsView() }
         }
     }
