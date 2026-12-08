@@ -184,6 +184,6 @@ struct MeetingStrip: View {
             .foregroundStyle(Theme.muted)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(shared.isEmpty ? "No shared working hours on this day" : "Shared working hours shown in amber; the meeting shown as a dark block")
+        .accessibilityLabel(shared.isEmpty ? "No shared working hours on this day" : "Shared working hours shown in light blue; the meeting shown as a dark block")
     }
 }

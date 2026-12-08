@@ -99,7 +99,8 @@ struct PersonRow: View {
         let offset = TimeMath.offsetMinutes(of: participant.timeZone, from: .current, at: date)
         let shift = TimeMath.dayShift(date, tz: participant.timeZone, base: .current)
         let time = clock.time(date, in: participant.timeZone)
-        VStack(alignment: .leading, spacing: 10) {
+        let shared: [TimeRange] = participant.isMe ? [] : Shared.ranges([participant, me], day: day)
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 12) {
                 StageBadge(stage: stage)
                 VStack(alignment: .leading, spacing: 2) {
@@ -135,6 +136,7 @@ struct PersonRow: View {
                 }
             }
             DayBand(participant: participant, day: day, marker: marker)
+            SharedLine(isMe: participant.isMe, shared: shared, myStart: me.workStart, myEnd: me.workEnd, clock: clock, day: day)
         }
         .card()
         .accessibilityElement(children: .ignore)
@@ -160,16 +162,9 @@ struct SharedLine: View {
     let day: Date
 
     var body: some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 3)
-                .fill(isMe ? Theme.ink : (shared.isEmpty ? Color.clear : Theme.sharedFill))
-                .overlay(RoundedRectangle(cornerRadius: 3).stroke(isMe ? Theme.ink : (shared.isEmpty ? Theme.muted : Theme.sharedEdge), lineWidth: 1.5))
-                .frame(width: 10, height: 10)
-                .accessibilityHidden(true)
-            Text(text)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(isMe ? Theme.muted : (shared.isEmpty ? Theme.muted : Theme.sharedInk))
-        }
+        Text(text)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(Theme.muted)
     }
 
     private var text: String {
