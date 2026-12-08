@@ -16,6 +16,8 @@ struct FindTimeSheet: View {
     @AppStorage(SettingsKey.myEnd) private var myEnd = 17 * 60
 
     let meeting: Meeting?
+    /// True when shown as the Find a time tab rather than opened from a meeting.
+    var asTab: Bool = false
     @State private var minutes: Double
     @State private var copied = false
     @State private var making = false
@@ -24,8 +26,9 @@ struct FindTimeSheet: View {
     private let fromMinute = 6 * 60
     private let toMinute = 22 * 60
 
-    init(meeting: Meeting?) {
+    init(meeting: Meeting?, asTab: Bool = false) {
         self.meeting = meeting
+        self.asTab = asTab
         let start: Int
         if let meeting {
             start = TimeMath.minutesOfDay(meeting.start, in: .current)
@@ -67,7 +70,9 @@ struct FindTimeSheet: View {
             .navigationTitle(meeting?.title ?? "Find a time")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                if !asTab {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                }
             }
             .onChange(of: minutes) { _, _ in copied = false }
             .sheet(isPresented: $making) {
