@@ -99,8 +99,7 @@ struct PersonRow: View {
         let offset = TimeMath.offsetMinutes(of: participant.timeZone, from: .current, at: date)
         let shift = TimeMath.dayShift(date, tz: participant.timeZone, base: .current)
         let time = clock.time(date, in: participant.timeZone)
-        let shared: [TimeRange] = participant.isMe ? [] : Shared.ranges([participant, me], day: day)
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 12) {
                 StageBadge(stage: stage)
                 VStack(alignment: .leading, spacing: 2) {
@@ -135,8 +134,7 @@ struct PersonRow: View {
                     }
                 }
             }
-            DayBand(participant: participant, day: day, marker: marker, shared: shared)
-            SharedLine(isMe: participant.isMe, shared: shared, myStart: me.workStart, myEnd: me.workEnd, clock: clock, day: day)
+            DayBand(participant: participant, day: day, marker: marker)
         }
         .card()
         .accessibilityElement(children: .ignore)
