@@ -28,8 +28,8 @@ enum Theme {
     static let calmMark = Color(hex: 0x2F7A4F)
 
     static let night = Color(hex: 0x24304F)
-    /// Rose, not amber: amber only ever means shared working hours.
-    static let dawn = Color(hex: 0xE8A0AE)
+    /// Amber dawn, as in 0.1 (Graham, Dec 8 2026). Shared hours are blue, so amber only means sunrise.
+    static let dawn = Color(hex: 0xE9A86A)
     static let day = Color(hex: 0xCFE2F3)
     static let dusk = Color(hex: 0x8E7CC3)
 
@@ -53,10 +53,11 @@ enum Theme {
         }
     }
 
-    static func badgeBackground(_ kind: DayKind) -> Color {
-        switch kind {
+    /// The badge matches the part of the band the person is in: day, dawn before hours, dusk in the evening, night.
+    static func badgeBackground(_ stage: DayStage) -> Color {
+        switch stage.kind {
         case .work: return day
-        case .edge: return dawn
+        case .edge: return stage.symbol == "sunset.fill" ? dusk : dawn
         case .night: return night
         }
     }
@@ -89,7 +90,7 @@ struct StageBadge: View {
             .font(.system(size: size * 0.45, weight: .semibold))
             .foregroundStyle(Theme.badgeSymbol(stage.kind))
             .frame(width: size, height: size)
-            .background(Theme.badgeBackground(stage.kind), in: Circle())
+            .background(Theme.badgeBackground(stage), in: Circle())
             .accessibilityHidden(true)
     }
 }
