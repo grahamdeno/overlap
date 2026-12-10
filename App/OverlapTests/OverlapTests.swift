@@ -384,3 +384,14 @@ final class TeamOrderTests: XCTestCase {
         XCTAssertEqual(TeamOrder.nudged([a, b, c], id: c.id, by: 1).map(\.name), ["A", "B", "C"])
     }
 }
+
+final class FromNowTests: XCTestCase {
+    let now = Date(timeIntervalSince1970: 1_796_742_000)
+
+    func testLaterEarlierAndNow() {
+        XCTAssertEqual(TeamClock.fromNow(now.addingTimeInterval(75 * 60), now: now), "In 1 hr 15 min")
+        XCTAssertEqual(TeamClock.fromNow(now.addingTimeInterval(120 * 60), now: now), "In 2 hr")
+        XCTAssertEqual(TeamClock.fromNow(now.addingTimeInterval(-45 * 60), now: now), "45 min ago")
+        XCTAssertEqual(TeamClock.fromNow(now.addingTimeInterval(20), now: now), "Now")
+    }
+}

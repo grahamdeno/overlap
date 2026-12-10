@@ -47,7 +47,7 @@ struct TeamClockView: View {
             teamPills
             if !unplaced.isEmpty { needsCity(unplaced) }
             zoneList(groups, date: date, isEmptyTeam: members.isEmpty)
-            YourCard(date: date, isNow: isNow, mates: mates, clock: clock, myStart: myStart, myEnd: myEnd)
+            YourCard(date: date, now: now, isNow: isNow, mates: mates, clock: clock, myStart: myStart, myEnd: myEnd)
                 .contextMenu {
                     ForEach(mates) { p in
                         Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
@@ -306,36 +306,56 @@ enum MarkStyle {
     static let pill = Color(hex: 0xEDEFF2)
 }
 
-/// Symbol and time, in a light shade when off hours, with the status word underneath.
+/// Symbol and time in a pill (shaded only when off hours), with the status word.
+/// The pill and the word's space never change size between working, before and after hours,
+/// so nothing around the time moves when you slide the ruler.
 struct TimeBlock: View {
     let mark: ClockMark
     let time: String
     let day: String?
     let timeSize: CGFloat
     let wordSize: CGFloat
+    /// Word to the left of the pill (your card) instead of under it (zone rows).
+    var wordBeside = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let note = [mark.status.word, day].compactMap { $0 }.joined(separator: " · ")
-        VStack(alignment: .trailing, spacing: 4) {
-            HStack(spacing: 7) {
-                Image(systemName: mark.symbol)
-                    .font(.system(size: timeSize * 0.68, weight: .semibold))
-                    .foregroundStyle(MarkStyle.symbolColor(mark))
-                Text(time)
-                    .font(.system(size: timeSize, weight: .bold))
-                    .monospacedDigit()
-                    .tracking(-0.6)
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, mark.isOff ? 9 : 0)
-            .padding(.vertical, mark.isOff ? 5 : 0)
-            .background(MarkStyle.tint(mark), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
-            if !note.isEmpty {
-                Text(note)
+        let pill = HStack(spacing: 7) {
+            Image(systemName: mark.symbol)
+                .font(.system(size: timeSize * 0.68, weight: .semibold))
+                .foregroundStyle(MarkStyle.symbolColor(mark))
+                .frame(width: timeSize * 0.9)
+            Text(time)
+                .font(.system(size: timeSize, weight: .bold))
+                .monospacedDigit()
+                .tracking(-0.6)
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(MarkStyle.tint(mark), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
+
+        if wordBeside && !dynamicTypeSize.isAccessibilitySize {
+            HStack(spacing: 10) {
+                Text(note.isEmpty ? "Working hours" : note)
                     .font(.system(size: wordSize, weight: .semibold))
                     .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                pill
+            }
+        } else {
+            VStack(alignment: .trailing, spacing: 4) {
+                pill
+                // Always takes the same space; invisible when there is no word.
+                Text(note.isEmpty ? "Before hours" : note)
+                    .font(.system(size: wordSize, weight: .semibold))
+                    .foregroundStyle(Theme.muted)
+                    .opacity(note.isEmpty ? 0 : 1)
+                    .accessibilityHidden(note.isEmpty)
             }
         }
     }
@@ -415,10 +435,14 @@ struct NameLine: View {
                 .font(.system(size: nameSize, weight: .heavy))
                 .tracking(-0.2)
                 .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .layoutPriority(1)
             Text(person.city)
                 .font(.system(size: citySize))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
+                .truncationMode(.tail)
         }
         .frame(minHeight: 36, alignment: .leading)
     }
@@ -428,6 +452,7 @@ struct ZoneRow: View {
     let group: ZoneGroup
     let date: Date
     let clock: Clock
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .title) private var timeSize: CGFloat = 30
     @ScaledMetric(relativeTo: .callout) private var wordSize: CGFloat = 16
 
@@ -442,7 +467,16 @@ struct ZoneRow: View {
 
         // Names live in the left column and the time on the right, so the status word under the time
         // never pushes the names down.
-        ViewThatFits(in: .horizontal) {
+        // The time always sits on the right; names and cities give up space first (cities shorten with "…").
+        // Only the largest accessibility text sizes stack the time under the zone label.
+        Group {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) {
+                ZoneLine(name: zone, offset: offset)
+                block
+                ForEach(group.people) { p in NameLine(person: p) }
+            }
+        } else {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     ZoneLine(name: zone, offset: offset).frame(minHeight: 30, alignment: .center)
@@ -450,12 +484,10 @@ struct ZoneRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 block
+                    .fixedSize()
+                    .layoutPriority(1)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                ZoneLine(name: zone, offset: offset)
-                block
-                ForEach(group.people) { p in NameLine(person: p) }
-            }
+        }
         }
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -475,58 +507,63 @@ struct ZoneRow: View {
 /// anyone at your time is listed underneath.
 struct YourCard: View {
     let date: Date
+    let now: Date
     let isNow: Bool
     let mates: [Person]
     let clock: Clock
     let myStart: Int
     let myEnd: Int
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 42
     @ScaledMetric(relativeTo: .callout) private var wordSize: CGFloat = 16
-    @ScaledMetric(relativeTo: .title) private var youSize: CGFloat = 26
-    @ScaledMetric(relativeTo: .title) private var badgeSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .title) private var youSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title) private var badgeSize: CGFloat = 34
     @ScaledMetric(relativeTo: .caption) private var labelSize: CGFloat = 11
 
     var body: some View {
         let mark = TeamClock.mark(minutes: TimeMath.minutesOfDay(date, in: .current), workStart: myStart, workEnd: myEnd)
         let time = clock.time(date)
-        let zone = "\(TeamClock.zoneName(.current, at: date)) · \(clock.zoneLabel(.current, at: date))"
-        let block = TimeBlock(mark: mark, time: time, day: nil, timeSize: timeSize, wordSize: wordSize)
-        let you = VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                Image(systemName: "person.fill")
-                    .font(.system(size: badgeSize * 0.45, weight: .semibold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: badgeSize, height: badgeSize)
-                    .background(Theme.accent, in: Circle())
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+        let block = TimeBlock(mark: mark, time: time, day: nil, timeSize: timeSize, wordSize: wordSize, wordBeside: true)
+        let badge = Image(systemName: "person.fill")
+            .font(.system(size: badgeSize * 0.45, weight: .semibold))
+            .foregroundStyle(Color.white)
+            .frame(width: badgeSize, height: badgeSize)
+            .background(Theme.accent, in: Circle())
+            .accessibilityHidden(true)
+        let when = isNow ? "Now" : TeamClock.fromNow(date, now: now)
+        let status = Text("\(when) · \(clock.zoneLabel(.current, at: date))")
+            .textCase(.uppercase)
+            .font(.system(size: labelSize, weight: .bold))
+            .tracking(1)
+            .foregroundStyle(Theme.accentDeep)
+            .lineLimit(1)
+
+        VStack(alignment: .leading, spacing: 8) {
+            // "You" heads the card; the time sits under it on the right, the same side as every other row.
+            if dynamicTypeSize.isAccessibilitySize {
+                HStack(spacing: 10) {
+                    badge
+                    Text("You").font(.system(size: youSize, weight: .heavy)).foregroundStyle(Theme.ink)
+                }
+                status
+            } else {
+                HStack(spacing: 10) {
+                    badge
                     Text("You")
                         .font(.system(size: youSize, weight: .heavy))
                         .tracking(-0.4)
                         .foregroundStyle(Theme.ink)
+                        .layoutPriority(1)
                     Text(Cities.displayName(for: TimeZone.current.identifier))
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    status.layoutPriority(1)
                 }
             }
-            Text("\(isNow ? "Now" : "Trying") · \(zone)")
-                .textCase(.uppercase)
-                .font(.system(size: labelSize, weight: .bold))
-                .tracking(1)
-                .foregroundStyle(Theme.accentDeep)
-        }
-
-        VStack(alignment: .leading, spacing: 6) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 10) {
-                    you.frame(maxWidth: .infinity, alignment: .leading)
-                    block
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    you
-                    block
-                }
-            }
+            block
+                .frame(maxWidth: .infinity, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
             if !mates.isEmpty {
                 Rectangle().fill(Color(hex: 0xC9D6F2)).frame(height: 1).padding(.top, 4)
                 Text("Also at your time")
@@ -547,7 +584,8 @@ struct YourCard: View {
     private func spoken(mark: ClockMark, time: String) -> String {
         let others = mates.map(\.shownName).joined(separator: ", ")
         let with = others.isEmpty ? "" : " Also at your time: \(others)."
-        return "You. \(isNow ? "Now" : "Trying"), \(time), \(mark.status.spoken).\(with)"
+        let when = isNow ? "Now" : TeamClock.fromNow(date, now: now)
+        return "You. \(when), \(time), \(mark.status.spoken).\(with)"
     }
 }
 
