@@ -415,10 +415,14 @@ struct NameLine: View {
                 .font(.system(size: nameSize, weight: .heavy))
                 .tracking(-0.2)
                 .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .layoutPriority(1)
             Text(person.city)
                 .font(.system(size: citySize))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
+                .truncationMode(.tail)
         }
         .frame(minHeight: 36, alignment: .leading)
     }
@@ -428,6 +432,7 @@ struct ZoneRow: View {
     let group: ZoneGroup
     let date: Date
     let clock: Clock
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .title) private var timeSize: CGFloat = 30
     @ScaledMetric(relativeTo: .callout) private var wordSize: CGFloat = 16
 
@@ -442,7 +447,15 @@ struct ZoneRow: View {
 
         // Names live in the left column and the time on the right, so the status word under the time
         // never pushes the names down.
-        ViewThatFits(in: .horizontal) {
+        // The time always sits on the right; names and cities give up space first (cities shorten with "…").
+        // Only the largest accessibility text sizes stack the time under the zone label.
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) {
+                ZoneLine(name: zone, offset: offset)
+                block
+                ForEach(group.people) { p in NameLine(person: p) }
+            }
+        } else {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     ZoneLine(name: zone, offset: offset).frame(minHeight: 30, alignment: .center)
@@ -450,11 +463,8 @@ struct ZoneRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 block
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                ZoneLine(name: zone, offset: offset)
-                block
-                ForEach(group.people) { p in NameLine(person: p) }
+                    .fixedSize()
+                    .layoutPriority(1)
             }
         }
         .padding(.vertical, 12)
@@ -480,6 +490,7 @@ struct YourCard: View {
     let clock: Clock
     let myStart: Int
     let myEnd: Int
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 42
     @ScaledMetric(relativeTo: .callout) private var wordSize: CGFloat = 16
     @ScaledMetric(relativeTo: .title) private var youSize: CGFloat = 26
@@ -517,14 +528,17 @@ struct YourCard: View {
         }
 
         VStack(alignment: .leading, spacing: 6) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 10) {
-                    you.frame(maxWidth: .infinity, alignment: .leading)
-                    block
-                }
+            if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     you
                     block
+                }
+            } else {
+                HStack(alignment: .top, spacing: 10) {
+                    you.frame(maxWidth: .infinity, alignment: .leading)
+                    block
+                        .fixedSize()
+                        .layoutPriority(1)
                 }
             }
             if !mates.isEmpty {
