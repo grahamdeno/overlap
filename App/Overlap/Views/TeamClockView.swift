@@ -531,35 +531,39 @@ struct YourCard: View {
             .background(Theme.accent, in: Circle())
             .accessibilityHidden(true)
         let when = isNow ? "Now" : TeamClock.fromNow(date, now: now)
-        let status = Text("\(when) · \(clock.zoneLabel(.current, at: date))")
-            .textCase(.uppercase)
-            .font(.system(size: labelSize, weight: .bold))
-            .tracking(1)
-            .foregroundStyle(Theme.accentDeep)
-            .lineLimit(1)
+        let label: (String) -> Text = { str in
+            Text(str)
+                .font(.system(size: labelSize, weight: .bold))
+                .tracking(1)
+                .foregroundColor(Theme.accentDeep)
+        }
+        // "2 hr 58 min ago" above "EST", so neither is ever cut off.
+        let status = VStack(alignment: .trailing, spacing: 2) {
+            label(when.uppercased())
+            label(clock.zoneLabel(.current, at: date).uppercased())
+        }
+        .fixedSize()
+        let youName = VStack(alignment: .leading, spacing: 2) {
+            Text("You")
+                .font(.system(size: youSize, weight: .heavy))
+                .tracking(-0.4)
+                .foregroundStyle(Theme.ink)
+            Text(Cities.displayName(for: TimeZone.current.identifier))
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
 
         VStack(alignment: .leading, spacing: 8) {
-            // "You" heads the card; the time sits under it on the right, the same side as every other row.
+            // "You" and your city on the left, how far from now on the right. Nothing in this line is cut off.
             if dynamicTypeSize.isAccessibilitySize {
-                HStack(spacing: 10) {
-                    badge
-                    Text("You").font(.system(size: youSize, weight: .heavy)).foregroundStyle(Theme.ink)
-                }
+                HStack(spacing: 10) { badge; youName }
                 status
             } else {
-                HStack(spacing: 10) {
+                HStack(alignment: .center, spacing: 10) {
                     badge
-                    Text("You")
-                        .font(.system(size: youSize, weight: .heavy))
-                        .tracking(-0.4)
-                        .foregroundStyle(Theme.ink)
-                        .layoutPriority(1)
-                    Text(Cities.displayName(for: TimeZone.current.identifier))
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                        .lineLimit(1)
-                    Spacer(minLength: 8)
-                    status.layoutPriority(1)
+                    youName.frame(maxWidth: .infinity, alignment: .leading)
+                    status
                 }
             }
             block
