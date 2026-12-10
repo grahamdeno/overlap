@@ -286,3 +286,78 @@ final class CopyTextTests: XCTestCase {
         XCTAssertTrue(text.hasSuffix("1500Z"))
     }
 }
+
+final class PeopleDetailTests: XCTestCase {
+    func meeting(_ attendees: [Attendee]) -> Meeting {
+        Meeting(id: UUID().uuidString, title: "Sync", start: .now, end: .now.addingTimeInterval(1800),
+                attendees: attendees, organizer: nil, eventTimeZoneID: nil)
+    }
+
+    func testSameFullNameWithTwoEmailsShowsOnce() {
+        let work = Attendee(name: "Dana Ruiz", email: "dana.ruiz@ipta.com")
+        let army = Attendee(name: "Dana Ruiz", email: "dana.ruiz.civ@army.mil")
+        let list = InviteList.candidates(from: [meeting([work]), meeting([army])])
+        XCTAssertEqual(list.count, 1)
+        XCTAssertEqual(Set(list[0].emails), ["dana.ruiz@ipta.com", "dana.ruiz.civ@army.mil"])
+        XCTAssertEqual(list[0].count, 2)
+    }
+
+    func testLastCommaFirstMatchesFirstLast() {
+        let a = Attendee(name: "Ruiz, Dana", email: "dana.ruiz.civ@army.mil")
+        let b = Attendee(name: "Dana Ruiz", email: "dana.ruiz@ipta.com")
+        let list = InviteList.candidates(from: [meeting([a]), meeting([b])])
+        XCTAssertEqual(list.count, 1)
+        XCTAssertEqual(list[0].name, "Dana Ruiz")
+    }
+
+    func testOneWordNamesAreNeverMerged() {
+        let a = Attendee(name: "Sam", email: "sam@ipta.com")
+        let b = Attendee(name: "Sam", email: "sam@army.mil")
+        XCTAssertEqual(InviteList.candidates(from: [meeting([a, b])]).count, 2)
+    }
+
+    func testDifferentNamesStaySeparate() {
+        let a = Attendee(name: "Dana Ruiz", email: "dana@ipta.com")
+        let b = Attendee(name: "Dana Ruiz-Lopez", email: "dlopez@army.mil")
+        XCTAssertEqual(InviteList.candidates(from: [meeting([a, b])]).count, 2)
+    }
+
+    func testSearchByNameOrEmail() {
+        let list = [InvitePerson(name: "Dana Ruiz", emails: ["dana@ipta.com"], count: 1),
+                    InvitePerson(name: "Sam Lee", emails: ["slee@army.mil"], count: 1)]
+        XCTAssertEqual(InviteList.filter(list, "dan").map(\.name), ["Dana Ruiz"])
+        XCTAssertEqual(InviteList.filter(list, "ARMY").map(\.name), ["Sam Lee"])
+        XCTAssertEqual(InviteList.filter(list, "  ").count, 2)
+    }
+
+    func testSavedPersonFoundByEitherEmail() {
+        let saved = Person(name: "Dana Ruiz", city: "Austin", timeZoneID: "America/Chicago", emails: ["dana@ipta.com"])
+        let invite = InvitePerson(name: "Dana Ruiz", emails: ["dana.civ@army.mil", "dana@ipta.com"], count: 2)
+        XCTAssertEqual(InviteList.person(for: invite, in: [saved])?.id, saved.id)
+    }
+
+    func testNicknameIsShown() {
+        var p = Person(name: "Roberto Diaz", city: "Austin", timeZoneID: "America/Chicago")
+        XCTAssertEqual(p.shownName, "Roberto")
+        p.goesBy = "Bo"
+        XCTAssertEqual(p.shownName, "Bo")
+        p.goesBy = "   "
+        XCTAssertEqual(p.shownName, "Roberto")
+    }
+
+    func testPeopleSavedBefore07StillLoad() throws {
+        let old = #"[{"id":"6F1C2B9E-1111-4C2B-9C1D-2B3C4D5E6F70","name":"Dana Ruiz","city":"Austin","timeZoneID":"America/Chicago","emails":["dana@ipta.com"],"workStart":540,"workEnd":1020}]"#
+        let list = try JSONDecoder().decode([Person].self, from: Data(old.utf8))
+        XCTAssertEqual(list.first?.name, "Dana Ruiz")
+        XCTAssertNil(list.first?.goesBy)
+    }
+
+    func testCopyUsesNickname() {
+        let date = Date(timeIntervalSince1970: 1_796_742_000)
+        var p = Person(name: "Roberto Diaz", city: "Austin", timeZoneID: "America/Chicago")
+        p.goesBy = "Bo"
+        let groups = TeamClock.groups([p], at: date, base: TimeZone(identifier: "America/New_York")!)
+        let text = TeamClock.copyText(at: date, groups: groups, clock: Clock(use24: false), zulu: false)
+        XCTAssertTrue(text.contains(": Bo"))
+    }
+}

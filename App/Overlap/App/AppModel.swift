@@ -8,6 +8,8 @@ import Observation
 final class AppModel {
     private(set) var people: [Person] = []
     private(set) var teams: [Team] = []
+    /// Bumped when a picture changes, so views showing pictures redraw.
+    private(set) var photoVersion = 0
     private(set) var meetings: [Meeting] = []
     /// The last 30 days and next 30, used only to suggest people and their zones.
     private(set) var wideMeetings: [Meeting] = []
@@ -36,7 +38,7 @@ final class AppModel {
     var isCalendarAuthorized: Bool { calendarStatus == .fullAccess }
 
     /// Everyone in recent and upcoming invites, for picking team members.
-    var inviteCandidates: [Attendee] {
+    var inviteCandidates: [InvitePerson] {
         InviteList.candidates(from: wideMeetings)
     }
 
@@ -86,6 +88,7 @@ final class AppModel {
 
     func delete(_ id: UUID) {
         people.removeAll { $0.id == id }
+        PhotoStore.remove(id)
         for i in teams.indices { teams[i].memberIDs.removeAll { $0 == id } }
         persist()
         persistTeams()
@@ -98,6 +101,22 @@ final class AppModel {
     /// The saved person for an invitee, matched by email, then by name.
     func person(for attendee: Attendee) -> Person? {
         Insights.person(for: attendee, in: people)
+    }
+
+    /// The saved person for an invitee, by any of their emails, then by name.
+    func person(for invite: InvitePerson) -> Person? {
+        InviteList.person(for: invite, in: people)
+    }
+
+    // MARK: Pictures
+
+    func setPhoto(_ data: Data, for id: UUID) {
+        if PhotoStore.save(data, for: id) { photoVersion += 1 }
+    }
+
+    func removePhoto(for id: UUID) {
+        PhotoStore.remove(id)
+        photoVersion += 1
     }
 
     // MARK: Teams
@@ -124,13 +143,15 @@ final class AppModel {
 
     /// Saves invitees as people (or finds them if already saved) and returns their IDs.
     /// New people have no city yet, so they stay off the clock until placed.
-    func addPeople(from attendees: [Attendee]) -> [UUID] {
+    func addPeople(from invites: [InvitePerson]) -> [UUID] {
         var ids: [UUID] = []
-        for a in attendees {
-            if let p = person(for: a) {
-                ids.append(p.id)
+        for a in invites {
+            if let found = person(for: a), let i = people.firstIndex(where: { $0.id == found.id }) {
+                // Keep every email we now know for them, so future invites match either one.
+                for e in a.emails where !people[i].matches(email: e) { people[i].emails.append(e) }
+                ids.append(found.id)
             } else {
-                let p = Person(name: a.name, city: "", timeZoneID: "", emails: a.email.map { [$0] } ?? [])
+                let p = Person(name: a.name, city: "", timeZoneID: "", emails: a.emails)
                 people.append(p)
                 ids.append(p.id)
             }

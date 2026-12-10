@@ -18,29 +18,96 @@ enum TeamMigration {
     }
 }
 
+/// One person found in calendar invites. Emails that clearly belong to the same person are kept together.
+struct InvitePerson: Identifiable, Hashable {
+    var name: String
+    var emails: [String]
+    var count: Int
+
+    var id: String { emails.first ?? InviteList.nameKey(name) }
+}
+
 /// People found in calendar invites, for picking team members. Invite text is display data only.
 enum InviteList {
-    /// Unique attendees and organizers, most frequent first. The same email counts once, whatever its case;
-    /// without an email, the same name counts once. Calendar reading already leaves out the current user.
-    static func candidates(from meetings: [Meeting]) -> [Attendee] {
-        var counts: [String: (attendee: Attendee, count: Int)] = [:]
+    /// Unique attendees and organizers, most frequent first.
+    /// - The same email counts once, whatever its case. Without an email, the same name counts once.
+    /// - Two different emails are treated as one person only when it is sure: the full name (first and last,
+    ///   at least two words) matches exactly, like an @ipta.com and an Army address for the same name.
+    ///   One-word names are never merged.
+    /// Calendar reading already leaves out the current user.
+    static func candidates(from meetings: [Meeting]) -> [InvitePerson] {
+        var byKey: [String: (attendee: Attendee, count: Int)] = [:]
+        var order: [String] = []
         for m in meetings {
             var inMeeting = Set<String>()
             for a in m.attendees + [m.organizer].compactMap({ $0 }) {
                 let key = Self.key(a)
                 guard inMeeting.insert(key).inserted else { continue }
-                let entry = counts[key] ?? (a, 0)
-                counts[key] = (entry.attendee, entry.count + 1)
+                if byKey[key] == nil { order.append(key) }
+                let entry = byKey[key] ?? (a, 0)
+                byKey[key] = (entry.attendee, entry.count + 1)
             }
         }
-        return counts.values
-            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.attendee.name < $1.attendee.name }
-            .map(\.attendee)
+        // Merge different emails under one full name.
+        var people: [InvitePerson] = []
+        var byFullName: [String: Int] = [:]
+        for key in order {
+            guard let entry = byKey[key] else { continue }
+            let a = entry.attendee
+            let count = entry.count
+            let full = nameKey(a.name)
+            let email = a.email.flatMap { $0.isEmpty ? nil : $0.lowercased() }
+            if isFullName(full), let i = byFullName[full] {
+                if let email, !people[i].emails.contains(email) { people[i].emails.append(email) }
+                people[i].count += count
+                if people[i].name.contains(",") && !a.name.contains(",") { people[i].name = a.name }
+                continue
+            }
+            people.append(InvitePerson(name: displayName(a.name), emails: email.map { [$0] } ?? [], count: count))
+            if isFullName(full) { byFullName[full] = people.count - 1 }
+        }
+        return people.sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }
     }
 
     static func key(_ a: Attendee) -> String {
         if let email = a.email?.lowercased(), !email.isEmpty { return email }
-        return a.name.lowercased().trimmingCharacters(in: .whitespaces)
+        return nameKey(a.name)
+    }
+
+    /// "Ruiz, Dana" and "dana  ruiz" both become "dana ruiz". Military rank and middle initials are not removed,
+    /// so only names written the same way match.
+    static func nameKey(_ name: String) -> String {
+        var n = name.trimmingCharacters(in: .whitespaces)
+        let parts = n.split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+        if parts.count == 2, !parts[0].isEmpty, !parts[1].isEmpty { n = parts[1] + " " + parts[0] }
+        return n.lowercased().split(whereSeparator: { $0 == " " }).joined(separator: " ")
+    }
+
+    static func isFullName(_ key: String) -> Bool {
+        key.split(separator: " ").count >= 2
+    }
+
+    /// Shows "Last, First" as "First Last".
+    static func displayName(_ name: String) -> String {
+        let parts = name.split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+        if parts.count == 2, !parts[0].isEmpty, !parts[1].isEmpty { return parts[1] + " " + parts[0] }
+        return name.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// The saved person for an invitee: any of their emails, then the same name.
+    static func person(for invite: InvitePerson, in people: [Person]) -> Person? {
+        for email in invite.emails {
+            if let p = people.first(where: { $0.matches(email: email) }) { return p }
+        }
+        let key = nameKey(invite.name)
+        return people.first { nameKey($0.name) == key }
+    }
+
+    /// Search by name or email, ignoring case.
+    static func filter(_ list: [InvitePerson], _ query: String) -> [InvitePerson] {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return list }
+        return list.filter { $0.name.lowercased().contains(q) || $0.emails.contains { $0.contains(q) } }
     }
 }
 
@@ -151,7 +218,7 @@ enum TeamClock {
         for g in groups {
             let shift = TimeMath.dayShift(date, tz: g.timeZone, base: .current)
             let day = shift == 0 ? "" : " " + clock.weekday(date, in: g.timeZone)
-            let names = g.people.map(\.firstName).joined(separator: ", ")
+            let names = g.people.map(\.shownName).joined(separator: ", ")
             lines.append("\(clock.time(date, in: g.timeZone))\(day) \(clock.zoneLabel(g.timeZone, at: date)): \(names)")
         }
         if zulu { lines.append(clock.zulu(date)) }

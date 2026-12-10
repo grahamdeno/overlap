@@ -6,8 +6,9 @@ struct TeamEditor: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var team: Team
-    /// Invitees picked to add, by InviteList.key.
+    /// Invitees picked to add, by InvitePerson.id.
     @State private var picked: Set<String> = []
+    @State private var search = ""
     @State private var placing: Person?
     @State private var addingByHand = false
     @State private var confirmDelete = false
@@ -24,19 +25,26 @@ struct TeamEditor: View {
         team.memberIDs.compactMap { model.person($0) }
     }
 
-    /// Invitees who aren't on this team yet (saved or not).
-    private var candidates: [Attendee] {
+    /// Invitees who aren't on this team yet (saved or not), before search.
+    private var allCandidates: [InvitePerson] {
         model.inviteCandidates.filter { a in
             guard let p = model.person(for: a) else { return true }
             return !team.memberIDs.contains(p.id)
         }
     }
 
-    /// Saved people not on this team and not already listed from invites.
+    private var candidates: [InvitePerson] {
+        InviteList.filter(allCandidates, search)
+    }
+
+    /// Saved people not on this team and not already listed from invites, matching the search.
     private var savedNotOnTeam: [Person] {
-        let listed = Set(candidates.compactMap { model.person(for: $0)?.id })
+        let listed = Set(allCandidates.compactMap { model.person(for: $0)?.id })
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         return model.people
             .filter { !team.memberIDs.contains($0.id) && !listed.contains($0.id) }
+            .filter { q.isEmpty || $0.name.lowercased().contains(q) || ($0.goesBy ?? "").lowercased().contains(q)
+                || $0.emails.contains { $0.contains(q) } }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
@@ -57,8 +65,10 @@ struct TeamEditor: View {
                     }
                     ForEach(members) { p in
                         HStack {
+                            Avatar(person: p, size: 36)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(p.name).font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
+                                Text(p.goesBy.map { "\($0) (\(p.name))" } ?? p.name)
+                                    .font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
                                 Text(p.isPlaced ? p.city : "Needs a city")
                                     .font(.subheadline)
                                     .foregroundStyle(p.isPlaced ? Theme.muted : Theme.flag)
@@ -89,12 +99,15 @@ struct TeamEditor: View {
                             Task { await model.requestCalendar() }
                         }
                         .frame(minHeight: 44)
-                    } else if candidates.isEmpty {
+                    } else if allCandidates.isEmpty {
                         Text("No one new in your invites from the last 30 days or the next 30.")
+                            .foregroundStyle(Theme.muted)
+                    } else if candidates.isEmpty {
+                        Text("No one in your invites matches \u{201C}\(search)\u{201D}.")
                             .foregroundStyle(Theme.muted)
                     }
                     ForEach(candidates) { a in
-                        let key = InviteList.key(a)
+                        let key = a.id
                         let on = picked.contains(key)
                         Button {
                             if on { picked.remove(key) } else { picked.insert(key) }
@@ -104,12 +117,7 @@ struct TeamEditor: View {
                                     .font(.title3)
                                     .foregroundStyle(on ? Theme.accent : Theme.muted)
                                     .accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(a.name).foregroundStyle(Theme.ink)
-                                    if let email = a.email {
-                                        Text(email).font(.footnote).foregroundStyle(Theme.muted)
-                                    }
-                                }
+                                Text(a.name).foregroundStyle(Theme.ink)
                             }
                             .frame(minHeight: 44)
                         }
@@ -147,6 +155,8 @@ struct TeamEditor: View {
                     }
                 }
             }
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Search people")
             .navigationTitle(isNew ? "New team" : "Edit team")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -177,7 +187,7 @@ struct TeamEditor: View {
     }
 
     private func save() {
-        let chosen = model.inviteCandidates.filter { picked.contains(InviteList.key($0)) }
+        let chosen = model.inviteCandidates.filter { picked.contains($0.id) }
         for id in model.addPeople(from: chosen) where !team.memberIDs.contains(id) {
             team.memberIDs.append(id)
         }
