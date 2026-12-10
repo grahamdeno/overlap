@@ -231,6 +231,19 @@ enum TeamClock {
         return minutes > 0 ? "In \(span)" : "\(span) ago"
     }
 
+    /// What your card says for a picked time: how far from now on the same day, then "Tomorrow",
+    /// "Yesterday", or the date ("Tue, Dec 15").
+    static func whenLabel(_ date: Date, now: Date, clock: Clock, calendar: Calendar = .current) -> String {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
+                                           to: calendar.startOfDay(for: date)).day ?? 0
+        switch days {
+        case 0: return fromNow(date, now: now)
+        case 1: return "Tomorrow"
+        case -1: return "Yesterday"
+        default: return clock.shortDay(date)
+        }
+    }
+
     /// "Central" for America/Chicago, "Central European" for Europe/Berlin.
     static func zoneName(_ tz: TimeZone, at date: Date) -> String {
         let style: NSTimeZone.NameStyle = tz.isDaylightSavingTime(for: date) ? .daylightSaving : .standard
@@ -245,8 +258,8 @@ enum TeamClock {
     }
 
     /// Plain text for Copy: your time first, then each zone with its people.
-    static func copyText(at date: Date, groups: [ZoneGroup], clock: Clock, zulu: Bool) -> String {
-        var lines = ["\(clock.time(date)) \(clock.zoneLabel(.current, at: date)) (you)"]
+    static func copyText(at date: Date, groups: [ZoneGroup], clock: Clock, zulu: Bool, dayLabel: String? = nil) -> String {
+        var lines = ["\(dayLabel.map { "\($0), " } ?? "")\(clock.time(date)) \(clock.zoneLabel(.current, at: date)) (you)"]
         for g in groups {
             let shift = TimeMath.dayShift(date, tz: g.timeZone, base: .current)
             let day = shift == 0 ? "" : " " + clock.weekday(date, in: g.timeZone)

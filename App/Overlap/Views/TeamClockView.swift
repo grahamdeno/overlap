@@ -13,6 +13,9 @@ struct TeamClockView: View {
 
     @State private var now = Date()
     @State private var isNow = true
+    /// The day the ruler starts on (today, or a day picked from the calendar). The ruler runs into the next day too.
+    @State private var baseDay = Calendar.current.startOfDay(for: .now)
+    @State private var pickingDate = false
     @State private var minutes: Double = TeamClockView.nowMinutes()
     @State private var scrollToken = 0
     @State private var editingTeam: Team?
@@ -32,7 +35,7 @@ struct TeamClockView: View {
     }
 
     private var shownDate: Date {
-        isNow ? now : Calendar.current.startOfDay(for: now).addingTimeInterval(minutes * 60)
+        isNow ? now : (Calendar.current.date(byAdding: .minute, value: Int(minutes), to: baseDay) ?? baseDay)
     }
 
     var body: some View {
@@ -61,7 +64,9 @@ struct TeamClockView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 6)
             ThumbRuler(minutes: $minutes, scrollToken: scrollToken, use24: use24,
-                       valueText: clock.time(date)) {
+                       valueText: "\(clock.shortDay(date)), \(clock.time(date))",
+                       dayTags: [baseDay, Calendar.current.date(byAdding: .day, value: 1, to: baseDay) ?? baseDay]
+                           .map { clock.weekday($0).uppercased() }) {
                 isNow = false
                 copied = false
             }
@@ -77,6 +82,7 @@ struct TeamClockView: View {
                 if TimeMath.minutesOfDay(fresh, in: .current) != TimeMath.minutesOfDay(now, in: .current) {
                     now = fresh
                     if isNow {
+                        baseDay = Calendar.current.startOfDay(for: fresh)
                         minutes = Self.nowMinutes()
                         scrollToken += 1
                     }
@@ -88,7 +94,33 @@ struct TeamClockView: View {
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
+        .sheet(isPresented: $pickingDate) {
+            DayPickerSheet(day: Calendar.current.startOfDay(for: shownDate)) { picked in
+                if let picked { jump(to: picked) } else { returnToNow() }
+            }
+            .presentationDetents([.medium, .large])
+        }
         .sheet(item: $placing) { p in PersonEditor(person: p) }
+    }
+
+    private func returnToNow() {
+        now = Date()
+        isNow = true
+        baseDay = Calendar.current.startOfDay(for: now)
+        minutes = Self.nowMinutes()
+        scrollToken += 1
+    }
+
+    /// A day picked from the calendar: same time of day, on that day.
+    private func jump(to day: Date) {
+        let start = Calendar.current.startOfDay(for: day)
+        if Calendar.current.isDate(start, inSameDayAs: now) && isNow { return }
+        let timeOfDay = isNow ? Self.nowMinutes() : minutes.truncatingRemainder(dividingBy: 1440)
+        baseDay = start
+        minutes = (timeOfDay / 15).rounded() * 15
+        isNow = false
+        copied = false
+        scrollToken += 1
     }
 
     // MARK: Parts
@@ -96,9 +128,31 @@ struct TeamClockView: View {
     private func header(count: Int, date: Date) -> some View {
         HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(clock.shortDay(date)) · \(count == 1 ? "1 person" : "\(count) people")")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.muted)
+                HStack(spacing: 8) {
+                    // Tap the date to pick any day; the ruler jumps there at the same time of day.
+                    Button {
+                        pickingDate = true
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "calendar")
+                            Text(clock.shortDay(date))
+                            Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.accentDeep)
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 30)
+                        .background(Color.white, in: Capsule())
+                        .padding(.vertical, 7)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Day: \(clock.dayTitle(date))")
+                    .accessibilityHint("Pick another day")
+                    Text(count == 1 ? "1 person" : "\(count) people")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.muted)
+                }
                 Text(currentTeam?.name ?? "Overlap")
                     .font(.title.weight(.bold))
                     .foregroundStyle(Theme.ink)
@@ -253,10 +307,7 @@ struct TeamClockView: View {
     private func controls(groups: [ZoneGroup], date: Date) -> some View {
         HStack {
             Button {
-                now = Date()
-                isNow = true
-                minutes = Self.nowMinutes()
-                scrollToken += 1
+                returnToNow()
             } label: {
                 Label("Now", systemImage: "arrow.uturn.backward")
                     .frame(minHeight: 44)
@@ -264,7 +315,8 @@ struct TeamClockView: View {
             .disabled(isNow)
             Spacer()
             Button {
-                UIPasteboard.general.string = TeamClock.copyText(at: date, groups: groups, clock: clock, zulu: zulu)
+                UIPasteboard.general.string = TeamClock.copyText(at: date, groups: groups, clock: clock, zulu: zulu,
+                                                                 dayLabel: Calendar.current.isDateInToday(date) ? nil : clock.shortDay(date))
                 copied = true
             } label: {
                 Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
@@ -315,7 +367,7 @@ struct TimeBlock: View {
     let day: String?
     let timeSize: CGFloat
     let wordSize: CGFloat
-    /// Your card: always show a word, including "Working hours".
+    /// Your card: the word goes to the left of the time, always shown ("Working hours" too).
     var wordBeside = false
 
     var body: some View {
@@ -339,13 +391,18 @@ struct TimeBlock: View {
         .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
 
         if wordBeside {
-            // Your card: the word always shows under the time ("Working hours" too), so the card's height
-            // never changes and the time keeps the full width.
-            VStack(alignment: .trailing, spacing: 4) {
-                pill
+            // Your card: the word sits to the left of the time in smaller type, so the card stays short.
+            // The time never shortens; the word wraps onto two lines ("After / hours") if it has to.
+            HStack(spacing: 10) {
                 Text(note.isEmpty ? "Working hours" : note)
-                    .font(.system(size: wordSize, weight: .semibold))
+                    .font(.system(size: wordSize * 0.8, weight: .semibold))
                     .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                pill.layoutPriority(1)
             }
         } else {
             VStack(alignment: .trailing, spacing: 4) {
@@ -530,7 +587,7 @@ struct YourCard: View {
             .frame(width: badgeSize, height: badgeSize)
             .background(Theme.accent, in: Circle())
             .accessibilityHidden(true)
-        let when = isNow ? "Now" : TeamClock.fromNow(date, now: now)
+        let when = isNow ? "Now" : TeamClock.whenLabel(date, now: now, clock: clock)
         let label: (String) -> Text = { str in
             Text(str)
                 .font(.system(size: labelSize, weight: .bold))
@@ -588,7 +645,7 @@ struct YourCard: View {
     private func spoken(mark: ClockMark, time: String) -> String {
         let others = mates.map(\.shownName).joined(separator: ", ")
         let with = others.isEmpty ? "" : " Also at your time: \(others)."
-        let when = isNow ? "Now" : TeamClock.fromNow(date, now: now)
+        let when = isNow ? "Now" : TeamClock.whenLabel(date, now: now, clock: clock)
         return "You. \(when), \(time), \(mark.status.spoken).\(with)"
     }
 }
@@ -602,6 +659,8 @@ struct ThumbRuler: View {
     let scrollToken: Int
     let use24: Bool
     let valueText: String
+    /// Short day names for each day on the ruler, like ["THU", "FRI"]. The ruler covers this many days.
+    let dayTags: [String]
     let onUserMove: () -> Void
 
     @State private var position = ScrollPosition(edge: .leading)
@@ -611,6 +670,8 @@ struct ThumbRuler: View {
     static let perHour: CGFloat = 64
     static let height: CGFloat = 78
     private var perMinute: CGFloat { Self.perHour / 60 }
+    private var days: Int { max(1, dayTags.count) }
+    private var lastMinute: Double { Double(days * 1440 - 15) }
 
     var body: some View {
         GeometryReader { geo in
@@ -618,15 +679,24 @@ struct ThumbRuler: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 Canvas { ctx, _ in
                     let minor = Color(hex: 0x9AA3B2)
-                    for q in 0...96 {
+                    for q in 0...(96 * days) {
                         let x = half + CGFloat(q) * Self.perHour / 4
                         let isHour = q % 4 == 0
-                        let h: CGFloat = isHour ? 34 : (q % 2 == 0 ? 20 : 13)
+                        let isMidnight = q % 96 == 0
+                        let h: CGFloat = isMidnight ? 44 : (isHour ? 34 : (q % 2 == 0 ? 20 : 13))
                         var path = Path()
-                        path.move(to: CGPoint(x: x, y: 6))
-                        path.addLine(to: CGPoint(x: x, y: 6 + h))
-                        ctx.stroke(path, with: .color(isHour ? Theme.ink : minor), lineWidth: isHour ? 2 : 1)
-                        if isHour && (q / 4) % 2 == 0 {
+                        path.move(to: CGPoint(x: x, y: isMidnight ? 0 : 6))
+                        path.addLine(to: CGPoint(x: x, y: 6 + h - (isMidnight ? 6 : 0)))
+                        ctx.stroke(path, with: .color(isHour ? Theme.ink : minor), lineWidth: isMidnight ? 3 : (isHour ? 2 : 1))
+                        if isMidnight, q / 96 < dayTags.count {
+                            // A dark day tag where each day starts.
+                            let tag = Text(dayTags[q / 96])
+                                .font(.caption2.weight(.heavy))
+                                .foregroundStyle(Color.white)
+                            let rect = CGRect(x: x - 20, y: 6 + 34 + 5, width: 40, height: 18)
+                            ctx.fill(Path(roundedRect: rect, cornerRadius: 9), with: .color(Theme.ink))
+                            ctx.draw(tag, at: CGPoint(x: rect.midX, y: rect.midY))
+                        } else if isHour && (q / 4) % 2 == 0 {
                             let label = Text(Self.hourLabel(q / 4, use24: use24))
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(Theme.muted)
@@ -634,14 +704,14 @@ struct ThumbRuler: View {
                         }
                     }
                 }
-                .frame(width: Self.perHour * 24 + half * 2, height: Self.height)
+                .frame(width: Self.perHour * 24 * CGFloat(days) + half * 2, height: Self.height)
             }
             .scrollPosition($position)
             // With half-width pads, contentOffset.x is the point on the day under the blue line.
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.x } action: { _, x in
                 guard userScrolling else { return }
                 let raw = Double(x / perMinute)
-                let snapped = min(1425, max(0, (raw / 15).rounded() * 15))
+                let snapped = min(lastMinute, max(0, (raw / 15).rounded() * 15))
                 if snapped != minutes {
                     minutes = snapped
                     onUserMove()
@@ -659,12 +729,28 @@ struct ThumbRuler: View {
                     .frame(width: 4, height: 48)
                     .allowsHitTesting(false)
             }
+            .overlay(alignment: .bottomLeading) {
+                // Once you slide into the next day, its tag stays pinned at the left edge.
+                let day = Int(minutes) / 1440
+                if day > 0, day < dayTags.count {
+                    Text(dayTags[day])
+                        .font(.caption2.weight(.heavy))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 8)
+                        .frame(height: 18)
+                        .background(Theme.ink, in: Capsule())
+                        .padding(.leading, 12)
+                        .padding(.bottom, 10)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Time to try. Swipe up or down to move it by 15 minutes.")
             .accessibilityValue(valueText)
             .accessibilityAdjustableAction { direction in
                 switch direction {
-                case .increment: minutes = min(1425, (minutes / 15).rounded(.down) * 15 + 15)
+                case .increment: minutes = min(lastMinute, (minutes / 15).rounded(.down) * 15 + 15)
                 case .decrement: minutes = max(0, (minutes / 15).rounded(.up) * 15 - 15)
                 @unknown default: break
                 }
