@@ -141,3 +141,148 @@ final class SharedHoursTests: XCTestCase {
         XCTAssertEqual(best?.ranges.first?.minutes, 8 * 60)
     }
 }
+
+final class TeamClockTests: XCTestCase {
+    let ny = TimeZone(identifier: "America/New_York")!
+    /// Tuesday, Dec 8 2026, 15:00 UTC (10:00 in New York, 9:00 in Austin).
+    let winter = Date(timeIntervalSince1970: 1_796_742_000)
+
+    func p(_ name: String, _ tz: String, city: String = "City") -> Person {
+        Person(name: name, city: city, timeZoneID: tz)
+    }
+
+    func testStatusWordsAndSymbols() {
+        let working = TeamClock.mark(minutes: 13 * 60, workStart: 540, workEnd: 1020)
+        XCTAssertEqual(working.status, .working)
+        XCTAssertNil(working.status.word)
+        XCTAssertEqual(working.symbol, "sun.max.fill")
+
+        let early = TeamClock.mark(minutes: 7 * 60 + 30, workStart: 540, workEnd: 1020)
+        XCTAssertEqual(early.status.word, "Before hours")
+        XCTAssertEqual(early.symbol, "sunrise.fill")
+
+        let evening = TeamClock.mark(minutes: 18 * 60, workStart: 540, workEnd: 1020)
+        XCTAssertEqual(evening.status.word, "After hours")
+        XCTAssertEqual(evening.symbol, "sunset.fill")
+
+        let night = TeamClock.mark(minutes: 22 * 60, workStart: 540, workEnd: 1020)
+        XCTAssertEqual(night.status.word, "After hours")
+        XCTAssertEqual(night.symbol, "moon.fill")
+
+        let small = TeamClock.mark(minutes: 3 * 60, workStart: 540, workEnd: 1020)
+        XCTAssertEqual(small.status, .after)
+        XCTAssertEqual(small.symbol, "moon.fill")
+    }
+
+    func testGroupsByZoneAndHours() {
+        let people = [p("Dana", "America/Chicago"), p("Luis", "America/Chicago"), p("Sam", "America/Denver"),
+                      p("Mei", "America/Los_Angeles"), p("Ana", "America/New_York")]
+        let groups = TeamClock.groups(people, at: winter, base: ny)
+        XCTAssertEqual(groups.map(\.offsetMinutes), [-60, -120, -180])
+        XCTAssertEqual(groups[0].people.map(\.name), ["Dana", "Luis"])
+        // Same time as you: on your card, not in the list.
+        XCTAssertEqual(TeamClock.sameTime(people, at: winter, base: ny).map(\.name), ["Ana"])
+    }
+
+    func testDifferentHoursSplitAZone() {
+        var late = p("Kim", "America/Chicago")
+        late.workStart = 11 * 60
+        late.workEnd = 19 * 60
+        let groups = TeamClock.groups([p("Dana", "America/Chicago"), late], at: winter, base: ny)
+        XCTAssertEqual(groups.count, 2)
+    }
+
+    func testAheadComesFirst() {
+        let groups = TeamClock.groups([p("Mei", "America/Los_Angeles"), p("Lena", "Europe/Berlin")], at: winter, base: ny)
+        XCTAssertEqual(groups.map(\.offsetMinutes), [360, -180])
+    }
+
+    func testUnplacedPeopleStayOffTheClock() {
+        let unplaced = Person(name: "New Person", city: "", timeZoneID: "")
+        XCTAssertFalse(unplaced.isPlaced)
+        XCTAssertTrue(TeamClock.groups([unplaced], at: winter, base: ny).isEmpty)
+        XCTAssertTrue(TeamClock.sameTime([unplaced], at: winter, base: ny).isEmpty)
+    }
+
+    func testHourDifferenceText() {
+        let groups = TeamClock.groups([p("Dana", "America/Chicago")], at: winter, base: ny)
+        XCTAssertEqual(TimeMath.offsetLabel(groups[0].offsetMinutes), "−1h")
+    }
+
+    func testZoneName() {
+        XCTAssertEqual(TeamClock.zoneName(TimeZone(identifier: "America/Chicago")!, at: winter), "Central")
+    }
+}
+
+final class TeamMigrationTests: XCTestCase {
+    func testEveryoneGoesIntoMyTeam() {
+        let people = [Person(name: "Dana", city: "Austin", timeZoneID: "America/Chicago"),
+                      Person(name: "Sam", city: "Denver", timeZoneID: "America/Denver")]
+        let teams = TeamMigration.teams(existing: nil, people: people)
+        XCTAssertEqual(teams.count, 1)
+        XCTAssertEqual(teams[0].name, "My team")
+        XCTAssertEqual(Set(teams[0].memberIDs), Set(people.map(\.id)))
+    }
+
+    func testEmptySavedListAlsoMigrates() {
+        let people = [Person(name: "Dana", city: "Austin", timeZoneID: "America/Chicago")]
+        XCTAssertEqual(TeamMigration.teams(existing: [], people: people).first?.memberIDs, people.map(\.id))
+    }
+
+    func testSavedTeamsAreKept() {
+        let saved = [Team(name: "Platform"), Team(name: "Data")]
+        XCTAssertEqual(TeamMigration.teams(existing: saved, people: []), saved)
+    }
+
+    func testTeamsSurviveSaving() throws {
+        let team = Team(name: "Platform", memberIDs: [UUID(), UUID()])
+        let data = try JSONEncoder().encode([team])
+        XCTAssertEqual(try JSONDecoder().decode([Team].self, from: data), [team])
+    }
+}
+
+final class InviteListTests: XCTestCase {
+    func meeting(_ attendees: [Attendee], organizer: Attendee? = nil) -> Meeting {
+        Meeting(id: UUID().uuidString, title: "Sync", start: .now, end: .now.addingTimeInterval(1800),
+                attendees: attendees, organizer: organizer, eventTimeZoneID: nil)
+    }
+
+    func testSameEmailCountsOnce() {
+        let a = Attendee(name: "Dana Ruiz", email: "dana@example.com")
+        let b = Attendee(name: "Ruiz, Dana", email: "DANA@example.com")
+        let list = InviteList.candidates(from: [meeting([a]), meeting([b])])
+        XCTAssertEqual(list.count, 1)
+    }
+
+    func testSameNameWithoutEmailCountsOnce() {
+        let list = InviteList.candidates(from: [meeting([Attendee(name: "Sam Lee", email: nil)]),
+                                                meeting([Attendee(name: "sam lee", email: nil)])])
+        XCTAssertEqual(list.count, 1)
+    }
+
+    func testOrganizersAreIncludedAndFrequentFirst() {
+        let dana = Attendee(name: "Dana", email: "dana@example.com")
+        let sam = Attendee(name: "Sam", email: "sam@example.com")
+        let list = InviteList.candidates(from: [meeting([sam], organizer: dana), meeting([dana])])
+        XCTAssertEqual(list.map(\.name), ["Dana", "Sam"])
+    }
+
+    func testOrganizerAlsoAttendingCountsOncePerMeeting() {
+        let dana = Attendee(name: "Dana", email: "dana@example.com")
+        let sam = Attendee(name: "Sam", email: "sam@example.com")
+        let list = InviteList.candidates(from: [meeting([dana], organizer: dana), meeting([sam]), meeting([sam])])
+        XCTAssertEqual(list.map(\.name), ["Sam", "Dana"])
+    }
+}
+
+final class CopyTextTests: XCTestCase {
+    func testCopyListsEachZoneWithNames() {
+        let date = Date(timeIntervalSince1970: 1_796_742_000)
+        let people = [Person(name: "Dana Ruiz", city: "Austin", timeZoneID: "America/Chicago"),
+                      Person(name: "Luis Ortiz", city: "Austin", timeZoneID: "America/Chicago")]
+        let groups = TeamClock.groups(people, at: date, base: TimeZone(identifier: "America/New_York")!)
+        let text = TeamClock.copyText(at: date, groups: groups, clock: Clock(use24: false), zulu: true)
+        XCTAssertTrue(text.contains("9:00 am CST: Dana, Luis"))
+        XCTAssertTrue(text.hasSuffix("1500Z"))
+    }
+}

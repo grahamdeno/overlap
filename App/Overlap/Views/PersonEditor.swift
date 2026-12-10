@@ -7,11 +7,14 @@ struct PersonEditor: View {
     @State private var person: Person
     @State private var cityQuery: String
     @State private var emailsText: String
+    private let onSave: ((Person) -> Void)?
 
-    init(person: Person) {
+    /// `onSave` runs after the person is saved, for example to add a new person to a team.
+    init(person: Person, onSave: ((Person) -> Void)? = nil) {
         _person = State(initialValue: person)
         _cityQuery = State(initialValue: person.city)
         _emailsText = State(initialValue: person.emails.joined(separator: ", "))
+        self.onSave = onSave
     }
 
     private var isNew: Bool { !model.people.contains { $0.id == person.id } }
@@ -51,7 +54,11 @@ struct PersonEditor: View {
                 } header: {
                     Text("Where they work")
                 } footer: {
-                    Text("\(person.city): \(TimeMath.offsetWords(TimeMath.offsetMinutes(of: person.timeZone, from: .current, at: .now))) of you.")
+                    if person.isPlaced {
+                        Text("\(person.city): \(TimeMath.offsetWords(TimeMath.offsetMinutes(of: person.timeZone, from: .current, at: .now))) of you.")
+                    } else {
+                        Text("Pick a city so \(person.firstName.isEmpty ? "they" : person.firstName) can show on the clock.")
+                    }
                 }
                 Section("Working hours, their time") {
                     DatePicker("Starts", selection: minutesBinding(\.workStart), displayedComponents: .hourAndMinute)
@@ -76,8 +83,15 @@ struct PersonEditor: View {
                     }
                 }
             }
-            .navigationTitle(isNew ? "Place person" : "Edit person")
+            .navigationTitle(isNew || !person.isPlaced ? "Place person" : "Edit person")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                // Someone added from an invite: start the city search at the zone their own invites use, if any.
+                if !person.isPlaced, cityQuery.isEmpty,
+                   let tz = model.zoneHint(email: person.emails.first, name: person.name) {
+                    cityQuery = Cities.displayName(for: tz)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -88,9 +102,10 @@ struct PersonEditor: View {
                             .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
                             .filter { $0.contains("@") }
                         model.save(person)
+                        onSave?(person)
                         dismiss()
                     }
-                    .disabled(person.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(person.name.trimmingCharacters(in: .whitespaces).isEmpty || !person.isPlaced)
                 }
             }
         }
