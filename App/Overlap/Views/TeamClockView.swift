@@ -367,7 +367,7 @@ struct TimeBlock: View {
     let day: String?
     let timeSize: CGFloat
     let wordSize: CGFloat
-    /// Your card: always show a word, including "Working hours".
+    /// Your card: the word goes to the left of the time, always shown ("Working hours" too).
     var wordBeside = false
 
     var body: some View {
@@ -391,13 +391,18 @@ struct TimeBlock: View {
         .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
 
         if wordBeside {
-            // Your card: the word always shows under the time ("Working hours" too), so the card's height
-            // never changes and the time keeps the full width.
-            VStack(alignment: .trailing, spacing: 4) {
-                pill
+            // Your card: the word sits to the left of the time in smaller type, so the card stays short.
+            // The time never shortens; the word wraps onto two lines ("After / hours") if it has to.
+            HStack(spacing: 10) {
                 Text(note.isEmpty ? "Working hours" : note)
-                    .font(.system(size: wordSize, weight: .semibold))
+                    .font(.system(size: wordSize * 0.8, weight: .semibold))
                     .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                pill.layoutPriority(1)
             }
         } else {
             VStack(alignment: .trailing, spacing: 4) {
