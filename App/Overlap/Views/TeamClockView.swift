@@ -306,36 +306,56 @@ enum MarkStyle {
     static let pill = Color(hex: 0xEDEFF2)
 }
 
-/// Symbol and time, in a light shade when off hours, with the status word underneath.
+/// Symbol and time in a pill (shaded only when off hours), with the status word.
+/// The pill and the word's space never change size between working, before and after hours,
+/// so nothing around the time moves when you slide the ruler.
 struct TimeBlock: View {
     let mark: ClockMark
     let time: String
     let day: String?
     let timeSize: CGFloat
     let wordSize: CGFloat
+    /// Word to the left of the pill (your card) instead of under it (zone rows).
+    var wordBeside = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let note = [mark.status.word, day].compactMap { $0 }.joined(separator: " · ")
-        VStack(alignment: .trailing, spacing: 4) {
-            HStack(spacing: 7) {
-                Image(systemName: mark.symbol)
-                    .font(.system(size: timeSize * 0.68, weight: .semibold))
-                    .foregroundStyle(MarkStyle.symbolColor(mark))
-                Text(time)
-                    .font(.system(size: timeSize, weight: .bold))
-                    .monospacedDigit()
-                    .tracking(-0.6)
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, mark.isOff ? 9 : 0)
-            .padding(.vertical, mark.isOff ? 5 : 0)
-            .background(MarkStyle.tint(mark), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
-            if !note.isEmpty {
-                Text(note)
+        let pill = HStack(spacing: 7) {
+            Image(systemName: mark.symbol)
+                .font(.system(size: timeSize * 0.68, weight: .semibold))
+                .foregroundStyle(MarkStyle.symbolColor(mark))
+                .frame(width: timeSize * 0.9)
+            Text(time)
+                .font(.system(size: timeSize, weight: .bold))
+                .monospacedDigit()
+                .tracking(-0.6)
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(MarkStyle.tint(mark), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
+
+        if wordBeside && !dynamicTypeSize.isAccessibilitySize {
+            HStack(spacing: 10) {
+                Text(note.isEmpty ? "Working hours" : note)
                     .font(.system(size: wordSize, weight: .semibold))
                     .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                pill
+            }
+        } else {
+            VStack(alignment: .trailing, spacing: 4) {
+                pill
+                // Always takes the same space; invisible when there is no word.
+                Text(note.isEmpty ? "Before hours" : note)
+                    .font(.system(size: wordSize, weight: .semibold))
+                    .foregroundStyle(Theme.muted)
+                    .opacity(note.isEmpty ? 0 : 1)
+                    .accessibilityHidden(note.isEmpty)
             }
         }
     }
@@ -493,54 +513,53 @@ struct YourCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 42
     @ScaledMetric(relativeTo: .callout) private var wordSize: CGFloat = 16
-    @ScaledMetric(relativeTo: .title) private var youSize: CGFloat = 26
-    @ScaledMetric(relativeTo: .title) private var badgeSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .title) private var youSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title) private var badgeSize: CGFloat = 34
     @ScaledMetric(relativeTo: .caption) private var labelSize: CGFloat = 11
 
     var body: some View {
         let mark = TeamClock.mark(minutes: TimeMath.minutesOfDay(date, in: .current), workStart: myStart, workEnd: myEnd)
         let time = clock.time(date)
-        let zone = "\(TeamClock.zoneName(.current, at: date)) · \(clock.zoneLabel(.current, at: date))"
-        let block = TimeBlock(mark: mark, time: time, day: nil, timeSize: timeSize, wordSize: wordSize)
-        let you = VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                Image(systemName: "person.fill")
-                    .font(.system(size: badgeSize * 0.45, weight: .semibold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: badgeSize, height: badgeSize)
-                    .background(Theme.accent, in: Circle())
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+        let block = TimeBlock(mark: mark, time: time, day: nil, timeSize: timeSize, wordSize: wordSize, wordBeside: true)
+        let badge = Image(systemName: "person.fill")
+            .font(.system(size: badgeSize * 0.45, weight: .semibold))
+            .foregroundStyle(Color.white)
+            .frame(width: badgeSize, height: badgeSize)
+            .background(Theme.accent, in: Circle())
+            .accessibilityHidden(true)
+        let status = Text("\(isNow ? "Now" : "Trying") · \(clock.zoneLabel(.current, at: date))")
+            .textCase(.uppercase)
+            .font(.system(size: labelSize, weight: .bold))
+            .tracking(1)
+            .foregroundStyle(Theme.accentDeep)
+            .lineLimit(1)
+
+        VStack(alignment: .leading, spacing: 8) {
+            // "You" heads the card; the time sits under it on the right, the same side as every other row.
+            if dynamicTypeSize.isAccessibilitySize {
+                HStack(spacing: 10) {
+                    badge
+                    Text("You").font(.system(size: youSize, weight: .heavy)).foregroundStyle(Theme.ink)
+                }
+                status
+            } else {
+                HStack(spacing: 10) {
+                    badge
                     Text("You")
                         .font(.system(size: youSize, weight: .heavy))
                         .tracking(-0.4)
                         .foregroundStyle(Theme.ink)
+                        .layoutPriority(1)
                     Text(Cities.displayName(for: TimeZone.current.identifier))
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    status.layoutPriority(1)
                 }
             }
-            Text("\(isNow ? "Now" : "Trying") · \(zone)")
-                .textCase(.uppercase)
-                .font(.system(size: labelSize, weight: .bold))
-                .tracking(1)
-                .foregroundStyle(Theme.accentDeep)
-        }
-
-        VStack(alignment: .leading, spacing: 6) {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    you
-                    block
-                }
-            } else {
-                HStack(alignment: .top, spacing: 10) {
-                    you.frame(maxWidth: .infinity, alignment: .leading)
-                    block
-                        .fixedSize()
-                        .layoutPriority(1)
-                }
-            }
+            block
+                .frame(maxWidth: .infinity, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
             if !mates.isEmpty {
                 Rectangle().fill(Color(hex: 0xC9D6F2)).frame(height: 1).padding(.top, 4)
                 Text("Also at your time")
