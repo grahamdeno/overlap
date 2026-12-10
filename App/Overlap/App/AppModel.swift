@@ -7,13 +7,15 @@ import Observation
 @Observable
 final class AppModel {
     private(set) var people: [Person] = []
+    private(set) var teams: [Team] = []
     private(set) var meetings: [Meeting] = []
-    /// The last 30 days and next 14, used only to suggest people and their zones.
+    /// The last 30 days and next 30, used only to suggest people and their zones.
     private(set) var wideMeetings: [Meeting] = []
     private(set) var calendarStatus: EKAuthorizationStatus = .notDetermined
 
     let calendar = CalendarService()
     private let fileURL: URL
+    private let teamsURL: URL
     @ObservationIgnored private var observer: NSObjectProtocol?
 
     init() {
@@ -21,6 +23,7 @@ final class AppModel {
                                                 appropriateFor: nil, create: true))
             ?? FileManager.default.temporaryDirectory
         fileURL = dir.appendingPathComponent("people.json")
+        teamsURL = dir.appendingPathComponent("teams.json")
         load()
         calendarStatus = calendar.status
         observer = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: calendar.store,
@@ -31,6 +34,11 @@ final class AppModel {
     }
 
     var isCalendarAuthorized: Bool { calendarStatus == .fullAccess }
+
+    /// Everyone in recent and upcoming invites, for picking team members.
+    var inviteCandidates: [Attendee] {
+        InviteList.candidates(from: wideMeetings)
+    }
 
     var suggestions: [InviteSuggestion] {
         Suggestions.build(from: wideMeetings, people: people)
@@ -48,7 +56,7 @@ final class AppModel {
         let dayAfter = cal.date(byAdding: .day, value: 2, to: today) ?? today.addingTimeInterval(2 * 86400)
         meetings = calendar.meetings(from: today, to: dayAfter)
         let back = cal.date(byAdding: .day, value: -30, to: today) ?? today
-        let ahead = cal.date(byAdding: .day, value: 14, to: today) ?? today
+        let ahead = cal.date(byAdding: .day, value: 30, to: today) ?? today
         wideMeetings = calendar.meetings(from: back, to: ahead)
     }
 
@@ -78,13 +86,75 @@ final class AppModel {
 
     func delete(_ id: UUID) {
         people.removeAll { $0.id == id }
+        for i in teams.indices { teams[i].memberIDs.removeAll { $0 == id } }
         persist()
+        persistTeams()
+    }
+
+    func person(_ id: UUID) -> Person? {
+        people.first { $0.id == id }
+    }
+
+    /// The saved person for an invitee, matched by email, then by name.
+    func person(for attendee: Attendee) -> Person? {
+        Insights.person(for: attendee, in: people)
+    }
+
+    // MARK: Teams
+
+    func members(of team: Team) -> [Person] {
+        team.memberIDs.compactMap { id in people.first { $0.id == id } }
+    }
+
+    func saveTeam(_ team: Team) {
+        if let i = teams.firstIndex(where: { $0.id == team.id }) {
+            teams[i] = team
+        } else {
+            teams.append(team)
+        }
+        persistTeams()
+    }
+
+    /// The last team can't be deleted. People stay saved when their team is deleted.
+    func deleteTeam(_ id: UUID) {
+        guard teams.count > 1 else { return }
+        teams.removeAll { $0.id == id }
+        persistTeams()
+    }
+
+    /// Saves invitees as people (or finds them if already saved) and returns their IDs.
+    /// New people have no city yet, so they stay off the clock until placed.
+    func addPeople(from attendees: [Attendee]) -> [UUID] {
+        var ids: [UUID] = []
+        for a in attendees {
+            if let p = person(for: a) {
+                ids.append(p.id)
+            } else {
+                let p = Person(name: a.name, city: "", timeZoneID: "", emails: a.email.map { [$0] } ?? [])
+                people.append(p)
+                ids.append(p.id)
+            }
+        }
+        persist()
+        return ids
     }
 
     private func load() {
-        guard let data = try? Data(contentsOf: fileURL),
-              let list = try? JSONDecoder().decode([Person].self, from: data) else { return }
-        people = list
+        if let data = try? Data(contentsOf: fileURL),
+           let list = try? JSONDecoder().decode([Person].self, from: data) {
+            people = list
+        }
+        var saved: [Team]? = nil
+        if let data = try? Data(contentsOf: teamsURL) {
+            saved = try? JSONDecoder().decode([Team].self, from: data)
+        }
+        teams = TeamMigration.teams(existing: saved, people: people)
+        if saved == nil || saved?.isEmpty == true { persistTeams() }
+    }
+
+    private func persistTeams() {
+        guard let data = try? JSONEncoder().encode(teams) else { return }
+        try? data.write(to: teamsURL, options: [.atomic, .completeFileProtection])
     }
 
     private func persist() {
@@ -99,4 +169,5 @@ enum SettingsKey {
     static let zulu = "showZulu"
     static let myStart = "myWorkStart"
     static let myEnd = "myWorkEnd"
+    static let team = "selectedTeamID"
 }

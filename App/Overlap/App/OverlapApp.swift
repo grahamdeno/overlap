@@ -19,14 +19,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        TabView {
-            TodayView()
-                .tabItem { Label("Today", systemImage: "calendar") }
-            PeopleView()
-                .tabItem { Label("People", systemImage: "person.2") }
-            FindTimeSheet(meeting: nil, asTab: true)
-                .tabItem { Label("Find a time", systemImage: "clock.badge.checkmark") }
-        }
+        // 0.6: one screen. Today, People and Find a time are no longer shown (Graham, Dec 10 2026).
+        TeamClockView()
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.refresh() }
         }
