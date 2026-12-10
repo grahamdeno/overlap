@@ -10,11 +10,20 @@ struct Person: Identifiable, Codable, Hashable {
     /// Minutes after midnight, in the person's own time zone.
     var workStart: Int = 9 * 60
     var workEnd: Int = 17 * 60
+    /// What the team calls them, like "Roc" for Roger. Shown everywhere in place of the first name.
+    /// Optional so people saved before 0.7 still load.
+    var goesBy: String? = nil
 
     var timeZone: TimeZone { TimeZone(identifier: timeZoneID) ?? .current }
 
     var firstName: String {
         name.split(separator: " ").first.map(String.init) ?? name
+    }
+
+    /// The nickname if there is one, otherwise the first name.
+    var shownName: String {
+        let nick = (goesBy ?? "").trimmingCharacters(in: .whitespaces)
+        return nick.isEmpty ? firstName : nick
     }
 
     var initials: String {

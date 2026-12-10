@@ -33,5 +33,6 @@ Project `App | Overlap`. Chats: Overlap Product (Opus), Overlap Build (Sonnet), 
 
 - `App/Overlap/Model`: people, teams (`Teams.swift`: teams, the 0.6 "My team" migration, invite list, zone grouping), time math, cities, the quick input parser, meeting insights, clock change notices.
 - `App/Overlap/Services/CalendarService.swift`: reads meetings (EventKit).
+- `App/Overlap/Services/PhotoStore.swift`: people's pictures, picked from Photos, saved as small JPEGs on the iPhone only.
 - `App/Overlap/Views`: `TeamClockView` (the one screen since 0.6), `TeamEditor`, person editor, settings. Today, People and Find a time views are still in the repo but no longer shown.
 - `project.yml`: XcodeGen. Run `xcodegen generate`.

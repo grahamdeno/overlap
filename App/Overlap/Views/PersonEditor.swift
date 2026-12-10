@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 struct PersonEditor: View {
@@ -7,6 +8,9 @@ struct PersonEditor: View {
     @State private var person: Person
     @State private var cityQuery: String
     @State private var emailsText: String
+    @State private var photoItem: PhotosPickerItem?
+    @State private var newPhoto: Data?
+    @State private var removePhoto = false
     private let onSave: ((Person) -> Void)?
 
     /// `onSave` runs after the person is saved, for example to add a new person to a team.
@@ -19,12 +23,63 @@ struct PersonEditor: View {
 
     private var isNew: Bool { !model.people.contains { $0.id == person.id } }
 
+    private var goesByBinding: Binding<String> {
+        Binding(get: { person.goesBy ?? "" },
+                set: { person.goesBy = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 })
+    }
+
+    private var hasPhoto: Bool {
+        newPhoto != nil || (!removePhoto && PhotoStore.image(for: person.id) != nil)
+    }
+
+    @ViewBuilder
+    private var photoPreview: some View {
+        if let newPhoto, let img = UIImage(data: newPhoto) {
+            Image(uiImage: img).resizable().scaledToFill()
+        } else if !removePhoto, let img = PhotoStore.image(for: person.id) {
+            Image(uiImage: img).resizable().scaledToFill()
+        } else {
+            Initials(text: person.initials, size: 64)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    HStack(spacing: 14) {
+                        photoPreview
+                            .frame(width: 64, height: 64)
+                            .clipShape(Circle())
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 8) {
+                            PhotosPicker(selection: $photoItem, matching: .images) {
+                                Text(hasPhoto ? "Change picture" : "Choose a picture")
+                            }
+                            if hasPhoto {
+                                Button("Remove picture", role: .destructive) {
+                                    newPhoto = nil
+                                    removePhoto = true
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                        }
+                    }
+                    .frame(minHeight: 72)
+                } footer: {
+                    Text("Pictures come from your Photos and stay on this iPhone.")
+                }
                 Section("Name") {
                     TextField("Name", text: $person.name)
                         .textInputAutocapitalization(.words)
+                }
+                Section {
+                    TextField("Nickname, like Roc", text: goesByBinding)
+                        .textInputAutocapitalization(.words)
+                } header: {
+                    Text("Goes by")
+                } footer: {
+                    Text("Shown in place of their first name. Their full name and emails still match calendar invites.")
                 }
                 Section {
                     TextField("City or zone, like Stuttgart or CET", text: $cityQuery)
@@ -85,6 +140,15 @@ struct PersonEditor: View {
             }
             .navigationTitle(isNew || !person.isPlaced ? "Place person" : "Edit person")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), UIImage(data: data) != nil {
+                        newPhoto = data
+                        removePhoto = false
+                    }
+                }
+            }
             .onAppear {
                 // Someone added from an invite: start the city search at the zone their own invites use, if any.
                 if !person.isPlaced, cityQuery.isEmpty,
@@ -102,6 +166,11 @@ struct PersonEditor: View {
                             .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
                             .filter { $0.contains("@") }
                         model.save(person)
+                        if let newPhoto {
+                            model.setPhoto(newPhoto, for: person.id)
+                        } else if removePhoto {
+                            model.removePhoto(for: person.id)
+                        }
                         onSave?(person)
                         dismiss()
                     }

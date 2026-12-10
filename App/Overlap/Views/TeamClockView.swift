@@ -150,7 +150,7 @@ struct TeamClockView: View {
                     .foregroundStyle(Theme.muted)
                     .accessibilityHidden(true)
                 Text(list.count == 1
-                     ? "\(list[0].firstName) needs a city to show on the clock"
+                     ? "\(list[0].shownName) needs a city to show on the clock"
                      : "\(list.count) people need a city to show on the clock")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.ink)
@@ -327,23 +327,60 @@ struct ZoneLine: View {
     }
 }
 
-struct NameLine: View {
-    let name: String
-    let city: String
-    @ScaledMetric(relativeTo: .title3) private var nameSize: CGFloat = 19
-    @ScaledMetric(relativeTo: .footnote) private var citySize: CGFloat = 13
+/// Gray circle with initials, for anyone without a picture. Gray so color keeps its meaning.
+struct Initials: View {
+    let text: String
+    let size: CGFloat
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(name)
+        Text(text)
+            .font(.system(size: size * 0.4, weight: .heavy))
+            .foregroundStyle(Color(hex: 0x2E3440))
+            .frame(width: size, height: size)
+            .background(Color(hex: 0xE3E6EB))
+    }
+}
+
+/// The person's picture if Graham added one, otherwise their initials.
+struct Avatar: View {
+    @Environment(AppModel.self) private var model
+    let person: Person
+    let size: CGFloat
+
+    var body: some View {
+        let _ = model.photoVersion
+        Group {
+            if let img = PhotoStore.image(for: person.id) {
+                Image(uiImage: img).resizable().scaledToFill()
+            } else {
+                Initials(text: person.initials, size: size)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .accessibilityHidden(true)
+    }
+}
+
+struct NameLine: View {
+    let person: Person
+    @ScaledMetric(relativeTo: .title3) private var nameSize: CGFloat = 19
+    @ScaledMetric(relativeTo: .footnote) private var citySize: CGFloat = 13
+    @ScaledMetric(relativeTo: .title3) private var avatarSize: CGFloat = 30
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 9) {
+            Avatar(person: person, size: avatarSize)
+            Text(person.shownName)
                 .font(.system(size: nameSize, weight: .heavy))
                 .tracking(-0.2)
                 .foregroundStyle(Theme.ink)
-            Text(city)
+            Text(person.city)
                 .font(.system(size: citySize))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
         }
+        .frame(minHeight: 36, alignment: .leading)
     }
 }
 
@@ -363,20 +400,21 @@ struct ZoneRow: View {
         let offset = TimeMath.offsetLabel(group.offsetMinutes)
         let block = TimeBlock(mark: mark, time: time, day: day, timeSize: timeSize, wordSize: wordSize)
 
-        VStack(alignment: .leading, spacing: 4) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 10) {
-                    ZoneLine(name: zone, offset: offset).padding(.top, 6)
-                    Spacer(minLength: 8)
-                    block
+        // Names live in the left column and the time on the right, so the status word under the time
+        // never pushes the names down.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ZoneLine(name: zone, offset: offset).frame(minHeight: 30, alignment: .center)
+                    ForEach(group.people) { p in NameLine(person: p) }
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    ZoneLine(name: zone, offset: offset)
-                    block
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                block
             }
-            ForEach(group.people) { p in
-                NameLine(name: p.firstName, city: p.city)
+            VStack(alignment: .leading, spacing: 6) {
+                ZoneLine(name: zone, offset: offset)
+                block
+                ForEach(group.people) { p in NameLine(person: p) }
             }
         }
         .padding(.vertical, 12)
@@ -387,13 +425,14 @@ struct ZoneRow: View {
 
     private func spoken(mark: ClockMark, time: String, day: String?) -> String {
         let zone = TeamClock.zoneName(group.timeZone, at: date)
-        let people = group.people.map { "\($0.name), \($0.city)" }.joined(separator: ". ")
+        let people = group.people.map { "\($0.shownName), \($0.city)" }.joined(separator: ". ")
         let dayPart = day.map { " \($0)" } ?? ""
         return "\(zone), \(TimeMath.offsetWords(group.offsetMinutes)). \(time)\(dayPart), \(mark.status.spoken). \(people)."
     }
 }
 
-/// Your time, right above the ruler, with anyone at the same time as you.
+/// Your time, right above the ruler. "You" sits at the top so the card is clearly yours;
+/// anyone at your time is listed underneath.
 struct YourCard: View {
     let date: Date
     let isNow: Bool
@@ -403,34 +442,59 @@ struct YourCard: View {
     let myEnd: Int
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 42
     @ScaledMetric(relativeTo: .callout) private var wordSize: CGFloat = 16
+    @ScaledMetric(relativeTo: .title) private var youSize: CGFloat = 26
+    @ScaledMetric(relativeTo: .title) private var badgeSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .caption) private var labelSize: CGFloat = 11
 
     var body: some View {
         let mark = TeamClock.mark(minutes: TimeMath.minutesOfDay(date, in: .current), workStart: myStart, workEnd: myEnd)
         let time = clock.time(date)
         let zone = "\(TeamClock.zoneName(.current, at: date)) · \(clock.zoneLabel(.current, at: date))"
         let block = TimeBlock(mark: mark, time: time, day: nil, timeSize: timeSize, wordSize: wordSize)
-        let title = VStack(alignment: .leading, spacing: 4) {
-            Text("\(isNow ? "Now" : "Trying") · Your time")
-                .font(.footnote.weight(.bold))
+        let you = VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                Image(systemName: "person.fill")
+                    .font(.system(size: badgeSize * 0.45, weight: .semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: badgeSize, height: badgeSize)
+                    .background(Theme.accent, in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("You")
+                        .font(.system(size: youSize, weight: .heavy))
+                        .tracking(-0.4)
+                        .foregroundStyle(Theme.ink)
+                    Text(Cities.displayName(for: TimeZone.current.identifier))
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                }
+            }
+            Text("\(isNow ? "Now" : "Trying") · \(zone)")
+                .textCase(.uppercase)
+                .font(.system(size: labelSize, weight: .bold))
+                .tracking(1)
                 .foregroundStyle(Theme.accentDeep)
-            ZoneLine(name: zone, offset: nil)
         }
 
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 10) {
-                    title.padding(.top, 4)
-                    Spacer(minLength: 8)
+                    you.frame(maxWidth: .infinity, alignment: .leading)
                     block
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    title
+                VStack(alignment: .leading, spacing: 8) {
+                    you
                     block
                 }
             }
-            NameLine(name: "You", city: Cities.displayName(for: TimeZone.current.identifier))
-            ForEach(mates) { p in
-                NameLine(name: p.firstName, city: p.city)
+            if !mates.isEmpty {
+                Rectangle().fill(Color(hex: 0xC9D6F2)).frame(height: 1).padding(.top, 4)
+                Text("Also at your time")
+                    .textCase(.uppercase)
+                    .font(.system(size: labelSize, weight: .bold))
+                    .tracking(1)
+                    .foregroundStyle(Theme.muted)
+                ForEach(mates) { p in NameLine(person: p) }
             }
         }
         .padding(14)
@@ -441,9 +505,9 @@ struct YourCard: View {
     }
 
     private func spoken(mark: ClockMark, time: String) -> String {
-        let others = mates.map(\.name).joined(separator: ", ")
+        let others = mates.map(\.shownName).joined(separator: ", ")
         let with = others.isEmpty ? "" : " Also at your time: \(others)."
-        return "\(isNow ? "Now" : "Trying"), your time: \(time), \(mark.status.spoken).\(with)"
+        return "You. \(isNow ? "Now" : "Trying"), \(time), \(mark.status.spoken).\(with)"
     }
 }
 
