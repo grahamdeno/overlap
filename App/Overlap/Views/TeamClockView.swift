@@ -315,9 +315,8 @@ struct TimeBlock: View {
     let day: String?
     let timeSize: CGFloat
     let wordSize: CGFloat
-    /// Word to the left of the pill (your card) instead of under it (zone rows).
+    /// Your card: always show a word, including "Working hours".
     var wordBeside = false
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let note = [mark.status.word, day].compactMap { $0 }.joined(separator: " · ")
@@ -332,20 +331,21 @@ struct TimeBlock: View {
                 .tracking(-0.6)
                 .foregroundStyle(Theme.ink)
                 .lineLimit(1)
+                .fixedSize()   // the time is never cut short
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
         .background(MarkStyle.tint(mark), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
 
-        if wordBeside && !dynamicTypeSize.isAccessibilitySize {
-            HStack(spacing: 10) {
+        if wordBeside {
+            // Your card: the word always shows under the time ("Working hours" too), so the card's height
+            // never changes and the time keeps the full width.
+            VStack(alignment: .trailing, spacing: 4) {
+                pill
                 Text(note.isEmpty ? "Working hours" : note)
                     .font(.system(size: wordSize, weight: .semibold))
                     .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                pill
             }
         } else {
             VStack(alignment: .trailing, spacing: 4) {
