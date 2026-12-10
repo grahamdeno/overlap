@@ -64,22 +64,29 @@ struct TeamEditor: View {
                             .foregroundStyle(Theme.muted)
                     }
                     ForEach(members) { p in
-                        HStack {
-                            Avatar(person: p, size: 36)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(p.goesBy.map { "\($0) (\(p.name))" } ?? p.name)
-                                    .font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
-                                Text(p.isPlaced ? p.city : "Needs a city")
-                                    .font(.subheadline)
-                                    .foregroundStyle(p.isPlaced ? Theme.muted : Theme.flag)
+                        // Tap anyone to change their city, hours, nickname or picture.
+                        Button {
+                            placing = p
+                        } label: {
+                            HStack {
+                                Avatar(person: p, size: 36)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(p.goesBy.map { "\($0) (\(p.name))" } ?? p.name)
+                                        .font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
+                                    Text(p.isPlaced ? p.city : "Needs a city")
+                                        .font(.subheadline)
+                                        .foregroundStyle(p.isPlaced ? Theme.muted : Theme.flag)
+                                }
+                                Spacer()
+                                Text(p.isPlaced ? "Edit" : "Place")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Theme.accentDeep)
                             }
-                            Spacer()
-                            if !p.isPlaced {
-                                Button("Place") { placing = p }
-                                    .buttonStyle(.borderless)
-                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
-                        .frame(minHeight: 44)
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Opens their city, hours, nickname and picture")
                         .swipeActions {
                             Button("Remove", role: .destructive) {
                                 team.memberIDs.removeAll { $0 == p.id }
@@ -91,6 +98,8 @@ struct TeamEditor: View {
                     }
                 } header: {
                     Text("On this team")
+                } footer: {
+                    if !members.isEmpty { Text("Tap someone to change where they are. Swipe left to remove them from this team.") }
                 }
 
                 Section {
