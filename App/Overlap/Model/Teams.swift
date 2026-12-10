@@ -221,6 +221,16 @@ enum TeamClock {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
+    /// How far a picked time is from now: "In 1 hr 15 min", "45 min ago", "Now".
+    static func fromNow(_ date: Date, now: Date) -> String {
+        let minutes = Int((date.timeIntervalSince(now) / 60).rounded())
+        if minutes == 0 { return "Now" }
+        let h = abs(minutes) / 60
+        let m = abs(minutes) % 60
+        let span = [h > 0 ? "\(h) hr" : nil, m > 0 ? "\(m) min" : nil].compactMap { $0 }.joined(separator: " ")
+        return minutes > 0 ? "In \(span)" : "\(span) ago"
+    }
+
     /// "Central" for America/Chicago, "Central European" for Europe/Berlin.
     static func zoneName(_ tz: TimeZone, at date: Date) -> String {
         let style: NSTimeZone.NameStyle = tz.isDaylightSavingTime(for: date) ? .daylightSaving : .standard

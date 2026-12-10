@@ -47,7 +47,7 @@ struct TeamClockView: View {
             teamPills
             if !unplaced.isEmpty { needsCity(unplaced) }
             zoneList(groups, date: date, isEmptyTeam: members.isEmpty)
-            YourCard(date: date, isNow: isNow, mates: mates, clock: clock, myStart: myStart, myEnd: myEnd)
+            YourCard(date: date, now: now, isNow: isNow, mates: mates, clock: clock, myStart: myStart, myEnd: myEnd)
                 .contextMenu {
                     ForEach(mates) { p in
                         Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
@@ -505,6 +505,7 @@ struct ZoneRow: View {
 /// anyone at your time is listed underneath.
 struct YourCard: View {
     let date: Date
+    let now: Date
     let isNow: Bool
     let mates: [Person]
     let clock: Clock
@@ -527,7 +528,8 @@ struct YourCard: View {
             .frame(width: badgeSize, height: badgeSize)
             .background(Theme.accent, in: Circle())
             .accessibilityHidden(true)
-        let status = Text("\(isNow ? "Now" : "Trying") · \(clock.zoneLabel(.current, at: date))")
+        let when = isNow ? "Now" : TeamClock.fromNow(date, now: now)
+        let status = Text("\(when) · \(clock.zoneLabel(.current, at: date))")
             .textCase(.uppercase)
             .font(.system(size: labelSize, weight: .bold))
             .tracking(1)
@@ -580,7 +582,8 @@ struct YourCard: View {
     private func spoken(mark: ClockMark, time: String) -> String {
         let others = mates.map(\.shownName).joined(separator: ", ")
         let with = others.isEmpty ? "" : " Also at your time: \(others)."
-        return "You. \(isNow ? "Now" : "Trying"), \(time), \(mark.status.spoken).\(with)"
+        let when = isNow ? "Now" : TeamClock.fromNow(date, now: now)
+        return "You. \(when), \(time), \(mark.status.spoken).\(with)"
     }
 }
 
