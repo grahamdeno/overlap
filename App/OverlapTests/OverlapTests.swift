@@ -361,3 +361,26 @@ final class PeopleDetailTests: XCTestCase {
         XCTAssertTrue(text.contains(": Bo"))
     }
 }
+
+final class TeamOrderTests: XCTestCase {
+    let a = Team(name: "A"), b = Team(name: "B"), c = Team(name: "C")
+
+    func testDragDown() {
+        // Drag A below C: the list reports source [0], destination 3.
+        XCTAssertEqual(TeamOrder.moved([a, b, c], from: [0], to: 3).map(\.name), ["B", "C", "A"])
+    }
+
+    func testDragUp() {
+        XCTAssertEqual(TeamOrder.moved([a, b, c], from: [2], to: 0).map(\.name), ["C", "A", "B"])
+    }
+
+    func testNudge() {
+        XCTAssertEqual(TeamOrder.nudged([a, b, c], id: b.id, by: -1).map(\.name), ["B", "A", "C"])
+        XCTAssertEqual(TeamOrder.nudged([a, b, c], id: b.id, by: 1).map(\.name), ["A", "C", "B"])
+    }
+
+    func testNudgeAtTheEndsDoesNothing() {
+        XCTAssertEqual(TeamOrder.nudged([a, b, c], id: a.id, by: -1).map(\.name), ["A", "B", "C"])
+        XCTAssertEqual(TeamOrder.nudged([a, b, c], id: c.id, by: 1).map(\.name), ["A", "B", "C"])
+    }
+}

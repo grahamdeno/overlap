@@ -7,6 +7,28 @@ struct Team: Identifiable, Codable, Hashable {
     var memberIDs: [UUID] = []
 }
 
+enum TeamOrder {
+    /// The list with the items at `source` moved to `destination`, the way a list drag reports it.
+    static func moved<T>(_ list: [T], from source: IndexSet, to destination: Int) -> [T] {
+        let moving = source.sorted().compactMap { $0 < list.count ? list[$0] : nil }
+        var rest = list.enumerated().filter { !source.contains($0.offset) }.map(\.element)
+        let shift = source.filter { $0 < destination }.count
+        let at = max(0, min(rest.count, destination - shift))
+        rest.insert(contentsOf: moving, at: at)
+        return rest
+    }
+
+    /// Moves one team left (-1) or right (+1). Does nothing at the ends.
+    static func nudged(_ teams: [Team], id: UUID, by step: Int) -> [Team] {
+        guard let i = teams.firstIndex(where: { $0.id == id }) else { return teams }
+        let j = i + step
+        guard teams.indices.contains(j) else { return teams }
+        var list = teams
+        list.swapAt(i, j)
+        return list
+    }
+}
+
 enum TeamMigration {
     static let firstTeamName = "My team"
 

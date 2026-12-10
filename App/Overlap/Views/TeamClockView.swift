@@ -16,6 +16,7 @@ struct TeamClockView: View {
     @State private var minutes: Double = TeamClockView.nowMinutes()
     @State private var scrollToken = 0
     @State private var editingTeam: Team?
+    @State private var reorderingTeams = false
     @State private var showSettings = false
     @State private var placing: Person?
     @State private var copied = false
@@ -47,6 +48,16 @@ struct TeamClockView: View {
             if !unplaced.isEmpty { needsCity(unplaced) }
             zoneList(groups, date: date, isEmptyTeam: members.isEmpty)
             YourCard(date: date, isNow: isNow, mates: mates, clock: clock, myStart: myStart, myEnd: myEnd)
+                .contextMenu {
+                    ForEach(mates) { p in
+                        Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
+                    }
+                }
+                .accessibilityActions {
+                    ForEach(mates) { p in
+                        Button("Edit \(p.shownName)") { placing = p }
+                    }
+                }
                 .padding(.horizontal, 16)
                 .padding(.top, 6)
             ThumbRuler(minutes: $minutes, scrollToken: scrollToken, use24: use24,
@@ -76,6 +87,7 @@ struct TeamClockView: View {
             TeamEditor(team: t) { saved in selectedTeamID = saved.id.uuidString }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
+        .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
         .sheet(item: $placing) { p in PersonEditor(person: p) }
     }
 
@@ -103,8 +115,9 @@ struct TeamClockView: View {
     private var teamPills: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(model.teams) { t in
+                ForEach(Array(model.teams.enumerated()), id: \.element.id) { i, t in
                     let on = t.id == currentTeam?.id
+                    let last = model.teams.count - 1
                     Button {
                         selectedTeamID = t.id.uuidString
                     } label: {
@@ -121,6 +134,22 @@ struct TeamClockView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(t.name), \(t.memberIDs.count) people")
                     .accessibilityAddTraits(on ? .isSelected : [])
+                    // Press and hold a team to edit it or change the order.
+                    .contextMenu {
+                        Button("Edit team", systemImage: "pencil") { editingTeam = t }
+                        if i > 0 {
+                            Button("Move left", systemImage: "arrow.left") { model.moveTeam(t.id, by: -1) }
+                        }
+                        if i < last {
+                            Button("Move right", systemImage: "arrow.right") { model.moveTeam(t.id, by: 1) }
+                        }
+                        if model.teams.count > 1 {
+                            Button("Reorder teams", systemImage: "arrow.left.arrow.right") { reorderingTeams = true }
+                        }
+                    }
+                    .accessibilityAction(named: "Edit team") { editingTeam = t }
+                    .accessibilityAction(named: "Move left") { if i > 0 { model.moveTeam(t.id, by: -1) } }
+                    .accessibilityAction(named: "Move right") { if i < last { model.moveTeam(t.id, by: 1) } }
                 }
                 Button {
                     editingTeam = Team(name: "")
@@ -196,6 +225,17 @@ struct TeamClockView: View {
                         ForEach(Array(groups.enumerated()), id: \.element.id) { i, g in
                             if i > 0 { Rectangle().fill(Color(hex: 0xEDF0F4)).frame(height: 1) }
                             ZoneRow(group: g, date: date, clock: clock)
+                                .contentShape(Rectangle())
+                                .contextMenu {
+                                    ForEach(g.people) { p in
+                                        Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
+                                    }
+                                }
+                                .accessibilityActions {
+                                    ForEach(g.people) { p in
+                                        Button("Edit \(p.shownName)") { placing = p }
+                                    }
+                                }
                                 .frame(minHeight: rowMin - (i > 0 ? 1 : 0), alignment: .top)
                         }
                     }

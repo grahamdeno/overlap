@@ -134,6 +134,16 @@ final class AppModel {
         persistTeams()
     }
 
+    func moveTeams(from source: IndexSet, to destination: Int) {
+        teams = TeamOrder.moved(teams, from: source, to: destination)
+        persistTeams()
+    }
+
+    func moveTeam(_ id: UUID, by step: Int) {
+        teams = TeamOrder.nudged(teams, id: id, by: step)
+        persistTeams()
+    }
+
     /// The last team can't be deleted. People stay saved when their team is deleted.
     func deleteTeam(_ id: UUID) {
         guard teams.count > 1 else { return }
