@@ -395,3 +395,27 @@ final class FromNowTests: XCTestCase {
         XCTAssertEqual(TeamClock.fromNow(now.addingTimeInterval(20), now: now), "Now")
     }
 }
+
+final class DayTests: XCTestCase {
+    var cal: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "America/New_York")!
+        return c
+    }()
+    /// Tue Dec 8 2026, 5:45 pm in New York.
+    let now = Date(timeIntervalSince1970: 1_796_769_900)
+
+    func testSameDayTomorrowAndLater() {
+        let clock = Clock(use24: false)
+        XCTAssertEqual(TeamClock.whenLabel(now.addingTimeInterval(3600), now: now, clock: clock, calendar: cal), "In 1 hr")
+        XCTAssertEqual(TeamClock.whenLabel(now.addingTimeInterval(16 * 3600), now: now, clock: clock, calendar: cal), "Tomorrow")
+        XCTAssertEqual(TeamClock.whenLabel(now.addingTimeInterval(-20 * 3600), now: now, clock: clock, calendar: cal), "Yesterday")
+        let later = now.addingTimeInterval(5 * 86_400)
+        XCTAssertEqual(TeamClock.whenLabel(later, now: now, clock: clock, calendar: cal), clock.shortDay(later))
+    }
+
+    func testCopyNamesTheDayWhenNotToday() {
+        let text = TeamClock.copyText(at: now, groups: [], clock: Clock(use24: false), zulu: false, dayLabel: "Tue, Dec 15")
+        XCTAssertTrue(text.hasPrefix("Tue, Dec 15, "))
+    }
+}
