@@ -469,6 +469,7 @@ struct ZoneRow: View {
         // never pushes the names down.
         // The time always sits on the right; names and cities give up space first (cities shorten with "…").
         // Only the largest accessibility text sizes stack the time under the zone label.
+        Group {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) {
                 ZoneLine(name: zone, offset: offset)
@@ -486,6 +487,7 @@ struct ZoneRow: View {
                     .fixedSize()
                     .layoutPriority(1)
             }
+        }
         }
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
