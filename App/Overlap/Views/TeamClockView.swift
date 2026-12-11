@@ -21,6 +21,8 @@ struct TeamClockView: View {
     @State private var scrollToken = 0
     @State private var editingTeam: Team?
     @State private var reorderingTeams = false
+    /// Compact rows tapped open to show each person's city.
+    @State private var expandedRows: Set<String> = []
     @State private var showSettings = false
     @State private var placing: Person?
     @State private var copied = false
@@ -47,23 +49,17 @@ struct TeamClockView: View {
         let unplaced = members.filter { !$0.isPlaced }
 
         VStack(spacing: 0) {
-            header(count: members.count, date: date)
-            teamPills
-            if !unplaced.isEmpty { needsCity(unplaced) }
-            zoneList(groups, date: date, isEmptyTeam: members.isEmpty)
-            YourCard(date: date, now: now, isNow: isNow, mates: mates, clock: clock, myStart: myStart, myEnd: myEnd)
-                .contextMenu {
-                    ForEach(mates) { p in
-                        Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
-                    }
+            // Roomy when the whole team fits; compact (names side by side) when it doesn't;
+            // compact with a scrolling list only past that.
+            GeometryReader { geo in
+                let rowCap = max(80, geo.size.height * 0.24)
+                ViewThatFits(in: .vertical) {
+                    topArea(.roomy, members: members, groups: groups, mates: mates, unplaced: unplaced, date: date, rowCap: rowCap)
+                    topArea(.compact, members: members, groups: groups, mates: mates, unplaced: unplaced, date: date, rowCap: rowCap)
+                    topArea(.compactScrolling, members: members, groups: groups, mates: mates, unplaced: unplaced, date: date, rowCap: rowCap)
                 }
-                .accessibilityActions {
-                    ForEach(mates) { p in
-                        Button("Edit \(p.shownName)") { placing = p }
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 6)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            }
             ThumbRuler(minutes: $minutes, scrollToken: scrollToken, use24: use24,
                        valueText: "\(clock.shortDay(date)), \(clock.time(date))",
                        dayTag: { d in
@@ -136,30 +132,77 @@ struct TeamClockView: View {
 
     // MARK: Parts
 
+    enum Density { case roomy, compact, compactScrolling }
+
+    private func topArea(_ d: Density, members: [Person], groups: [ZoneGroup], mates: [Person], unplaced: [Person],
+                         date: Date, rowCap: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            if d == .roomy {
+                header(count: members.count, date: date)
+            } else {
+                compactHeader(date: date)
+            }
+            teamPills
+            if !unplaced.isEmpty { needsCity(unplaced) }
+            zoneList(groups, date: date, isEmptyTeam: members.isEmpty, density: d, rowCap: rowCap)
+            Spacer(minLength: 0).layoutPriority(-1)
+            YourCard(date: date, now: now, isNow: isNow, mates: mates, clock: clock, myStart: myStart, myEnd: myEnd,
+                     compact: d != .roomy)
+                .contextMenu {
+                    ForEach(mates) { p in
+                        Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
+                    }
+                }
+                .accessibilityActions {
+                    ForEach(mates) { p in
+                        Button("Edit \(p.shownName)") { placing = p }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+        }
+    }
+
+    private func dateButton(_ date: Date) -> some View {
+        // Tap the date to pick any day; the ruler jumps there at the same time of day.
+        Button {
+            pickingDate = true
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "calendar")
+                Text(clock.shortDay(date))
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Theme.accentDeep)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 30)
+            .background(Color.white, in: Capsule())
+            .padding(.vertical, 7)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Day: \(clock.dayTitle(date))")
+        .accessibilityHint("Pick another day")
+    }
+
+    /// Big teams: one line for the date and buttons. The highlighted team button names the team.
+    private func compactHeader(date: Date) -> some View {
+        HStack(spacing: 8) {
+            dateButton(date)
+            Spacer(minLength: 8)
+            CircleButton(symbol: "person.2", label: "Edit team") { editingTeam = currentTeam }
+            CircleButton(symbol: "gearshape", label: "Settings") { showSettings = true }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+    }
+
     private func header(count: Int, date: Date) -> some View {
         HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
-                    // Tap the date to pick any day; the ruler jumps there at the same time of day.
-                    Button {
-                        pickingDate = true
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: "calendar")
-                            Text(clock.shortDay(date))
-                            Image(systemName: "chevron.down").font(.caption2.weight(.bold))
-                        }
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Theme.accentDeep)
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: 30)
-                        .background(Color.white, in: Capsule())
-                        .padding(.vertical, 7)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Day: \(clock.dayTitle(date))")
-                    .accessibilityHint("Pick another day")
+                    dateButton(date)
                     Text(count == 1 ? "1 person" : "\(count) people")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.muted)
@@ -264,7 +307,7 @@ struct TeamClockView: View {
     }
 
     @ViewBuilder
-    private func zoneList(_ groups: [ZoneGroup], date: Date, isEmptyTeam: Bool) -> some View {
+    private func zoneList(_ groups: [ZoneGroup], date: Date, isEmptyTeam: Bool, density: Density, rowCap: CGFloat) -> some View {
         if groups.isEmpty {
             VStack(spacing: 12) {
                 Text(isEmptyTeam
@@ -280,39 +323,55 @@ struct TeamClockView: View {
                 }
             }
             .padding(20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity)
+        } else if density == .compactScrolling {
+            ScrollView {
+                rowsCard(groups, date: date, density: density, rowCap: rowCap)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: .infinity)
         } else {
-            GeometryReader { geo in
-                // Fewer zones get taller rows, up to the height they have when three are shown.
-                let rowMin = max(0, (geo.size.height - 4) / CGFloat(max(groups.count, 3)))
-                ScrollView {
-                    VStack(spacing: 0) {
-                        ForEach(Array(groups.enumerated()), id: \.element.id) { i, g in
-                            if i > 0 { Rectangle().fill(Color(hex: 0xEDF0F4)).frame(height: 1) }
-                            ZoneRow(group: g, date: date, clock: clock)
-                                .contentShape(Rectangle())
-                                .contextMenu {
-                                    ForEach(g.people) { p in
-                                        Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
-                                    }
-                                }
-                                .accessibilityActions {
-                                    ForEach(g.people) { p in
-                                        Button("Edit \(p.shownName)") { placing = p }
-                                    }
-                                }
-                                .frame(minHeight: rowMin - (i > 0 ? 1 : 0), alignment: .top)
-                        }
+            rowsCard(groups, date: date, density: density, rowCap: rowCap)
+        }
+    }
+
+    private func rowsCard(_ groups: [ZoneGroup], date: Date, density: Density, rowCap: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(groups.enumerated()), id: \.element.id) { i, g in
+                if i > 0 { Rectangle().fill(Color(hex: 0xEDF0F4)).frame(height: 1) }
+                Group {
+                    if density == .roomy {
+                        // Fewer zones grow taller, up to about the height three rows would have.
+                        ZoneRow(group: g, date: date, clock: clock)
+                            .frame(maxHeight: rowCap, alignment: .top)
+                    } else {
+                        ZoneRowCompact(group: g, date: date, clock: clock, expanded: expandedRows.contains(g.id))
+                            .onTapGesture {
+                                if expandedRows.contains(g.id) { expandedRows.remove(g.id) } else { expandedRows.insert(g.id) }
+                            }
+                            .accessibilityAction(named: expandedRows.contains(g.id) ? "Hide cities" : "Show cities") {
+                                if expandedRows.contains(g.id) { expandedRows.remove(g.id) } else { expandedRows.insert(g.id) }
+                            }
                     }
-                    .padding(.horizontal, 14)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .shadow(color: Theme.ink.opacity(0.07), radius: 1.5, y: 1)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 2)
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .contentShape(Rectangle())
+                .contextMenu {
+                    ForEach(g.people) { p in
+                        Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
+                    }
+                }
+                .accessibilityActions {
+                    ForEach(g.people) { p in
+                        Button("Edit \(p.shownName)") { placing = p }
+                    }
+                }
             }
         }
+        .padding(.horizontal, 14)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .shadow(color: Theme.ink.opacity(0.07), radius: 1.5, y: 1)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 2)
     }
 
     private func controls(groups: [ZoneGroup], date: Date) -> some View {
@@ -373,6 +432,33 @@ enum MarkStyle {
 /// Symbol and time in a pill (shaded only when off hours), with the status word.
 /// The pill and the word's space never change size between working, before and after hours,
 /// so nothing around the time moves when you slide the ruler.
+/// The symbol and the time, in a pill that is shaded and dimmed only off hours. The time is never cut short.
+struct TimePill: View {
+    let mark: ClockMark
+    let time: String
+    let timeSize: CGFloat
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Image(systemName: mark.symbol)
+                .font(.system(size: timeSize * 0.68, weight: .semibold))
+                .foregroundStyle(MarkStyle.symbolColor(mark))
+                .frame(width: timeSize * 0.9)
+            Text(time)
+                .font(.system(size: timeSize, weight: .bold))
+                .monospacedDigit()
+                .tracking(-0.6)
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(MarkStyle.tint(mark), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
+    }
+}
+
 struct TimeBlock: View {
     let mark: ClockMark
     let time: String
@@ -390,23 +476,7 @@ struct TimeBlock: View {
 
     var body: some View {
         let note = [mark.status.word, day].compactMap { $0 }.joined(separator: " · ")
-        let pill = HStack(spacing: 7) {
-            Image(systemName: mark.symbol)
-                .font(.system(size: timeSize * 0.68, weight: .semibold))
-                .foregroundStyle(MarkStyle.symbolColor(mark))
-                .frame(width: timeSize * 0.9)
-            Text(time)
-                .font(.system(size: timeSize, weight: .bold))
-                .monospacedDigit()
-                .tracking(-0.6)
-                .foregroundStyle(Theme.ink)
-                .lineLimit(1)
-                .fixedSize()   // the time is never cut short
-        }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 5)
-        .background(MarkStyle.tint(mark), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
+        let pill = TimePill(mark: mark, time: time, timeSize: timeSize)
 
         if wordBeside {
             // Your card, read top to bottom: "IN 46 MIN · EST", then the symbol and big time, then the status word.
@@ -456,6 +526,7 @@ struct ZoneLine: View {
                 .font(.system(size: size, weight: .bold))
                 .tracking(1)
                 .foregroundStyle(MarkStyle.label)
+                .lineLimit(1)
             if let offset {
                 Text(offset)
                     .font(.system(size: size + 2, weight: .heavy))
@@ -464,6 +535,7 @@ struct ZoneLine: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 1)
                     .background(MarkStyle.pill, in: Capsule())
+                    .fixedSize()
             }
         }
     }
@@ -585,6 +657,76 @@ struct ZoneRow: View {
     }
 }
 
+/// Big teams: zone and time on one line, names side by side under it. Tap to show each person's city.
+struct ZoneRowCompact: View {
+    let group: ZoneGroup
+    let date: Date
+    let clock: Clock
+    let expanded: Bool
+    @ScaledMetric(relativeTo: .title2) private var timeSize: CGFloat = 28
+    @ScaledMetric(relativeTo: .headline) private var nameSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .footnote) private var wordSize: CGFloat = 13
+    @ScaledMetric(relativeTo: .headline) private var avatarSize: CGFloat = 24
+
+    var body: some View {
+        let mark = TeamClock.mark(for: group, at: date)
+        let shift = TimeMath.dayShift(date, tz: group.timeZone, base: .current)
+        let day = shift == 0 ? nil : clock.weekday(date, in: group.timeZone)
+        let time = clock.time(date, in: group.timeZone)
+        let zone = "\(TeamClock.zoneName(group.timeZone, at: date)) · \(clock.zoneLabel(group.timeZone, at: date))"
+        let note = [mark.status.word, day].compactMap { $0 }.joined(separator: " · ")
+
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .center, spacing: 8) {
+                ZoneLine(name: zone, offset: TimeMath.offsetLabel(group.offsetMinutes))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                TimePill(mark: mark, time: time, timeSize: TimeBlock.cappedRowTime(timeSize))
+                    .layoutPriority(1)
+            }
+            if expanded {
+                ForEach(group.people) { p in NameLine(person: p) }
+                if !note.isEmpty {
+                    Text(note)
+                        .font(.system(size: wordSize, weight: .semibold))
+                        .foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            } else {
+                HStack(alignment: .center, spacing: 8) {
+                    HStack(spacing: -7) {
+                        ForEach(group.people.prefix(4)) { p in
+                            Avatar(person: p, size: avatarSize)
+                                .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                        }
+                    }
+                    Text(group.people.map(\.shownName).joined(separator: " · "))
+                        .font(.system(size: nameSize, weight: .heavy))
+                        .foregroundStyle(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if !note.isEmpty {
+                        Text(note)
+                            .font(.system(size: wordSize, weight: .semibold))
+                            .foregroundStyle(Theme.muted)
+                            .fixedSize()
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(mark: mark, time: time, day: day))
+    }
+
+    private func spoken(mark: ClockMark, time: String, day: String?) -> String {
+        let zone = TeamClock.zoneName(group.timeZone, at: date)
+        let people = group.people.map { "\($0.shownName), \($0.city)" }.joined(separator: ". ")
+        let dayPart = day.map { " \($0)" } ?? ""
+        return "\(zone), \(TimeMath.offsetWords(group.offsetMinutes)). \(time)\(dayPart), \(mark.status.spoken). \(people)."
+    }
+}
+
 /// Your time, right above the ruler. "You" sits at the top so the card is clearly yours;
 /// anyone at your time is listed underneath.
 struct YourCard: View {
@@ -595,6 +737,8 @@ struct YourCard: View {
     let clock: Clock
     let myStart: Int
     let myEnd: Int
+    /// Big teams: You and "Also: …" on the left, the time on the right, and no list of teammates.
+    var compact = false
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 42
     @ScaledMetric(relativeTo: .callout) private var wordSize: CGFloat = 16
     @ScaledMetric(relativeTo: .title) private var youSize: CGFloat = 22
@@ -616,6 +760,30 @@ struct YourCard: View {
             .background(Theme.accent, in: Circle())
             .accessibilityHidden(true)
 
+        Group {
+        if compact {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        badge
+                        Text("You")
+                            .font(.system(size: youSize, weight: .heavy))
+                            .tracking(-0.4)
+                            .foregroundStyle(Theme.ink)
+                    }
+                    if !mates.isEmpty {
+                        (Text("Also: ").foregroundColor(Theme.muted)
+                         + Text(mates.map(\.shownName).joined(separator: ", ")).bold().foregroundColor(Theme.ink))
+                            .font(.footnote)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                TimeBlock(mark: mark, time: time, day: nil, timeSize: TimeBlock.cappedCardTime(timeSize * 0.9),
+                          wordSize: wordSize, wordBeside: true, caption: caption)
+                    .fixedSize()
+            }
+        } else {
         VStack(alignment: .leading, spacing: 8) {
             // One line: badge, You, your city.
             HStack(spacing: 8) {
@@ -642,7 +810,9 @@ struct YourCard: View {
                 ForEach(mates) { p in NameLine(person: p) }
             }
         }
-        .padding(14)
+        }
+        }
+        .padding(compact ? 12 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .ignore)

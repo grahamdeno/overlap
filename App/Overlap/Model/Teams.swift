@@ -231,6 +231,9 @@ enum TeamClock {
                              workStart: first.workStart, workEnd: first.workEnd)
         }
         .sorted { a, b in
+            // Farthest from you at the top, closest at the bottom next to your card.
+            // The same distance ahead and behind: the zone ahead goes higher.
+            if abs(a.offsetMinutes) != abs(b.offsetMinutes) { return abs(a.offsetMinutes) > abs(b.offsetMinutes) }
             if a.offsetMinutes != b.offsetMinutes { return a.offsetMinutes > b.offsetMinutes }
             return a.workStart < b.workStart
         }

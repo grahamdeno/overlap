@@ -178,8 +178,9 @@ final class TeamClockTests: XCTestCase {
         let people = [p("Dana", "America/Chicago"), p("Luis", "America/Chicago"), p("Sam", "America/Denver"),
                       p("Mei", "America/Los_Angeles"), p("Ana", "America/New_York")]
         let groups = TeamClock.groups(people, at: winter, base: ny)
-        XCTAssertEqual(groups.map(\.offsetMinutes), [-60, -120, -180])
-        XCTAssertEqual(groups[0].people.map(\.name), ["Dana", "Luis"])
+        // Farthest first, closest last (just above your card).
+        XCTAssertEqual(groups.map(\.offsetMinutes), [-180, -120, -60])
+        XCTAssertEqual(groups[2].people.map(\.name), ["Dana", "Luis"])
         // Same time as you: on your card, not in the list.
         XCTAssertEqual(TeamClock.sameTime(people, at: winter, base: ny).map(\.name), ["Ana"])
     }
@@ -192,9 +193,12 @@ final class TeamClockTests: XCTestCase {
         XCTAssertEqual(groups.count, 2)
     }
 
-    func testAheadComesFirst() {
-        let groups = TeamClock.groups([p("Mei", "America/Los_Angeles"), p("Lena", "Europe/Berlin")], at: winter, base: ny)
-        XCTAssertEqual(groups.map(\.offsetMinutes), [360, -180])
+    func testFarthestFirstAndAheadWinsTies() {
+        let groups = TeamClock.groups([p("Mei", "America/Los_Angeles"), p("Lena", "Europe/Berlin"),
+                                       p("Kai", "Pacific/Honolulu"), p("Dana", "America/Chicago"),
+                                       p("Ana", "Atlantic/Bermuda")], at: winter, base: ny)
+        // Berlin +6h, Honolulu -5h, LA -3h, Bermuda +1h, Chicago -1h.
+        XCTAssertEqual(groups.map(\.offsetMinutes), [360, -300, -180, 60, -60])
     }
 
     func testUnplacedPeopleStayOffTheClock() {
