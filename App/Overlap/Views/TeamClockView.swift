@@ -785,21 +785,27 @@ struct YourCard: View {
             }
         } else {
         VStack(alignment: .leading, spacing: 8) {
-            // One line: badge, You, your city.
-            HStack(spacing: 8) {
+            // You on the left and the time block on the same line, so the card stays short.
+            // On a narrow screen or with big text, the time block drops under You instead.
+            let you = HStack(spacing: 8) {
                 badge
                 Text("You")
                     .font(.system(size: youSize, weight: .heavy))
                     .tracking(-0.4)
                     .foregroundStyle(Theme.ink)
-                    .layoutPriority(1)
-                Text(Cities.displayName(for: TimeZone.current.identifier))
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
+                    .fixedSize()
             }
-            block
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 10) {
+                    you
+                    Spacer(minLength: 0)
+                    block.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    you
+                    block
+                }
+            }
             if !mates.isEmpty {
                 Rectangle().fill(Color(hex: 0xC9D6F2)).frame(height: 1).padding(.top, 4)
                 Text("Also at your time")
