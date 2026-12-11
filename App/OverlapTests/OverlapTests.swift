@@ -178,8 +178,9 @@ final class TeamClockTests: XCTestCase {
         let people = [p("Dana", "America/Chicago"), p("Luis", "America/Chicago"), p("Sam", "America/Denver"),
                       p("Mei", "America/Los_Angeles"), p("Ana", "America/New_York")]
         let groups = TeamClock.groups(people, at: winter, base: ny)
-        XCTAssertEqual(groups.map(\.offsetMinutes), [-60, -120, -180])
-        XCTAssertEqual(groups[0].people.map(\.name), ["Dana", "Luis"])
+        // Farthest first, closest last (just above your card).
+        XCTAssertEqual(groups.map(\.offsetMinutes), [-180, -120, -60])
+        XCTAssertEqual(groups[2].people.map(\.name), ["Dana", "Luis"])
         // Same time as you: on your card, not in the list.
         XCTAssertEqual(TeamClock.sameTime(people, at: winter, base: ny).map(\.name), ["Ana"])
     }
@@ -192,9 +193,12 @@ final class TeamClockTests: XCTestCase {
         XCTAssertEqual(groups.count, 2)
     }
 
-    func testAheadComesFirst() {
-        let groups = TeamClock.groups([p("Mei", "America/Los_Angeles"), p("Lena", "Europe/Berlin")], at: winter, base: ny)
-        XCTAssertEqual(groups.map(\.offsetMinutes), [360, -180])
+    func testFarthestFirstAndAheadWinsTies() {
+        let groups = TeamClock.groups([p("Mei", "America/Los_Angeles"), p("Lena", "Europe/Berlin"),
+                                       p("Kai", "Pacific/Honolulu"), p("Dana", "America/Chicago"),
+                                       p("Ana", "Atlantic/Bermuda")], at: winter, base: ny)
+        // Berlin +6h, Honolulu -5h, LA -3h, Bermuda +1h, Chicago -1h.
+        XCTAssertEqual(groups.map(\.offsetMinutes), [360, -300, -180, 60, -60])
     }
 
     func testUnplacedPeopleStayOffTheClock() {
@@ -282,7 +286,7 @@ final class CopyTextTests: XCTestCase {
                       Person(name: "Luis Ortiz", city: "Austin", timeZoneID: "America/Chicago")]
         let groups = TeamClock.groups(people, at: date, base: TimeZone(identifier: "America/New_York")!)
         let text = TeamClock.copyText(at: date, groups: groups, clock: Clock(use24: false), zulu: true)
-        XCTAssertTrue(text.contains("9:00 am CST: Dana, Luis"))
+        XCTAssertTrue(text.contains("9:00 am CST: Dana R., Luis O."))
         XCTAssertTrue(text.hasSuffix("1500Z"))
     }
 }
@@ -338,11 +342,14 @@ final class PeopleDetailTests: XCTestCase {
 
     func testNicknameIsShown() {
         var p = Person(name: "Roberto Diaz", city: "Austin", timeZoneID: "America/Chicago")
-        XCTAssertEqual(p.shownName, "Roberto")
+        XCTAssertEqual(p.shownName, "Roberto D.")
         p.goesBy = "Bo"
-        XCTAssertEqual(p.shownName, "Bo")
+        XCTAssertEqual(p.shownName, "Bo D.")
         p.goesBy = "   "
-        XCTAssertEqual(p.shownName, "Roberto")
+        XCTAssertEqual(p.shownName, "Roberto D.")
+        p.goesBy = "Big Bob"
+        XCTAssertEqual(p.shownName, "Big Bob")
+        XCTAssertEqual(Person(name: "Cher", city: "", timeZoneID: "").shownName, "Cher")
     }
 
     func testPeopleSavedBefore07StillLoad() throws {
@@ -480,7 +487,7 @@ final class DirectoryNameTests: XCTestCase {
         var p = Person(name: "Sam Q CTR USARMY UNIT HQ (USA) Rivera", city: "Austin", timeZoneID: "America/Chicago")
         XCTAssertTrue(p.cleanDirectoryName())
         XCTAssertEqual(p.name, "Sam Rivera")
-        XCTAssertEqual(p.shownName, "Sam")
+        XCTAssertEqual(p.shownName, "Sam R.")
         XCTAssertEqual(p.fullLabel, "Sam Rivera, US Army (CTR)")
         XCTAssertTrue(p.matches(name: "Sam Q CTR USARMY UNIT HQ (USA) Rivera"))
         XCTAssertFalse(p.cleanDirectoryName())
