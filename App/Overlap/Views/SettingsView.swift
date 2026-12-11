@@ -27,6 +27,23 @@ struct SettingsView: View {
                             .frame(minHeight: 44)
                     }
                 }
+                if !model.hiddenInvites.isEmpty {
+                    Section {
+                        ForEach(model.hiddenInvites) { a in
+                            HStack {
+                                Text(a.label)
+                                Spacer()
+                                Button("Show") { model.unhide(a) }
+                                    .buttonStyle(.borderless)
+                            }
+                            .frame(minHeight: 44)
+                        }
+                    } header: {
+                        Text("Hidden people")
+                    } footer: {
+                        Text("People you hid from the list of invitees when picking team members.")
+                    }
+                }
                 Section("Clock") {
                     Toggle("24-hour time", isOn: $use24)
                     Toggle("Add Zulu time to copied times", isOn: $zulu)

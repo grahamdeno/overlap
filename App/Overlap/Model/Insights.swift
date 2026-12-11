@@ -22,8 +22,7 @@ struct MeetingInsight {
 enum Insights {
     static func person(for a: Attendee, in people: [Person]) -> Person? {
         if let email = a.email, let p = people.first(where: { $0.matches(email: email) }) { return p }
-        let key = a.name.lowercased()
-        return people.first { $0.name.lowercased() == key }
+        return people.first { $0.matches(name: a.name) }
     }
 
     static func times(at date: Date, for participants: [Participant], clock: Clock) -> [AttendeeTime] {

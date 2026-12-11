@@ -8,6 +8,9 @@ import Observation
 final class AppModel {
     private(set) var people: [Person] = []
     private(set) var teams: [Team] = []
+    /// Invitees Graham hid from the picking list, by email or plain name (lowercased).
+    private(set) var hidden: Set<String> = []
+
     /// Bumped when a picture changes, so views showing pictures redraw.
     private(set) var photoVersion = 0
     private(set) var meetings: [Meeting] = []
@@ -108,6 +111,37 @@ final class AppModel {
         InviteList.person(for: invite, in: people)
     }
 
+    // MARK: Hidden invitees
+
+    func isHidden(_ invite: InvitePerson) -> Bool {
+        invite.emails.contains { hidden.contains($0.lowercased()) } || hidden.contains(InviteList.nameKey(invite.name))
+    }
+
+    func hide(_ invite: InvitePerson) {
+        hidden.formUnion(invite.emails.map { $0.lowercased() })
+        hidden.insert(InviteList.nameKey(invite.name))
+        saveHidden()
+    }
+
+    func unhide(_ invite: InvitePerson) {
+        hidden.subtract(invite.emails.map { $0.lowercased() })
+        hidden.remove(InviteList.nameKey(invite.name))
+        saveHidden()
+    }
+
+    var hiddenInvites: [InvitePerson] {
+        inviteCandidates.filter { isHidden($0) }
+    }
+
+    private func saveHidden() {
+        UserDefaults.standard.set(Array(hidden).sorted(), forKey: SettingsKey.hiddenInvites)
+    }
+
+    /// Names of the teams a person is on, in team order.
+    func teamNames(for id: UUID) -> [String] {
+        teams.filter { $0.memberIDs.contains(id) }.map(\.name)
+    }
+
     // MARK: Pictures
 
     func setPhoto(_ data: Data, for id: UUID) {
@@ -159,9 +193,15 @@ final class AppModel {
             if let found = person(for: a), let i = people.firstIndex(where: { $0.id == found.id }) {
                 // Keep every email we now know for them, so future invites match either one.
                 for e in a.emails where !people[i].matches(email: e) { people[i].emails.append(e) }
+                if people[i].org == nil, let org = a.org {
+                    people[i].rank = a.rank
+                    people[i].org = org
+                    people[i].directoryName = people[i].directoryName ?? a.directoryName
+                }
                 ids.append(found.id)
             } else {
-                let p = Person(name: a.name, city: "", timeZoneID: "", emails: a.emails)
+                let p = Person(name: a.name, city: "", timeZoneID: "", emails: a.emails,
+                               rank: a.rank, org: a.org, directoryName: a.directoryName)
                 people.append(p)
                 ids.append(p.id)
             }
@@ -175,6 +215,13 @@ final class AppModel {
            let list = try? JSONDecoder().decode([Person].self, from: data) {
             people = list
         }
+        // 0.12: clean up Army address book names saved before ("George A MAJ USARMY ... (USA) Kilgore").
+        var cleaned = false
+        for i in people.indices where people[i].directoryName == nil {
+            if people[i].cleanDirectoryName() { cleaned = true }
+        }
+        if cleaned { persist() }
+        hidden = Set(UserDefaults.standard.stringArray(forKey: SettingsKey.hiddenInvites) ?? [])
         var saved: [Team]? = nil
         if let data = try? Data(contentsOf: teamsURL) {
             saved = try? JSONDecoder().decode([Team].self, from: data)
@@ -202,4 +249,5 @@ enum SettingsKey {
     static let myEnd = "myWorkEnd"
     static let team = "selectedTeamID"
     static let myName = "myName"
+    static let hiddenInvites = "hiddenInvites"
 }

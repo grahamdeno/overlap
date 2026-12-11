@@ -438,3 +438,51 @@ final class CopyNameTests: XCTestCase {
         XCTAssertEqual(Clock(use24: false).dayTag(date).split(separator: " ").count, 2)
     }
 }
+
+final class DirectoryNameTests: XCTestCase {
+    func testOfficerWithRank() {
+        let d = DirectoryName.parse("Alex B MAJ USARMY UNIT HQ (USA) Morgan")
+        XCTAssertEqual(d?.label, "MAJ Alex Morgan, US Army")
+        XCTAssertEqual(d?.plainName, "Alex Morgan")
+    }
+
+    func testContractorAndCivilian() {
+        XCTAssertEqual(DirectoryName.parse("Sam Q CTR USARMY UNIT HQ (USA) Rivera")?.label, "Sam Rivera, US Army (CTR)")
+        XCTAssertEqual(DirectoryName.parse("Pat S CIV USARMY UNIT G3-5-7 (USA) Lafleur")?.label, "Pat Lafleur, US Army (CIV)")
+    }
+
+    func testNameInParenthesesIsWhatTheyGoBy() {
+        XCTAssertEqual(DirectoryName.parse("Marvin Jay (Jay) CTR USARMY UNIT (USA) Keller")?.plainName, "Jay Keller")
+    }
+
+    func testWarrantOfficerAndTwoWordLastName() {
+        XCTAssertEqual(DirectoryName.parse("Chris W CW3 USARMY UNIT (USA) Van Dyke")?.label, "CW3 Chris Van Dyke, US Army")
+    }
+
+    func testOtherNamesAreLeftAlone() {
+        XCTAssertNil(DirectoryName.parse("Dana Ruiz"))
+        XCTAssertNil(DirectoryName.parse("Ruiz, Dana"))
+        XCTAssertNil(DirectoryName.parse("Dana (USA) Ruiz"))
+    }
+
+    func testCompanyAndArmyEntriesMerge() {
+        let company = Attendee(name: "Alex Morgan", email: "alex.morgan@company.example")
+        let army = Attendee(name: "Alex B MAJ USARMY UNIT HQ (USA) Morgan", email: "alex.b.morgan.mil@army.example")
+        let m1 = Meeting(id: "1", title: "Sync", start: .now, end: .now, attendees: [company], organizer: nil, eventTimeZoneID: nil)
+        let m2 = Meeting(id: "2", title: "Sync", start: .now, end: .now, attendees: [army], organizer: nil, eventTimeZoneID: nil)
+        let list = InviteList.candidates(from: [m1, m2])
+        XCTAssertEqual(list.count, 1)
+        XCTAssertEqual(list[0].label, "MAJ Alex Morgan, US Army")
+        XCTAssertEqual(list[0].emails.count, 2)
+    }
+
+    func testSavedArmyNameIsCleanedAndStillMatches() {
+        var p = Person(name: "Sam Q CTR USARMY UNIT HQ (USA) Rivera", city: "Austin", timeZoneID: "America/Chicago")
+        XCTAssertTrue(p.cleanDirectoryName())
+        XCTAssertEqual(p.name, "Sam Rivera")
+        XCTAssertEqual(p.shownName, "Sam")
+        XCTAssertEqual(p.fullLabel, "Sam Rivera, US Army (CTR)")
+        XCTAssertTrue(p.matches(name: "Sam Q CTR USARMY UNIT HQ (USA) Rivera"))
+        XCTAssertFalse(p.cleanDirectoryName())
+    }
+}
