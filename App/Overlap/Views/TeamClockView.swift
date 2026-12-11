@@ -480,23 +480,23 @@ struct TimeBlock: View {
 
         if wordBeside {
             // Your card, read top to bottom: "IN 46 MIN · EST", then the symbol and big time, then the status word.
-            // All three line up on the left with the symbol; the group sits on the right of the card.
+            // All three line up on the right with the time; the group sits on the right of the card.
             // The time never shortens; the small lines wrap if they have to.
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .trailing, spacing: 4) {
                 if let caption {
                     Text(caption.uppercased())
                         .font(.system(size: wordSize * 0.7, weight: .bold))
                         .tracking(1)
                         .foregroundStyle(Theme.accentDeep)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.leading, 9)
+                        .padding(.trailing, 9)
                 }
                 pill
                 Text(note.isEmpty ? "Working hours" : note)
                     .font(.system(size: wordSize * 0.85, weight: .semibold))
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 9)
+                    .padding(.trailing, 9)
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         } else {
