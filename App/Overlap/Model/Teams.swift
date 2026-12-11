@@ -42,9 +42,20 @@ enum TeamMigration {
 
 /// One person found in calendar invites. Emails that clearly belong to the same person are kept together.
 struct InvitePerson: Identifiable, Hashable {
+    /// Plain name: "George Kilgore".
     var name: String
     var emails: [String]
     var count: Int
+    /// From an Army address book name.
+    var rank: String? = nil
+    var org: String? = nil
+    var directoryName: String? = nil
+
+    /// "MAJ George Kilgore, US Army", or the plain name.
+    var label: String {
+        let core = (rank.map { "\($0) " } ?? "") + name
+        return org.map { "\(core), \($0)" } ?? core
+    }
 
     var id: String { emails.first ?? InviteList.nameKey(name) }
 }
@@ -77,15 +88,23 @@ enum InviteList {
             guard let entry = byKey[key] else { continue }
             let a = entry.attendee
             let count = entry.count
-            let full = nameKey(a.name)
+            let dir = DirectoryName.parse(a.name)
+            let plain = dir?.plainName ?? displayName(a.name)
+            let full = nameKey(plain)
             let email = a.email.flatMap { $0.isEmpty ? nil : $0.lowercased() }
             if isFullName(full), let i = byFullName[full] {
                 if let email, !people[i].emails.contains(email) { people[i].emails.append(email) }
                 people[i].count += count
-                if people[i].name.contains(",") && !a.name.contains(",") { people[i].name = a.name }
+                if let dir, people[i].org == nil {
+                    // The Army entry carries rank and branch; keep them for the label.
+                    people[i].rank = dir.rank
+                    people[i].org = dir.org
+                    people[i].directoryName = a.name
+                }
                 continue
             }
-            people.append(InvitePerson(name: displayName(a.name), emails: email.map { [$0] } ?? [], count: count))
+            people.append(InvitePerson(name: plain, emails: email.map { [$0] } ?? [], count: count,
+                                       rank: dir?.rank, org: dir?.org, directoryName: dir == nil ? nil : a.name))
             if isFullName(full) { byFullName[full] = people.count - 1 }
         }
         return people.sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }
@@ -122,14 +141,16 @@ enum InviteList {
             if let p = people.first(where: { $0.matches(email: email) }) { return p }
         }
         let key = nameKey(invite.name)
-        return people.first { nameKey($0.name) == key }
+        return people.first { p in
+            nameKey(p.name) == key || (invite.directoryName.map { p.matches(name: $0) } ?? false)
+        }
     }
 
     /// Search by name or email, ignoring case.
     static func filter(_ list: [InvitePerson], _ query: String) -> [InvitePerson] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         guard !q.isEmpty else { return list }
-        return list.filter { $0.name.lowercased().contains(q) || $0.emails.contains { $0.contains(q) } }
+        return list.filter { $0.label.lowercased().contains(q) || $0.emails.contains { $0.contains(q) } }
     }
 }
 
@@ -258,8 +279,10 @@ enum TeamClock {
     }
 
     /// Plain text for Copy: your time first, then each zone with its people.
-    static func copyText(at date: Date, groups: [ZoneGroup], clock: Clock, zulu: Bool, dayLabel: String? = nil) -> String {
-        var lines = ["\(dayLabel.map { "\($0), " } ?? "")\(clock.time(date)) \(clock.zoneLabel(.current, at: date)) (you)"]
+    static func copyText(at date: Date, groups: [ZoneGroup], clock: Clock, zulu: Bool, dayLabel: String? = nil,
+                         myName: String = "") -> String {
+        let me = myName.trimmingCharacters(in: .whitespaces)
+        var lines = ["\(dayLabel.map { "\($0), " } ?? "")\(clock.time(date)) \(clock.zoneLabel(.current, at: date)): \(me.isEmpty ? "you" : me)"]
         for g in groups {
             let shift = TimeMath.dayShift(date, tz: g.timeZone, base: .current)
             let day = shift == 0 ? "" : " " + clock.weekday(date, in: g.timeZone)

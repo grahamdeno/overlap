@@ -13,11 +13,33 @@ struct Person: Identifiable, Codable, Hashable {
     /// What the team calls them, like "Roc" for Roger. Shown everywhere in place of the first name.
     /// Optional so people saved before 0.7 still load.
     var goesBy: String? = nil
+    /// From an Army address book name: rank like "MAJ" (optional) and "US Army", "US Army (CTR)" or "US Army (CIV)".
+    var rank: String? = nil
+    var org: String? = nil
+    /// The name exactly as the calendar had it, kept so invites still match after the name is cleaned up.
+    var directoryName: String? = nil
 
     var timeZone: TimeZone { TimeZone(identifier: timeZoneID) ?? .current }
 
     var firstName: String {
         name.split(separator: " ").first.map(String.init) ?? name
+    }
+
+    /// "MAJ George Kilgore, US Army" for Army people, otherwise the name.
+    var fullLabel: String {
+        let core = (rank.map { "\($0) " } ?? "") + name
+        return org.map { "\(core), \($0)" } ?? core
+    }
+
+    /// Cleans up an Army address book name in place. Returns false if the name isn't in that format.
+    @discardableResult
+    mutating func cleanDirectoryName() -> Bool {
+        guard let d = DirectoryName.parse(name) else { return false }
+        directoryName = name
+        name = d.plainName
+        rank = d.rank
+        org = d.org
+        return true
     }
 
     /// The nickname if there is one, otherwise the first name.
@@ -30,6 +52,12 @@ struct Person: Identifiable, Codable, Hashable {
         let parts = name.split(separator: " ").prefix(2)
         let letters = parts.compactMap { $0.first }.map { String($0) }.joined()
         return letters.isEmpty ? "?" : letters.uppercased()
+    }
+
+    /// True for this person's name, or the address book name it was cleaned from.
+    func matches(name other: String) -> Bool {
+        let o = other.lowercased()
+        return name.lowercased() == o || directoryName?.lowercased() == o
     }
 
     func matches(email: String?) -> Bool {

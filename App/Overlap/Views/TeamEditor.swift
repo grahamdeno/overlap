@@ -12,6 +12,7 @@ struct TeamEditor: View {
     @State private var placing: Person?
     @State private var addingByHand = false
     @State private var confirmDelete = false
+    @State private var reorderingTeams = false
     private let onDone: (Team) -> Void
 
     init(team: Team, onDone: @escaping (Team) -> Void = { _ in }) {
@@ -28,6 +29,7 @@ struct TeamEditor: View {
     /// Invitees who aren't on this team yet (saved or not), before search.
     private var allCandidates: [InvitePerson] {
         model.inviteCandidates.filter { a in
+            if model.isHidden(a) { return false }
             guard let p = model.person(for: a) else { return true }
             return !team.memberIDs.contains(p.id)
         }
@@ -71,7 +73,7 @@ struct TeamEditor: View {
                             HStack {
                                 Avatar(person: p, size: 36)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(p.goesBy.map { "\($0) (\(p.name))" } ?? p.name)
+                                    Text(p.goesBy.map { "\($0) (\(p.fullLabel))" } ?? p.fullLabel)
                                         .font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
                                     Text(p.isPlaced ? p.city : "Needs a city")
                                         .font(.subheadline)
@@ -126,16 +128,35 @@ struct TeamEditor: View {
                                     .font(.title3)
                                     .foregroundStyle(on ? Theme.accent : Theme.muted)
                                     .accessibilityHidden(true)
-                                Text(a.name).foregroundStyle(Theme.ink)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(a.label).foregroundStyle(Theme.ink)
+                                    let onTeams = model.person(for: a).map { model.teamNames(for: $0.id) } ?? []
+                                    if !onTeams.isEmpty {
+                                        Text("On " + onTeams.joined(separator: ", "))
+                                            .font(.footnote)
+                                            .foregroundStyle(Theme.muted)
+                                    }
+                                }
                             }
                             .frame(minHeight: 44)
                         }
                         .accessibilityAddTraits(on ? .isSelected : [])
+                        .swipeActions {
+                            Button("Hide") {
+                                picked.remove(key)
+                                model.hide(a)
+                            }
+                            .tint(Theme.muted)
+                        }
+                        .accessibilityAction(named: "Hide from this list") {
+                            picked.remove(key)
+                            model.hide(a)
+                        }
                     }
                 } header: {
                     Text("From your invites")
                 } footer: {
-                    Text("Overlap reads names and emails from your calendar on this iPhone. New people need a city before they show on the clock.")
+                    Text("Swipe left to hide someone you won't add; Settings lists hidden people. Overlap reads names and emails from your calendar on this iPhone. New people need a city before they show on the clock.")
                 }
 
                 if !savedNotOnTeam.isEmpty {
@@ -144,9 +165,19 @@ struct TeamEditor: View {
                             Button {
                                 team.memberIDs.append(p.id)
                             } label: {
-                                Label(p.name, systemImage: "plus.circle")
-                                    .foregroundStyle(Theme.ink)
-                                    .frame(minHeight: 44)
+                                HStack(spacing: 12) {
+                                    Image(systemName: "plus.circle").foregroundStyle(Theme.accent).accessibilityHidden(true)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(p.fullLabel).foregroundStyle(Theme.ink)
+                                        let onTeams = model.teamNames(for: p.id)
+                                        if !onTeams.isEmpty {
+                                            Text("On " + onTeams.joined(separator: ", "))
+                                                .font(.footnote)
+                                                .foregroundStyle(Theme.muted)
+                                        }
+                                    }
+                                }
+                                .frame(minHeight: 44)
                             }
                         }
                     }
@@ -155,6 +186,15 @@ struct TeamEditor: View {
                 Section {
                     Button("Add someone by hand") { addingByHand = true }
                         .frame(minHeight: 44)
+                }
+
+                if model.teams.count > 1 {
+                    Section {
+                        Button("Reorder teams") { reorderingTeams = true }
+                            .frame(minHeight: 44)
+                    } footer: {
+                        Text("You can also press and hold a team button to move it left or right.")
+                    }
                 }
 
                 if !isNew && model.teams.count > 1 {
@@ -175,6 +215,7 @@ struct TeamEditor: View {
                         .disabled(trimmedName.isEmpty)
                 }
             }
+            .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
             .sheet(item: $placing) { p in
                 PersonEditor(person: p)
             }
