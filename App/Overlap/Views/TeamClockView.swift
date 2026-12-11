@@ -381,8 +381,12 @@ struct TimeBlock: View {
     let wordSize: CGFloat
     /// Your card: the word goes to the left of the time, always shown ("Working hours" too).
     var wordBeside = false
-    /// Your card only: shown above the word, like "Now · EST".
+    /// Your card only: the small line above the time, like "Now · EST".
     var caption: String? = nil
+
+    /// The time grows with larger text, up to a size that still fits a small iPhone (about 315 points of card).
+    static func cappedCardTime(_ scaled: CGFloat) -> CGFloat { min(scaled, 52) }
+    static func cappedRowTime(_ scaled: CGFloat) -> CGFloat { min(scaled, 40) }
 
     var body: some View {
         let note = [mark.status.word, day].compactMap { $0 }.joined(separator: " · ")
@@ -405,25 +409,26 @@ struct TimeBlock: View {
         .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
 
         if wordBeside {
-            // Your card: "Now · EST" (or "In 2 hr · EST") and the status word stack on the left,
-            // the time on the right. The time never shortens; the left side wraps if it has to.
-            HStack(alignment: .center, spacing: 10) {
-                VStack(alignment: .leading, spacing: 3) {
-                    if let caption {
-                        Text(caption.uppercased())
-                            .font(.system(size: wordSize * 0.7, weight: .bold))
-                            .tracking(1)
-                            .foregroundStyle(Theme.accentDeep)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(note.isEmpty ? "Working hours" : note)
-                        .font(.system(size: wordSize * 0.85, weight: .semibold))
-                        .foregroundStyle(Theme.muted)
+            // Your card, read top to bottom: "IN 46 MIN · EST", then the symbol and big time, then the status word.
+            // All three line up on the left with the symbol; the group sits on the right of the card.
+            // The time never shortens; the small lines wrap if they have to.
+            VStack(alignment: .leading, spacing: 4) {
+                if let caption {
+                    Text(caption.uppercased())
+                        .font(.system(size: wordSize * 0.7, weight: .bold))
+                        .tracking(1)
+                        .foregroundStyle(Theme.accentDeep)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 9)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                pill.layoutPriority(1)
+                pill
+                Text(note.isEmpty ? "Working hours" : note)
+                    .font(.system(size: wordSize * 0.85, weight: .semibold))
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 9)
             }
+            .frame(maxWidth: .infinity, alignment: .trailing)
         } else {
             VStack(alignment: .trailing, spacing: 4) {
                 pill
@@ -540,7 +545,7 @@ struct ZoneRow: View {
         let time = clock.time(date, in: group.timeZone)
         let zone = "\(TeamClock.zoneName(group.timeZone, at: date)) · \(clock.zoneLabel(group.timeZone, at: date))"
         let offset = TimeMath.offsetLabel(group.offsetMinutes)
-        let block = TimeBlock(mark: mark, time: time, day: day, timeSize: timeSize, wordSize: wordSize)
+        let block = TimeBlock(mark: mark, time: time, day: day, timeSize: TimeBlock.cappedRowTime(timeSize), wordSize: wordSize)
 
         // Names live in the left column and the time on the right, so the status word under the time
         // never pushes the names down.
@@ -601,7 +606,8 @@ struct YourCard: View {
         let time = clock.time(date)
         let when = isNow ? "Now" : TeamClock.whenLabel(date, now: now, clock: clock)
         let caption = "\(when) · \(clock.zoneLabel(.current, at: date))"
-        let block = TimeBlock(mark: mark, time: time, day: nil, timeSize: timeSize, wordSize: wordSize, wordBeside: true,
+        let block = TimeBlock(mark: mark, time: time, day: nil, timeSize: TimeBlock.cappedCardTime(timeSize),
+                              wordSize: wordSize, wordBeside: true,
                               caption: caption)
         let badge = Image(systemName: "person.fill")
             .font(.system(size: badgeSize * 0.45, weight: .semibold))
