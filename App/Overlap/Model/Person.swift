@@ -43,9 +43,20 @@ struct Person: Identifiable, Codable, Hashable {
     }
 
     /// The nickname if there is one, otherwise the first name.
+    /// "Tom R.": the nickname or first name, plus the first letter of the last name,
+    /// so two Toms on a team can be told apart. A nickname with a space in it is shown as typed.
     var shownName: String {
         let nick = (goesBy ?? "").trimmingCharacters(in: .whitespaces)
-        return nick.isEmpty ? firstName : nick
+        if nick.contains(" ") { return nick }
+        let base = nick.isEmpty ? firstName : nick
+        return lastInitial.map { "\(base) \($0)." } ?? base
+    }
+
+    /// First letter of the last name, or nil for a one-word name.
+    var lastInitial: String? {
+        let parts = name.split(separator: " ")
+        guard parts.count > 1, let first = parts.last?.first, first.isLetter else { return nil }
+        return String(first).uppercased()
     }
 
     var initials: String {

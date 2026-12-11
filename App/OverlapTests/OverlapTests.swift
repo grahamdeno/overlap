@@ -286,7 +286,7 @@ final class CopyTextTests: XCTestCase {
                       Person(name: "Luis Ortiz", city: "Austin", timeZoneID: "America/Chicago")]
         let groups = TeamClock.groups(people, at: date, base: TimeZone(identifier: "America/New_York")!)
         let text = TeamClock.copyText(at: date, groups: groups, clock: Clock(use24: false), zulu: true)
-        XCTAssertTrue(text.contains("9:00 am CST: Dana, Luis"))
+        XCTAssertTrue(text.contains("9:00 am CST: Dana R., Luis O."))
         XCTAssertTrue(text.hasSuffix("1500Z"))
     }
 }
@@ -342,11 +342,14 @@ final class PeopleDetailTests: XCTestCase {
 
     func testNicknameIsShown() {
         var p = Person(name: "Roberto Diaz", city: "Austin", timeZoneID: "America/Chicago")
-        XCTAssertEqual(p.shownName, "Roberto")
+        XCTAssertEqual(p.shownName, "Roberto D.")
         p.goesBy = "Bo"
-        XCTAssertEqual(p.shownName, "Bo")
+        XCTAssertEqual(p.shownName, "Bo D.")
         p.goesBy = "   "
-        XCTAssertEqual(p.shownName, "Roberto")
+        XCTAssertEqual(p.shownName, "Roberto D.")
+        p.goesBy = "Big Bob"
+        XCTAssertEqual(p.shownName, "Big Bob")
+        XCTAssertEqual(Person(name: "Cher", city: "", timeZoneID: "").shownName, "Cher")
     }
 
     func testPeopleSavedBefore07StillLoad() throws {
@@ -484,7 +487,7 @@ final class DirectoryNameTests: XCTestCase {
         var p = Person(name: "Sam Q CTR USARMY UNIT HQ (USA) Rivera", city: "Austin", timeZoneID: "America/Chicago")
         XCTAssertTrue(p.cleanDirectoryName())
         XCTAssertEqual(p.name, "Sam Rivera")
-        XCTAssertEqual(p.shownName, "Sam")
+        XCTAssertEqual(p.shownName, "Sam R.")
         XCTAssertEqual(p.fullLabel, "Sam Rivera, US Army (CTR)")
         XCTAssertTrue(p.matches(name: "Sam Q CTR USARMY UNIT HQ (USA) Rivera"))
         XCTAssertFalse(p.cleanDirectoryName())
