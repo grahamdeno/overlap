@@ -385,7 +385,7 @@ struct TimeBlock: View {
     var caption: String? = nil
 
     /// The time grows with larger text, up to a size that still fits a small iPhone (about 315 points of card).
-    static func cappedCardTime(_ scaled: CGFloat) -> CGFloat { min(scaled, 52) }
+    static func cappedCardTime(_ scaled: CGFloat) -> CGFloat { min(scaled, 48) }
     static func cappedRowTime(_ scaled: CGFloat) -> CGFloat { min(scaled, 40) }
 
     var body: some View {
