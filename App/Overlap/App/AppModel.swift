@@ -201,4 +201,5 @@ enum SettingsKey {
     static let myStart = "myWorkStart"
     static let myEnd = "myWorkEnd"
     static let team = "selectedTeamID"
+    static let myName = "myName"
 }

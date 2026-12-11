@@ -132,6 +132,11 @@ struct Clock {
         Self.formatter("EEEE, MMM d", .current).string(from: date)
     }
 
+    /// "THU 10", for day tags on the ruler.
+    func dayTag(_ date: Date) -> String {
+        Self.formatter("EEE d", .current).string(from: date).uppercased()
+    }
+
     func shortDay(_ date: Date) -> String {
         Self.formatter("EEE, MMM d", .current).string(from: date)
     }

@@ -12,6 +12,7 @@ struct TeamEditor: View {
     @State private var placing: Person?
     @State private var addingByHand = false
     @State private var confirmDelete = false
+    @State private var reorderingTeams = false
     private let onDone: (Team) -> Void
 
     init(team: Team, onDone: @escaping (Team) -> Void = { _ in }) {
@@ -157,6 +158,15 @@ struct TeamEditor: View {
                         .frame(minHeight: 44)
                 }
 
+                if model.teams.count > 1 {
+                    Section {
+                        Button("Reorder teams") { reorderingTeams = true }
+                            .frame(minHeight: 44)
+                    } footer: {
+                        Text("You can also press and hold a team button to move it left or right.")
+                    }
+                }
+
                 if !isNew && model.teams.count > 1 {
                     Section {
                         Button("Delete team", role: .destructive) { confirmDelete = true }
@@ -175,6 +185,7 @@ struct TeamEditor: View {
                         .disabled(trimmedName.isEmpty)
                 }
             }
+            .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
             .sheet(item: $placing) { p in
                 PersonEditor(person: p)
             }

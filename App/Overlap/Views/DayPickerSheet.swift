@@ -4,18 +4,20 @@ import SwiftUI
 struct DayPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var day: Date
+    private let range: ClosedRange<Date>
     /// Called with the picked day, or nil for Today.
     private let onPick: (Date?) -> Void
 
-    init(day: Date, onPick: @escaping (Date?) -> Void) {
+    init(day: Date, range: ClosedRange<Date>, onPick: @escaping (Date?) -> Void) {
         _day = State(initialValue: day)
+        self.range = range
         self.onPick = onPick
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                DatePicker("Day", selection: $day, displayedComponents: .date)
+                DatePicker("Day", selection: $day, in: range, displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .tint(Theme.accent)
                     .padding(.horizontal, 16)

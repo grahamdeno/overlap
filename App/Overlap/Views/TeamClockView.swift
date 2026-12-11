@@ -10,6 +10,7 @@ struct TeamClockView: View {
     @AppStorage(SettingsKey.myStart) private var myStart = 9 * 60
     @AppStorage(SettingsKey.myEnd) private var myEnd = 17 * 60
     @AppStorage(SettingsKey.team) private var selectedTeamID = ""
+    @AppStorage(SettingsKey.myName) private var myName = ""
 
     @State private var now = Date()
     @State private var isNow = true
@@ -65,8 +66,9 @@ struct TeamClockView: View {
                 .padding(.top, 6)
             ThumbRuler(minutes: $minutes, scrollToken: scrollToken, use24: use24,
                        valueText: "\(clock.shortDay(date)), \(clock.time(date))",
-                       dayTags: [baseDay, Calendar.current.date(byAdding: .day, value: 1, to: baseDay) ?? baseDay]
-                           .map { clock.weekday($0).uppercased() }) {
+                       dayTag: { d in
+                           clock.dayTag(Calendar.current.date(byAdding: .day, value: d, to: baseDay) ?? baseDay)
+                       }) {
                 isNow = false
                 copied = false
             }
@@ -80,9 +82,14 @@ struct TeamClockView: View {
                 try? await Task.sleep(for: .seconds(20))
                 let fresh = Date()
                 if TimeMath.minutesOfDay(fresh, in: .current) != TimeMath.minutesOfDay(now, in: .current) {
+                    let newDay = Calendar.current.startOfDay(for: fresh)
+                    if newDay != baseDay {
+                        // Past midnight: the ruler starts at the new today; keep a picked time where it was.
+                        if !isNow { minutes = max(0, minutes - 1440) }
+                        baseDay = newDay
+                    }
                     now = fresh
                     if isNow {
-                        baseDay = Calendar.current.startOfDay(for: fresh)
                         minutes = Self.nowMinutes()
                         scrollToken += 1
                     }
@@ -95,7 +102,8 @@ struct TeamClockView: View {
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
         .sheet(isPresented: $pickingDate) {
-            DayPickerSheet(day: Calendar.current.startOfDay(for: shownDate)) { picked in
+            DayPickerSheet(day: Calendar.current.startOfDay(for: shownDate),
+                           range: baseDay...(Calendar.current.date(byAdding: .day, value: ThumbRuler.days - 1, to: baseDay) ?? baseDay)) { picked in
                 if let picked { jump(to: picked) } else { returnToNow() }
             }
             .presentationDetents([.medium, .large])
@@ -116,8 +124,11 @@ struct TeamClockView: View {
         let start = Calendar.current.startOfDay(for: day)
         if Calendar.current.isDate(start, inSameDayAs: now) && isNow { return }
         let timeOfDay = isNow ? Self.nowMinutes() : minutes.truncatingRemainder(dividingBy: 1440)
-        baseDay = start
-        minutes = (timeOfDay / 15).rounded() * 15
+        // The ruler always starts today and runs a year ahead; a picked day is a spot further along it.
+        baseDay = Calendar.current.startOfDay(for: now)
+        let ahead = Calendar.current.dateComponents([.day], from: baseDay, to: start).day ?? 0
+        let clamped = max(0, min(ThumbRuler.days - 1, ahead))
+        minutes = Double(clamped * 1440) + (timeOfDay / 15).rounded() * 15
         isNow = false
         copied = false
         scrollToken += 1
@@ -316,7 +327,8 @@ struct TeamClockView: View {
             Spacer()
             Button {
                 UIPasteboard.general.string = TeamClock.copyText(at: date, groups: groups, clock: clock, zulu: zulu,
-                                                                 dayLabel: Calendar.current.isDateInToday(date) ? nil : clock.shortDay(date))
+                                                                 dayLabel: Calendar.current.isDateInToday(date) ? nil : clock.shortDay(date),
+                                                                 myName: myName)
                 copied = true
             } label: {
                 Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
@@ -369,6 +381,8 @@ struct TimeBlock: View {
     let wordSize: CGFloat
     /// Your card: the word goes to the left of the time, always shown ("Working hours" too).
     var wordBeside = false
+    /// Your card only: shown above the word, like "Now · EST".
+    var caption: String? = nil
 
     var body: some View {
         let note = [mark.status.word, day].compactMap { $0 }.joined(separator: " · ")
@@ -391,17 +405,23 @@ struct TimeBlock: View {
         .opacity(mark.isOff ? MarkStyle.offOpacity : 1)
 
         if wordBeside {
-            // Your card: the word sits to the left of the time in smaller type, so the card stays short.
-            // The time never shortens; the word wraps onto two lines ("After / hours") if it has to.
-            HStack(spacing: 10) {
-                Text(note.isEmpty ? "Working hours" : note)
-                    .font(.system(size: wordSize * 0.8, weight: .semibold))
-                    .foregroundStyle(Theme.muted)
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+            // Your card: "Now · EST" (or "In 2 hr · EST") and the status word stack on the left,
+            // the time on the right. The time never shortens; the left side wraps if it has to.
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    if let caption {
+                        Text(caption.uppercased())
+                            .font(.system(size: wordSize * 0.7, weight: .bold))
+                            .tracking(1)
+                            .foregroundStyle(Theme.accentDeep)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(note.isEmpty ? "Working hours" : note)
+                        .font(.system(size: wordSize * 0.85, weight: .semibold))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 pill.layoutPriority(1)
             }
         } else {
@@ -570,61 +590,42 @@ struct YourCard: View {
     let clock: Clock
     let myStart: Int
     let myEnd: Int
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 42
     @ScaledMetric(relativeTo: .callout) private var wordSize: CGFloat = 16
-    @ScaledMetric(relativeTo: .title) private var youSize: CGFloat = 24
-    @ScaledMetric(relativeTo: .title) private var badgeSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .title) private var youSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .title) private var badgeSize: CGFloat = 28
     @ScaledMetric(relativeTo: .caption) private var labelSize: CGFloat = 11
 
     var body: some View {
         let mark = TeamClock.mark(minutes: TimeMath.minutesOfDay(date, in: .current), workStart: myStart, workEnd: myEnd)
         let time = clock.time(date)
-        let block = TimeBlock(mark: mark, time: time, day: nil, timeSize: timeSize, wordSize: wordSize, wordBeside: true)
+        let when = isNow ? "Now" : TeamClock.whenLabel(date, now: now, clock: clock)
+        let caption = "\(when) · \(clock.zoneLabel(.current, at: date))"
+        let block = TimeBlock(mark: mark, time: time, day: nil, timeSize: timeSize, wordSize: wordSize, wordBeside: true,
+                              caption: caption)
         let badge = Image(systemName: "person.fill")
             .font(.system(size: badgeSize * 0.45, weight: .semibold))
             .foregroundStyle(Color.white)
             .frame(width: badgeSize, height: badgeSize)
             .background(Theme.accent, in: Circle())
             .accessibilityHidden(true)
-        let when = isNow ? "Now" : TeamClock.whenLabel(date, now: now, clock: clock)
-        let label: (String) -> Text = { str in
-            Text(str)
-                .font(.system(size: labelSize, weight: .bold))
-                .tracking(1)
-                .foregroundColor(Theme.accentDeep)
-        }
-        // "2 hr 58 min ago" above "EST", so neither is ever cut off.
-        let status = VStack(alignment: .trailing, spacing: 2) {
-            label(when.uppercased())
-            label(clock.zoneLabel(.current, at: date).uppercased())
-        }
-        .fixedSize()
-        let youName = VStack(alignment: .leading, spacing: 2) {
-            Text("You")
-                .font(.system(size: youSize, weight: .heavy))
-                .tracking(-0.4)
-                .foregroundStyle(Theme.ink)
-            Text(Cities.displayName(for: TimeZone.current.identifier))
-                .font(.footnote)
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
 
         VStack(alignment: .leading, spacing: 8) {
-            // "You" and your city on the left, how far from now on the right. Nothing in this line is cut off.
-            if dynamicTypeSize.isAccessibilitySize {
-                HStack(spacing: 10) { badge; youName }
-                status
-            } else {
-                HStack(alignment: .center, spacing: 10) {
-                    badge
-                    youName.frame(maxWidth: .infinity, alignment: .leading)
-                    status
-                }
+            // One line: badge, You, your city.
+            HStack(spacing: 8) {
+                badge
+                Text("You")
+                    .font(.system(size: youSize, weight: .heavy))
+                    .tracking(-0.4)
+                    .foregroundStyle(Theme.ink)
+                    .layoutPriority(1)
+                Text(Cities.displayName(for: TimeZone.current.identifier))
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
             }
             block
-                .frame(maxWidth: .infinity, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
             if !mates.isEmpty {
                 Rectangle().fill(Color(hex: 0xC9D6F2)).frame(height: 1).padding(.top, 4)
                 Text("Also at your time")
@@ -653,14 +654,16 @@ struct YourCard: View {
 // MARK: - Ruler
 
 /// Edge-to-edge ruler for your thumb. The blue line marks your time; it moves in 15-minute steps.
+/// It starts at midnight today (no going into the past) and keeps going a year ahead, one day after another.
 struct ThumbRuler: View {
+    /// Minutes from midnight today.
     @Binding var minutes: Double
-    /// Bump to move the ruler to `minutes` (Now, or the clock moving on).
+    /// Bump to move the ruler to `minutes` (Now, a picked day, or the clock moving on).
     let scrollToken: Int
     let use24: Bool
     let valueText: String
-    /// Short day names for each day on the ruler, like ["THU", "FRI"]. The ruler covers this many days.
-    let dayTags: [String]
+    /// The tag for a day, counted from today: "THU 10", "FRI 11".
+    let dayTag: (Int) -> String
     let onUserMove: () -> Void
 
     @State private var position = ScrollPosition(edge: .leading)
@@ -669,45 +672,26 @@ struct ThumbRuler: View {
 
     static let perHour: CGFloat = 64
     static let height: CGFloat = 78
+    static let days = 366
     private var perMinute: CGFloat { Self.perHour / 60 }
-    private var days: Int { max(1, dayTags.count) }
-    private var lastMinute: Double { Double(days * 1440 - 15) }
+    private var lastMinute: Double { Double(Self.days * 1440 - 15) }
 
     var body: some View {
         GeometryReader { geo in
             let half = geo.size.width / 2
             ScrollView(.horizontal, showsIndicators: false) {
-                Canvas { ctx, _ in
-                    let minor = Color(hex: 0x9AA3B2)
-                    for q in 0...(96 * days) {
-                        let x = half + CGFloat(q) * Self.perHour / 4
-                        let isHour = q % 4 == 0
-                        let isMidnight = q % 96 == 0
-                        let h: CGFloat = isMidnight ? 44 : (isHour ? 34 : (q % 2 == 0 ? 20 : 13))
-                        var path = Path()
-                        path.move(to: CGPoint(x: x, y: isMidnight ? 0 : 6))
-                        path.addLine(to: CGPoint(x: x, y: 6 + h - (isMidnight ? 6 : 0)))
-                        ctx.stroke(path, with: .color(isHour ? Theme.ink : minor), lineWidth: isMidnight ? 3 : (isHour ? 2 : 1))
-                        if isMidnight, q / 96 < dayTags.count {
-                            // A dark day tag where each day starts.
-                            let tag = Text(dayTags[q / 96])
-                                .font(.caption2.weight(.heavy))
-                                .foregroundStyle(Color.white)
-                            let rect = CGRect(x: x - 20, y: 6 + 34 + 5, width: 40, height: 18)
-                            ctx.fill(Path(roundedRect: rect, cornerRadius: 9), with: .color(Theme.ink))
-                            ctx.draw(tag, at: CGPoint(x: rect.midX, y: rect.midY))
-                        } else if isHour && (q / 4) % 2 == 0 {
-                            let label = Text(Self.hourLabel(q / 4, use24: use24))
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(Theme.muted)
-                            ctx.draw(label, at: CGPoint(x: x, y: 6 + h + 14))
-                        }
+                // One strip per day, drawn only when it is on screen.
+                LazyHStack(spacing: 0) {
+                    Color.clear.frame(width: half, height: Self.height)
+                    ForEach(0..<Self.days, id: \.self) { d in
+                        RulerDay(tag: dayTag(d), use24: use24, isLast: d == Self.days - 1)
+                            .frame(width: Self.perHour * 24, height: Self.height)
                     }
+                    Color.clear.frame(width: half, height: Self.height)
                 }
-                .frame(width: Self.perHour * 24 * CGFloat(days) + half * 2, height: Self.height)
             }
             .scrollPosition($position)
-            // With half-width pads, contentOffset.x is the point on the day under the blue line.
+            // With half-width pads, contentOffset.x is the point under the blue line.
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.x } action: { _, x in
                 guard userScrolling else { return }
                 let raw = Double(x / perMinute)
@@ -730,15 +714,10 @@ struct ThumbRuler: View {
                     .allowsHitTesting(false)
             }
             .overlay(alignment: .bottomLeading) {
-                // Once you slide into the next day, its tag stays pinned at the left edge.
+                // Once you're past today, the day you're on stays pinned at the left edge.
                 let day = Int(minutes) / 1440
-                if day > 0, day < dayTags.count {
-                    Text(dayTags[day])
-                        .font(.caption2.weight(.heavy))
-                        .foregroundStyle(Color.white)
-                        .padding(.horizontal, 8)
-                        .frame(height: 18)
-                        .background(Theme.ink, in: Capsule())
+                if day > 0 {
+                    DayTagView(text: dayTag(day))
                         .padding(.leading, 12)
                         .padding(.bottom, 10)
                         .allowsHitTesting(false)
@@ -776,6 +755,59 @@ struct ThumbRuler: View {
             withAnimation(.snappy) { position.scrollTo(x: x) }
         } else {
             position.scrollTo(x: x)
+        }
+    }
+}
+
+/// A dark tag naming a day on the ruler.
+struct DayTagView: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption2.weight(.heavy))
+            .foregroundStyle(Color.white)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 8)
+            .frame(height: 18)
+            .background(Theme.ink, in: Capsule())
+    }
+}
+
+/// One day of the ruler: a thick line and tag at midnight, then quarter-hour ticks with labels every two hours.
+struct RulerDay: View {
+    let tag: String
+    let use24: Bool
+    let isLast: Bool
+
+    var body: some View {
+        Canvas { ctx, size in
+            let minor = Color(hex: 0x9AA3B2)
+            let perQuarter = size.width / 96
+            let end = isLast ? 96 : 95
+            for q in 0...end {
+                let x = max(1.5, min(size.width - 1.5, CGFloat(q) * perQuarter))
+                let isHour = q % 4 == 0
+                let isMidnight = q % 96 == 0
+                let h: CGFloat = isMidnight ? 44 : (isHour ? 34 : (q % 2 == 0 ? 20 : 13))
+                var path = Path()
+                path.move(to: CGPoint(x: x, y: isMidnight ? 0 : 6))
+                path.addLine(to: CGPoint(x: x, y: isMidnight ? 44 : 6 + h))
+                ctx.stroke(path, with: .color(isHour ? Theme.ink : minor), lineWidth: isMidnight ? 3 : (isHour ? 2 : 1))
+                if isHour && (q / 4) % 2 == 0 && q > 0 && q < 96 {
+                    let label = Text(ThumbRuler.hourLabel(q / 4, use24: use24))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.muted)
+                    ctx.draw(label, at: CGPoint(x: x, y: 6 + h + 14))
+                }
+            }
+        }
+        .overlay(alignment: .bottomLeading) {
+            // The day's tag sits just right of its midnight line.
+            DayTagView(text: tag)
+                .padding(.leading, 6)
+                .padding(.bottom, 10)
         }
     }
 }

@@ -419,3 +419,22 @@ final class DayTests: XCTestCase {
         XCTAssertTrue(text.hasPrefix("Tue, Dec 15, "))
     }
 }
+
+final class CopyNameTests: XCTestCase {
+    let date = Date(timeIntervalSince1970: 1_796_742_000)
+
+    func testCopyUsesYourName() {
+        let text = TeamClock.copyText(at: date, groups: [], clock: Clock(use24: false), zulu: false, myName: "Graham")
+        XCTAssertTrue(text.hasSuffix(": Graham"))
+        XCTAssertFalse(text.contains("you"))
+    }
+
+    func testCopyFallsBackToYou() {
+        let text = TeamClock.copyText(at: date, groups: [], clock: Clock(use24: false), zulu: false, myName: "  ")
+        XCTAssertTrue(text.hasSuffix(": you"))
+    }
+
+    func testDayTag() {
+        XCTAssertEqual(Clock(use24: false).dayTag(date).split(separator: " ").count, 2)
+    }
+}

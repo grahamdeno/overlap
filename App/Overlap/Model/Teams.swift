@@ -258,8 +258,10 @@ enum TeamClock {
     }
 
     /// Plain text for Copy: your time first, then each zone with its people.
-    static func copyText(at date: Date, groups: [ZoneGroup], clock: Clock, zulu: Bool, dayLabel: String? = nil) -> String {
-        var lines = ["\(dayLabel.map { "\($0), " } ?? "")\(clock.time(date)) \(clock.zoneLabel(.current, at: date)) (you)"]
+    static func copyText(at date: Date, groups: [ZoneGroup], clock: Clock, zulu: Bool, dayLabel: String? = nil,
+                         myName: String = "") -> String {
+        let me = myName.trimmingCharacters(in: .whitespaces)
+        var lines = ["\(dayLabel.map { "\($0), " } ?? "")\(clock.time(date)) \(clock.zoneLabel(.current, at: date)): \(me.isEmpty ? "you" : me)"]
         for g in groups {
             let shift = TimeMath.dayShift(date, tz: g.timeZone, base: .current)
             let day = shift == 0 ? "" : " " + clock.weekday(date, in: g.timeZone)
