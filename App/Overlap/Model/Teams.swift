@@ -283,6 +283,34 @@ enum TeamClock {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
+    /// When you and every placed person are all in working hours, as minutes from the start of `day`
+    /// (in your time zone), in 15-minute steps. Empty when there's no shared time that day.
+    static func sharedRanges(on day: Date, people: [Person], myStart: Int, myEnd: Int,
+                             calendar: Calendar = .current) -> [Range<Int>] {
+        let placed = people.filter(\.isPlaced)
+        guard !placed.isEmpty else { return [] }
+        var ranges: [Range<Int>] = []
+        var start: Int? = nil
+        for step in 0...96 {
+            let m = step * 15
+            var ok = false
+            if step < 96, let d = calendar.date(byAdding: .minute, value: m, to: day) {
+                let mine = TimeMath.minutesOfDay(d, in: calendar.timeZone)
+                ok = mark(minutes: mine, workStart: myStart, workEnd: myEnd).status == .working
+                    && placed.allSatisfy {
+                        mark(minutes: TimeMath.minutesOfDay(d, in: $0.timeZone), workStart: $0.workStart,
+                             workEnd: $0.workEnd).status == .working
+                    }
+            }
+            if ok, start == nil { start = m }
+            if !ok, let s = start {
+                ranges.append(s..<m)
+                start = nil
+            }
+        }
+        return ranges
+    }
+
     /// How far a picked time is from now: "In 1 hr 15 min", "45 min ago", "Now".
     static func fromNow(_ date: Date, now: Date) -> String {
         let minutes = Int((date.timeIntervalSince(now) / 60).rounded())
@@ -338,4 +366,46 @@ enum TeamClock {
 extension Person {
     /// False for someone added from an invite who doesn't have a city yet. They stay off the clock until placed.
     var isPlaced: Bool { !timeZoneID.isEmpty && TimeZone(identifier: timeZoneID) != nil }
+}
+
+
+/// The four US time zones most teammates are in, for one-tap setup.
+enum QuickZone: String, CaseIterable, Identifiable {
+    case eastern = "America/New_York"
+    case central = "America/Chicago"
+    case mountain = "America/Denver"
+    case pacific = "America/Los_Angeles"
+
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .eastern: return "Eastern"
+        case .central: return "Central"
+        case .mountain: return "Mountain"
+        case .pacific: return "Pacific"
+        }
+    }
+
+    /// The quick zone that keeps the same clock as `identifier` all year (winter and summer), or nil.
+    /// Phoenix, for example, matches none, because it doesn't change its clocks.
+    static func matching(_ identifier: String?, year: Int = 2026) -> QuickZone? {
+        guard let identifier, let tz = TimeZone(identifier: identifier) else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        guard let jan = cal.date(from: DateComponents(year: year, month: 1, day: 15)),
+              let jul = cal.date(from: DateComponents(year: year, month: 7, day: 15)) else { return nil }
+        return allCases.first { q in
+            guard let z = TimeZone(identifier: q.rawValue) else { return false }
+            return z.secondsFromGMT(for: jan) == tz.secondsFromGMT(for: jan)
+                && z.secondsFromGMT(for: jul) == tz.secondsFromGMT(for: jul)
+        }
+    }
+
+    /// Puts a person in this zone. The "city" reads as the zone, like "Central time".
+    func apply(to person: Person) -> Person {
+        var p = person
+        p.timeZoneID = rawValue
+        p.city = "\(label) time"
+        return p
+    }
 }

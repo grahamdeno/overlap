@@ -1,4 +1,6 @@
+import EventKit
 import SwiftUI
+import UIKit
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
@@ -20,6 +22,28 @@ struct SettingsView: View {
                     Text("Your name")
                 } footer: {
                     Text("Used in place of \u{201C}you\u{201D} when you copy times to send to someone.")
+                }
+                Section {
+                    HStack {
+                        Text("Calendar access")
+                        Spacer()
+                        Text(model.isCalendarAuthorized ? "On" : (model.calendarStatus == .notDetermined ? "Not asked yet" : "Off"))
+                            .foregroundStyle(Theme.muted)
+                    }
+                    .frame(minHeight: 44)
+                    if model.calendarStatus == .notDetermined {
+                        Button("Allow calendar access") { Task { await model.requestCalendar() } }
+                            .frame(minHeight: 44)
+                    } else if !model.isCalendarAuthorized {
+                        Button("Open Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                        }
+                        .frame(minHeight: 44)
+                    }
+                } header: {
+                    Text("Calendar")
+                } footer: {
+                    Text("Used to suggest people from your meetings. Read on this iPhone only; never changed, never sent anywhere.")
                 }
                 if model.teams.count > 1 {
                     Section("Teams") {

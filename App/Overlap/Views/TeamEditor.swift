@@ -1,4 +1,6 @@
+import EventKit
 import SwiftUI
+import UIKit
 
 /// Create or change a team in one list: who's on it (checked, at the top), people you meet with most,
 /// then everyone else A to Z. Every tap saves; Done closes. Each person appears once.
@@ -13,13 +15,31 @@ struct TeamEditor: View {
     @State private var pickingMeeting = false
     @State private var confirmDelete = false
     @State private var reorderingTeams = false
+    @State private var showReason = false
+    @State private var zonesFor: [UUID]?
     private let onDone: (Team) -> Void
+    private let opensWithMeeting: Bool
 
-    init(team: Team, onDone: @escaping (Team) -> Void = { _ in }) {
+    /// `startFromMeeting` opens the meeting picker (asking for the calendar first if needed) as soon as the editor shows.
+    init(team: Team, startFromMeeting: Bool = false, onDone: @escaping (Team) -> Void = { _ in }) {
         var t = team
         if t.name.trimmingCharacters(in: .whitespaces).isEmpty { t.name = "New team" }
         _team = State(initialValue: t)
         self.onDone = onDone
+        self.opensWithMeeting = startFromMeeting
+    }
+
+    private var calendarOff: Bool {
+        model.calendarStatus == .denied || model.calendarStatus == .restricted
+    }
+
+    /// Start from a meeting: ask for the calendar with one plain reason first, then show the meetings.
+    private func beginMeeting() {
+        if model.isCalendarAuthorized {
+            pickingMeeting = true
+        } else if model.calendarStatus == .notDetermined {
+            showReason = true
+        }
     }
 
     /// One row: a saved person, someone only seen in invites, or both.
@@ -105,17 +125,40 @@ struct TeamEditor: View {
 
                 if query.isEmpty {
                     Section {
-                        Button {
-                            pickingMeeting = true
-                        } label: {
-                            Label(team.memberIDs.isEmpty ? "Start from a meeting" : "Add people from a meeting",
-                                  systemImage: "calendar")
-                                .font(team.memberIDs.isEmpty ? .body.weight(.bold) : .body)
-                                .frame(minHeight: 44)
+                        if calendarOff {
+                            HStack(spacing: 10) {
+                                Image(systemName: "exclamationmark.triangle").foregroundStyle(Theme.muted).accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Calendar access is off").font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
+                                    Text("You can still add people yourself.").font(.footnote).foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
+                                Button("Open Settings") {
+                                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                            .frame(minHeight: 44)
+                        } else {
+                            Button {
+                                beginMeeting()
+                            } label: {
+                                Label(team.memberIDs.isEmpty ? "Start from a meeting" : "Add people from a meeting",
+                                      systemImage: "calendar")
+                                    .font(team.memberIDs.isEmpty ? .body.weight(.bold) : .body)
+                                    .frame(minHeight: 44)
+                            }
+                            .disabled(model.isCalendarAuthorized && model.meetingSeries.isEmpty)
                         }
-                        .disabled(model.meetingSeries.isEmpty)
+                        Button {
+                            addingByHand = true
+                        } label: {
+                            Label("Add someone new", systemImage: "person.badge.plus").frame(minHeight: 44)
+                        }
                     } footer: {
-                        if team.memberIDs.isEmpty {
+                        if model.isCalendarAuthorized && model.meetingSeries.isEmpty {
+                            Text("No repeating meetings in the last 30 days or the next 30.")
+                        } else if team.memberIDs.isEmpty && !calendarOff {
                             Text("Pick a repeating meeting, like a daily sync, and everyone invited is checked.")
                         }
                     }
@@ -128,7 +171,7 @@ struct TeamEditor: View {
                     }
                     ForEach(onTeam) { e in row(e) }
                 } header: {
-                    Text("On \(team.name) · \(team.memberIDs.count)")
+                    Text("On this team · \(team.memberIDs.count)")
                 }
 
                 if !suggested.isEmpty {
@@ -142,10 +185,6 @@ struct TeamEditor: View {
                         Text("No one else matches \u{201C}\(search)\u{201D}.").foregroundStyle(Theme.muted)
                     }
                     ForEach(everyoneElse) { e in row(e) }
-                    if query.isEmpty {
-                        Button("Add someone by hand") { addingByHand = true }
-                            .frame(minHeight: 44)
-                    }
                 } header: {
                     Text("Everyone else")
                 } footer: {
@@ -154,27 +193,38 @@ struct TeamEditor: View {
                     }
                 }
 
-                if query.isEmpty && model.teams.count > 1 {
-                    Section {
-                        Button("Reorder teams") { reorderingTeams = true }
-                            .frame(minHeight: 44)
-                        Button("Delete team", role: .destructive) { confirmDelete = true }
-                            .frame(minHeight: 44)
-                    }
-                }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Search name, email or team")
-            .navigationTitle(team.name)
+            .navigationTitle("Edit team")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if model.teams.count > 1 {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu {
+                            Button("Reorder teams", systemImage: "arrow.left.arrow.right") { reorderingTeams = true }
+                            Button("Delete team", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                        } label: {
+                            Image(systemName: "ellipsis.circle").accessibilityLabel("More")
+                        }
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { finish() }
                 }
             }
+            .onDisappear {
+                if isUntouchedNewTeam { model.deleteTeam(team.id) }
+            }
             .onAppear {
                 // A new team exists from the start, so every tap can save.
                 if !model.teams.contains(where: { $0.id == team.id }) { model.saveTeam(team) }
+                if opensWithMeeting && team.memberIDs.isEmpty {
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(450))
+                        beginMeeting()
+                    }
+                }
             }
             .onChange(of: team) { _, new in
                 var t = new
@@ -189,10 +239,31 @@ struct TeamEditor: View {
             }
             .sheet(isPresented: $pickingMeeting) {
                 MeetingPicker(teamName: team.name) { invites in
-                    for id in model.addPeople(from: invites) where !team.memberIDs.contains(id) {
+                    let ids = model.addPeople(from: invites)
+                    for id in ids where !team.memberIDs.contains(id) {
                         team.memberIDs.append(id)
                     }
+                    // Anyone new needs a time zone: show them all on one list.
+                    let unplaced = ids.filter { model.person($0)?.isPlaced == false }
+                    if !unplaced.isEmpty {
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(500))
+                            zonesFor = unplaced
+                        }
+                    }
                 }
+            }
+            .sheet(isPresented: $showReason) {
+                CalendarReasonSheet {
+                    Task {
+                        await model.requestCalendar()
+                        try? await Task.sleep(for: .milliseconds(400))
+                        if model.isCalendarAuthorized { pickingMeeting = true }
+                    }
+                }
+            }
+            .sheet(isPresented: Binding(get: { zonesFor != nil }, set: { if !$0 { zonesFor = nil } })) {
+                ZoneSetupSheet(ids: zonesFor ?? [])
             }
             .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
             .confirmationDialog("Delete \(team.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -206,7 +277,17 @@ struct TeamEditor: View {
         }
     }
 
+    /// A new team left empty and unnamed is removed instead of kept.
+    private var isUntouchedNewTeam: Bool {
+        team.memberIDs.isEmpty && team.name == "New team" && model.teams.count > 1
+    }
+
     private func finish() {
+        if isUntouchedNewTeam {
+            model.deleteTeam(team.id)
+            dismiss()
+            return
+        }
         var t = team
         t.name = t.name.trimmingCharacters(in: .whitespaces)
         if t.name.isEmpty { t.name = "Team" }
