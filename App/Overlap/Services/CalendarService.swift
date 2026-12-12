@@ -21,6 +21,10 @@ struct Meeting: Identifiable, Hashable {
     let organizer: Attendee?
     /// The time zone the event was created in, when the calendar provides one.
     let eventTimeZoneID: String?
+    /// Shared by every meeting in a repeating series; nil for a one-off meeting.
+    var seriesID: String? = nil
+    /// How the calendar names you in this meeting (it may differ from one calendar address to another).
+    var selfNames: [String] = []
 
     var duration: TimeInterval { end.timeIntervalSince(start) }
 }
@@ -59,7 +63,10 @@ final class CalendarService {
                            end: event.endDate,
                            attendees: Self.unique(people),
                            organizer: organizer,
-                           eventTimeZoneID: event.timeZone?.identifier)
+                           eventTimeZoneID: event.timeZone?.identifier,
+                           seriesID: event.hasRecurrenceRules ? event.calendarItemIdentifier : nil,
+                           selfNames: (event.attendees ?? []).filter(\.isCurrentUser).compactMap(\.name)
+                               + [event.organizer].compactMap { $0 }.filter(\.isCurrentUser).compactMap(\.name))
         }
         .sorted { $0.start < $1.start }
     }
