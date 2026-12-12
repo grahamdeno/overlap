@@ -42,7 +42,7 @@ final class AppModel {
 
     /// Everyone in recent and upcoming invites, for picking team members.
     var inviteCandidates: [InvitePerson] {
-        InviteList.candidates(from: wideMeetings)
+        InviteList.candidates(from: wideMeetings, myName: UserDefaults.standard.string(forKey: SettingsKey.myName) ?? "")
     }
 
     var suggestions: [InviteSuggestion] {
@@ -135,6 +135,11 @@ final class AppModel {
 
     private func saveHidden() {
         UserDefaults.standard.set(Array(hidden).sorted(), forKey: SettingsKey.hiddenInvites)
+    }
+
+    /// Repeating meetings with their invitees, for starting a team from a meeting.
+    var meetingSeries: [MeetingSeries] {
+        InviteList.series(from: wideMeetings, myName: UserDefaults.standard.string(forKey: SettingsKey.myName) ?? "")
     }
 
     /// Names of the teams a person is on, in team order.

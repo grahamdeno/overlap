@@ -493,3 +493,40 @@ final class DirectoryNameTests: XCTestCase {
         XCTAssertFalse(p.cleanDirectoryName())
     }
 }
+
+final class TeamEditorDataTests: XCTestCase {
+    func meeting(_ attendees: [Attendee], series: String? = nil, selfNames: [String] = [], start: Date = .now) -> Meeting {
+        Meeting(id: UUID().uuidString, title: "Daily sync", start: start, end: start.addingTimeInterval(1800),
+                attendees: attendees, organizer: nil, eventTimeZoneID: nil, seriesID: series, selfNames: selfNames)
+    }
+
+    func testYouNeverAppearEvenUnderYourOtherAddress() {
+        // The calendar knows you as "Alex Morgan" at work; your Army address shows up as another attendee.
+        let armyYou = Attendee(name: "Alex B CTR USARMY UNIT (USA) Morgan", email: "alex.b.morgan.ctr@army.example")
+        let other = Attendee(name: "Sam Rivera", email: "sam@company.example")
+        let list = InviteList.candidates(from: [meeting([armyYou, other], selfNames: ["Alex Morgan"])])
+        XCTAssertEqual(list.map(\.name), ["Sam Rivera"])
+    }
+
+    func testYourFullNameFromSettingsIsLeftOut() {
+        let list = InviteList.candidates(from: [meeting([Attendee(name: "Alex Morgan", email: "a@x.example"),
+                                                         Attendee(name: "Sam Rivera", email: "s@x.example")])],
+                                         myName: "Alex Morgan")
+        XCTAssertEqual(list.map(\.name), ["Sam Rivera"])
+    }
+
+    func testFirstNameAloneInSettingsDoesNotHideOthers() {
+        let list = InviteList.candidates(from: [meeting([Attendee(name: "Alex Kim", email: "k@x.example")])], myName: "Alex")
+        XCTAssertEqual(list.count, 1)
+    }
+
+    func testRepeatingMeetingsGroupIntoOneSeries() {
+        let a = Attendee(name: "Sam Rivera", email: "s@x.example")
+        let b = Attendee(name: "Dana Ruiz", email: "d@x.example")
+        let c = Attendee(name: "Pat Lee", email: "p@x.example")
+        let series = InviteList.series(from: [meeting([a, b], series: "S1"), meeting([a, c], series: "S1"),
+                                              meeting([b], series: nil)])
+        XCTAssertEqual(series.count, 1)
+        XCTAssertEqual(series[0].people.map(\.name), ["Dana Ruiz", "Pat Lee", "Sam Rivera"])
+    }
+}

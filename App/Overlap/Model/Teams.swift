@@ -60,6 +60,14 @@ struct InvitePerson: Identifiable, Hashable {
     var id: String { emails.first ?? InviteList.nameKey(name) }
 }
 
+/// A repeating meeting and everyone invited to it, for starting a team from it.
+struct MeetingSeries: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let next: Date
+    let people: [InvitePerson]
+}
+
 /// People found in calendar invites, for picking team members. Invite text is display data only.
 enum InviteList {
     /// Unique attendees and organizers, most frequent first.
@@ -68,12 +76,14 @@ enum InviteList {
     ///   at least two words) matches exactly, like an @ipta.com and an Army address for the same name.
     ///   One-word names are never merged.
     /// Calendar reading already leaves out the current user.
-    static func candidates(from meetings: [Meeting]) -> [InvitePerson] {
+    static func candidates(from meetings: [Meeting], myName: String = "") -> [InvitePerson] {
+        let mine = selfKeys(meetings, myName: myName)
         var byKey: [String: (attendee: Attendee, count: Int)] = [:]
         var order: [String] = []
         for m in meetings {
             var inMeeting = Set<String>()
             for a in m.attendees + [m.organizer].compactMap({ $0 }) {
+                if mine.contains(nameKey(DirectoryName.parse(a.name)?.plainName ?? displayName(a.name))) { continue }
                 let key = Self.key(a)
                 guard inMeeting.insert(key).inserted else { continue }
                 if byKey[key] == nil { order.append(key) }
@@ -108,6 +118,34 @@ enum InviteList {
             if isFullName(full) { byFullName[full] = people.count - 1 }
         }
         return people.sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }
+    }
+
+    /// Your own names, so you never show up as someone to add: every name the calendar marks as you
+    /// (your work and Army addresses can differ), plus your full name from Settings if it has two words.
+    static func selfKeys(_ meetings: [Meeting], myName: String) -> Set<String> {
+        var keys = Set<String>()
+        for m in meetings {
+            for n in m.selfNames where !n.isEmpty {
+                keys.insert(nameKey(DirectoryName.parse(n)?.plainName ?? displayName(n)))
+            }
+        }
+        let me = nameKey(myName)
+        if isFullName(me) { keys.insert(me) }
+        return keys
+    }
+
+    /// Repeating meetings, one per series, with everyone invited to any of them. Biggest first.
+    static func series(from meetings: [Meeting], myName: String = "") -> [MeetingSeries] {
+        var bySeries: [String: [Meeting]] = [:]
+        for m in meetings { if let s = m.seriesID { bySeries[s, default: []].append(m) } }
+        return bySeries.compactMap { id, list -> MeetingSeries? in
+            guard let first = list.sorted(by: { $0.start < $1.start }).first else { return nil }
+            let people = candidates(from: list, myName: myName).sorted { $0.name < $1.name }
+            guard !people.isEmpty else { return nil }
+            let next = list.map(\.start).filter { $0 >= Date() }.min() ?? first.start
+            return MeetingSeries(id: id, title: first.title, next: next, people: people)
+        }
+        .sorted { $0.people.count != $1.people.count ? $0.people.count > $1.people.count : $0.title < $1.title }
     }
 
     static func key(_ a: Attendee) -> String {

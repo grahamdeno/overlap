@@ -1,231 +1,201 @@
 import SwiftUI
 
-/// Create or change a team: its name, who is on it, and people picked from calendar invites.
+/// Create or change a team in one list: who's on it (checked, at the top), people you meet with most,
+/// then everyone else A to Z. Every tap saves; Done closes. Each person appears once.
 struct TeamEditor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
     @State private var team: Team
-    /// Invitees picked to add, by InvitePerson.id.
-    @State private var picked: Set<String> = []
     @State private var search = ""
     @State private var placing: Person?
     @State private var addingByHand = false
+    @State private var pickingMeeting = false
     @State private var confirmDelete = false
     @State private var reorderingTeams = false
     private let onDone: (Team) -> Void
 
     init(team: Team, onDone: @escaping (Team) -> Void = { _ in }) {
-        _team = State(initialValue: team)
+        var t = team
+        if t.name.trimmingCharacters(in: .whitespaces).isEmpty { t.name = "New team" }
+        _team = State(initialValue: t)
         self.onDone = onDone
     }
 
-    private var isNew: Bool { !model.teams.contains { $0.id == team.id } }
-
-    private var members: [Person] {
-        team.memberIDs.compactMap { model.person($0) }
+    /// One row: a saved person, someone only seen in invites, or both.
+    struct Entry: Identifiable {
+        let id: String
+        let person: Person?
+        let invite: InvitePerson?
+        let label: String
+        let sortName: String
+        let count: Int
     }
 
-    /// Invitees who aren't on this team yet (saved or not), before search.
-    private var allCandidates: [InvitePerson] {
-        model.inviteCandidates.filter { a in
-            if model.isHidden(a) { return false }
-            guard let p = model.person(for: a) else { return true }
-            return !team.memberIDs.contains(p.id)
+    private var query: String { search.trimmingCharacters(in: .whitespaces).lowercased() }
+
+    private func matches(_ e: Entry) -> Bool {
+        guard !query.isEmpty else { return true }
+        if e.label.lowercased().contains(query) { return true }
+        if let p = e.person {
+            if (p.goesBy ?? "").lowercased().contains(query) { return true }
+            if p.emails.contains(where: { $0.lowercased().contains(query) }) { return true }
+            if model.teamNames(for: p.id).contains(where: { $0.lowercased().contains(query) }) { return true }
         }
+        if let i = e.invite, i.emails.contains(where: { $0.contains(query) }) { return true }
+        return false
     }
 
-    private var candidates: [InvitePerson] {
-        InviteList.filter(allCandidates, search)
+    /// Everyone: saved people, then invitees not yet saved. Hidden invitees are left out.
+    private var everyone: [Entry] {
+        var list: [Entry] = []
+        var seen = Set<UUID>()
+        let invites = model.inviteCandidates
+        for p in model.people {
+            let invite = invites.first { model.person(for: $0)?.id == p.id }
+            list.append(Entry(id: p.id.uuidString, person: p, invite: invite, label: p.fullLabel,
+                              sortName: p.name.lowercased(), count: invite?.count ?? 0))
+            seen.insert(p.id)
+        }
+        for i in invites where !model.isHidden(i) {
+            if let p = model.person(for: i), seen.contains(p.id) { continue }
+            list.append(Entry(id: i.id, person: nil, invite: i, label: i.label,
+                              sortName: i.name.lowercased(), count: i.count))
+        }
+        return list
     }
 
-    /// Saved people not on this team and not already listed from invites, matching the search.
-    private var savedNotOnTeam: [Person] {
-        let listed = Set(allCandidates.compactMap { model.person(for: $0)?.id })
-        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        return model.people
-            .filter { !team.memberIDs.contains($0.id) && !listed.contains($0.id) }
-            .filter { q.isEmpty || $0.name.lowercased().contains(q) || ($0.goesBy ?? "").lowercased().contains(q)
-                || $0.emails.contains { $0.contains(q) } }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    private func isOn(_ e: Entry) -> Bool {
+        e.person.map { team.memberIDs.contains($0.id) } ?? false
     }
 
-    private var trimmedName: String { team.name.trimmingCharacters(in: .whitespaces) }
+    private func onNoTeam(_ e: Entry) -> Bool {
+        e.person.map { model.teamNames(for: $0.id).isEmpty } ?? true
+    }
+
+    private var onTeam: [Entry] {
+        everyone.filter(isOn).filter(matches).sorted { $0.sortName < $1.sortName }
+    }
+
+    /// Up to five people you meet with often who aren't on any team yet.
+    private var suggested: [Entry] {
+        let top = everyone
+            .filter { !isOn($0) && $0.count >= 2 && onNoTeam($0) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.sortName < $1.sortName }
+            .prefix(5)
+        return Array(top).filter(matches)
+    }
+
+    private var everyoneElse: [Entry] {
+        let shown = Set(suggested.map(\.id))
+        return everyone.filter { !isOn($0) && !shown.contains($0.id) }.filter(matches).sorted { $0.sortName < $1.sortName }
+    }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Team name") {
-                    TextField("Team name, like Platform", text: $team.name)
+            List {
+                Section {
+                    TextField("Team name", text: $team.name)
+                        .font(.body.weight(.semibold))
                         .textInputAutocapitalization(.words)
-                }
-
-                Section {
-                    if members.isEmpty {
-                        Text("No one yet. Pick people from your invites below, or add someone by hand.")
-                            .foregroundStyle(Theme.muted)
-                    }
-                    ForEach(members) { p in
-                        // Tap anyone to change their city, hours, nickname or picture.
-                        Button {
-                            placing = p
-                        } label: {
-                            HStack {
-                                Avatar(person: p, size: 36)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(p.goesBy.map { "\($0) (\(p.fullLabel))" } ?? p.fullLabel)
-                                        .font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
-                                    Text(p.isPlaced ? p.city : "Needs a city")
-                                        .font(.subheadline)
-                                        .foregroundStyle(p.isPlaced ? Theme.muted : Theme.flag)
-                                }
-                                Spacer()
-                                Text(p.isPlaced ? "Edit" : "Place")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(Theme.accentDeep)
-                            }
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityHint("Opens their city, hours, nickname and picture")
-                        .swipeActions {
-                            Button("Remove", role: .destructive) {
-                                team.memberIDs.removeAll { $0 == p.id }
-                            }
-                        }
-                        .accessibilityAction(named: "Remove from team") {
-                            team.memberIDs.removeAll { $0 == p.id }
-                        }
-                    }
-                } header: {
-                    Text("On this team")
-                } footer: {
-                    if !members.isEmpty { Text("Tap someone to change where they are. Swipe left to remove them from this team.") }
-                }
-
-                Section {
-                    if !model.isCalendarAuthorized {
-                        Button("Allow calendar access") {
-                            Task { await model.requestCalendar() }
-                        }
                         .frame(minHeight: 44)
-                    } else if allCandidates.isEmpty {
-                        Text("No one new in your invites from the last 30 days or the next 30.")
-                            .foregroundStyle(Theme.muted)
-                    } else if candidates.isEmpty {
-                        Text("No one in your invites matches \u{201C}\(search)\u{201D}.")
-                            .foregroundStyle(Theme.muted)
-                    }
-                    ForEach(candidates) { a in
-                        let key = a.id
-                        let on = picked.contains(key)
-                        Button {
-                            if on { picked.remove(key) } else { picked.insert(key) }
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                    .font(.title3)
-                                    .foregroundStyle(on ? Theme.accent : Theme.muted)
-                                    .accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(a.label).foregroundStyle(Theme.ink)
-                                    let onTeams = model.person(for: a).map { model.teamNames(for: $0.id) } ?? []
-                                    if !onTeams.isEmpty {
-                                        Text("On " + onTeams.joined(separator: ", "))
-                                            .font(.footnote)
-                                            .foregroundStyle(Theme.muted)
-                                    }
-                                }
-                            }
-                            .frame(minHeight: 44)
-                        }
-                        .accessibilityAddTraits(on ? .isSelected : [])
-                        .swipeActions {
-                            Button("Hide") {
-                                picked.remove(key)
-                                model.hide(a)
-                            }
-                            .tint(Theme.muted)
-                        }
-                        .accessibilityAction(named: "Hide from this list") {
-                            picked.remove(key)
-                            model.hide(a)
-                        }
-                    }
                 } header: {
-                    Text("From your invites")
-                } footer: {
-                    Text("Swipe left to hide someone you won't add; Settings lists hidden people. Overlap reads names and emails from your calendar on this iPhone. New people need a city before they show on the clock.")
+                    Text("Team name")
                 }
 
-                if !savedNotOnTeam.isEmpty {
-                    Section("Saved people") {
-                        ForEach(savedNotOnTeam) { p in
-                            Button {
-                                team.memberIDs.append(p.id)
-                            } label: {
-                                HStack(spacing: 12) {
-                                    Image(systemName: "plus.circle").foregroundStyle(Theme.accent).accessibilityHidden(true)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(p.fullLabel).foregroundStyle(Theme.ink)
-                                        let onTeams = model.teamNames(for: p.id)
-                                        if !onTeams.isEmpty {
-                                            Text("On " + onTeams.joined(separator: ", "))
-                                                .font(.footnote)
-                                                .foregroundStyle(Theme.muted)
-                                        }
-                                    }
-                                }
+                if query.isEmpty {
+                    Section {
+                        Button {
+                            pickingMeeting = true
+                        } label: {
+                            Label(team.memberIDs.isEmpty ? "Start from a meeting" : "Add people from a meeting",
+                                  systemImage: "calendar")
+                                .font(team.memberIDs.isEmpty ? .body.weight(.bold) : .body)
                                 .frame(minHeight: 44)
-                            }
+                        }
+                        .disabled(model.meetingSeries.isEmpty)
+                    } footer: {
+                        if team.memberIDs.isEmpty {
+                            Text("Pick a repeating meeting, like a daily sync, and everyone invited is checked.")
                         }
                     }
                 }
 
                 Section {
-                    Button("Add someone by hand") { addingByHand = true }
-                        .frame(minHeight: 44)
+                    if onTeam.isEmpty {
+                        Text(query.isEmpty ? "No one yet. Check people below, or start from a meeting." : "No one on this team matches.")
+                            .foregroundStyle(Theme.muted)
+                    }
+                    ForEach(onTeam) { e in row(e) }
+                } header: {
+                    Text("On \(team.name) · \(team.memberIDs.count)")
                 }
 
-                if model.teams.count > 1 {
+                if !suggested.isEmpty {
+                    Section("Suggested") {
+                        ForEach(suggested) { e in row(e) }
+                    }
+                }
+
+                Section {
+                    if everyoneElse.isEmpty && !query.isEmpty {
+                        Text("No one else matches \u{201C}\(search)\u{201D}.").foregroundStyle(Theme.muted)
+                    }
+                    ForEach(everyoneElse) { e in row(e) }
+                    if query.isEmpty {
+                        Button("Add someone by hand") { addingByHand = true }
+                            .frame(minHeight: 44)
+                    }
+                } header: {
+                    Text("Everyone else")
+                } footer: {
+                    if query.isEmpty {
+                        Text("Press and hold anyone to edit or hide them. People come from your saved list and your calendar invites, read on this iPhone.")
+                    }
+                }
+
+                if query.isEmpty && model.teams.count > 1 {
                     Section {
                         Button("Reorder teams") { reorderingTeams = true }
                             .frame(minHeight: 44)
-                    } footer: {
-                        Text("You can also press and hold a team button to move it left or right.")
-                    }
-                }
-
-                if !isNew && model.teams.count > 1 {
-                    Section {
                         Button("Delete team", role: .destructive) { confirmDelete = true }
                             .frame(minHeight: 44)
                     }
                 }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "Search people")
-            .navigationTitle(isNew ? "New team" : "Edit team")
+                        prompt: "Search name, email or team")
+            .navigationTitle(team.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .disabled(trimmedName.isEmpty)
+                    Button("Done") { finish() }
                 }
             }
-            .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
-            .sheet(item: $placing) { p in
-                PersonEditor(person: p)
+            .onAppear {
+                // A new team exists from the start, so every tap can save.
+                if !model.teams.contains(where: { $0.id == team.id }) { model.saveTeam(team) }
             }
+            .onChange(of: team) { _, new in
+                var t = new
+                if t.name.trimmingCharacters(in: .whitespaces).isEmpty { t.name = "Team" }
+                model.saveTeam(t)
+            }
+            .sheet(item: $placing) { p in PersonEditor(person: p) }
             .sheet(isPresented: $addingByHand) {
                 PersonEditor(person: Person(name: "", city: "", timeZoneID: "")) { saved in
                     if !team.memberIDs.contains(saved.id) { team.memberIDs.append(saved.id) }
                 }
             }
-            .confirmationDialog("Delete \(trimmedName.isEmpty ? "this team" : trimmedName)?",
-                                isPresented: $confirmDelete, titleVisibility: .visible) {
+            .sheet(isPresented: $pickingMeeting) {
+                MeetingPicker(teamName: team.name) { invites in
+                    for id in model.addPeople(from: invites) where !team.memberIDs.contains(id) {
+                        team.memberIDs.append(id)
+                    }
+                }
+            }
+            .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
+            .confirmationDialog("Delete \(team.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete team", role: .destructive) {
                     model.deleteTeam(team.id)
                     dismiss()
@@ -236,14 +206,214 @@ struct TeamEditor: View {
         }
     }
 
-    private func save() {
-        let chosen = model.inviteCandidates.filter { picked.contains($0.id) }
-        for id in model.addPeople(from: chosen) where !team.memberIDs.contains(id) {
-            team.memberIDs.append(id)
-        }
-        team.name = trimmedName
-        model.saveTeam(team)
-        onDone(team)
+    private func finish() {
+        var t = team
+        t.name = t.name.trimmingCharacters(in: .whitespaces)
+        if t.name.isEmpty { t.name = "Team" }
+        model.saveTeam(t)
+        onDone(t)
         dismiss()
+    }
+
+    private func toggle(_ e: Entry) {
+        if let p = e.person {
+            if let i = team.memberIDs.firstIndex(of: p.id) {
+                team.memberIDs.remove(at: i)
+            } else {
+                team.memberIDs.append(p.id)
+            }
+        } else if let invite = e.invite {
+            for id in model.addPeople(from: [invite]) where !team.memberIDs.contains(id) {
+                team.memberIDs.append(id)
+            }
+        }
+    }
+
+    private func subtitle(_ e: Entry) -> String {
+        var parts: [String] = []
+        if let p = e.person {
+            parts.append(p.isPlaced ? p.city : "Needs a city")
+            let others = model.teamNames(for: p.id).filter { $0 != team.name }
+            if !others.isEmpty { parts.append("Also on " + others.joined(separator: ", ")) }
+        }
+        if !isOn(e) {
+            if e.count >= 2 {
+                parts.append("In \(e.count) of your meetings")
+            } else if onNoTeam(e) {
+                parts.append("Not on a team yet")
+            }
+        }
+        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    private func row(_ e: Entry) -> some View {
+        let on = isOn(e)
+        let sub = subtitle(e)
+        return Button {
+            toggle(e)
+        } label: {
+            HStack(spacing: 12) {
+                if let p = e.person {
+                    Avatar(person: p, size: 36)
+                } else {
+                    Initials(text: Self.initials(e.label), size: 36)
+                        .clipShape(Circle())
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(e.label)
+                            .font(.body.weight(on ? .semibold : .regular))
+                            .foregroundStyle(Theme.ink)
+                        if let nick = e.person?.goesBy, !nick.isEmpty {
+                            Text(nick)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Theme.muted)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 1)
+                                .background(MarkStyle.pill, in: Capsule())
+                        }
+                    }
+                    if !sub.isEmpty {
+                        Text(sub).font(.footnote).foregroundStyle(Theme.muted)
+                    }
+                }
+                Spacer(minLength: 8)
+                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(on ? Theme.accent : Color(hex: 0xB9C0CC))
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(on ? "On \(team.name)" : "Not on \(team.name)")
+        .accessibilityHint(on ? "Takes them off this team" : "Adds them to this team")
+        .contextMenu {
+            if let p = e.person {
+                Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
+            }
+            if let invite = e.invite, !on {
+                Button("Hide from this list", systemImage: "eye.slash") { model.hide(invite) }
+            }
+        }
+        .swipeActions {
+            if let invite = e.invite, !on {
+                Button("Hide") { model.hide(invite) }.tint(Theme.muted)
+            }
+        }
+        .accessibilityActions {
+            if let p = e.person {
+                Button("Edit \(p.shownName)") { placing = p }
+            }
+            if let invite = e.invite, !on {
+                Button("Hide from this list") { model.hide(invite) }
+            }
+        }
+    }
+
+    /// "MAJ George Kilgore, US Army" -> "GK".
+    static func initials(_ label: String) -> String {
+        let beforeComma = label.split(separator: ",").first.map(String.init) ?? label
+        let words = beforeComma.split(separator: " ").map(String.init).filter { !DirectoryName.ranks.contains($0) }
+        let first = words.first?.first.map(String.init) ?? ""
+        let last = words.count > 1 ? (words.last?.first.map(String.init) ?? "") : ""
+        return (first + last).uppercased()
+    }
+}
+
+/// Pick a repeating meeting; its invitees come in checked. Uncheck anyone who isn't on the team, then add.
+struct MeetingPicker: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let teamName: String
+    let onAdd: ([InvitePerson]) -> Void
+    @State private var chosen: MeetingSeries?
+    @State private var unchecked: Set<String> = []
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if let s = chosen {
+                    Section {
+                        ForEach(s.people) { p in
+                            let on = !unchecked.contains(p.id)
+                            Button {
+                                if on { unchecked.insert(p.id) } else { unchecked.remove(p.id) }
+                            } label: {
+                                HStack {
+                                    Text(p.label).foregroundStyle(Theme.ink)
+                                    Spacer()
+                                    Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                        .font(.title2)
+                                        .foregroundStyle(on ? Theme.accent : Color(hex: 0xB9C0CC))
+                                        .accessibilityHidden(true)
+                                }
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(on ? .isSelected : [])
+                        }
+                    } header: {
+                        Text("\(s.title) · \(s.people.count - unchecked.count) of \(s.people.count) checked")
+                    }
+                } else {
+                    Section {
+                        ForEach(model.meetingSeries) { s in
+                            Button {
+                                chosen = s
+                                unchecked = []
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(s.title).foregroundStyle(Theme.ink)
+                                        Text("Next: \(Clock(use24: false).shortDay(s.next)) · \(s.people.count) people")
+                                            .font(.footnote)
+                                            .foregroundStyle(Theme.muted)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .foregroundStyle(Theme.muted)
+                                        .accessibilityHidden(true)
+                                }
+                                .frame(minHeight: 48)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } footer: {
+                        Text("Your repeating meetings from the last 30 days and the next 30.")
+                    }
+                }
+            }
+            .navigationTitle(chosen == nil ? "Start from a meeting" : "Who's on \(teamName)?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(chosen == nil ? "Cancel" : "Back") {
+                        if chosen == nil { dismiss() } else { chosen = nil }
+                    }
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if let s = chosen {
+                    let picked = s.people.filter { !unchecked.contains($0.id) }
+                    Button {
+                        onAdd(picked)
+                        dismiss()
+                    } label: {
+                        Text("Add \(picked.count) \(picked.count == 1 ? "person" : "people") to \(teamName)")
+                            .font(.body.weight(.bold))
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(picked.isEmpty)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                }
+            }
+        }
     }
 }
