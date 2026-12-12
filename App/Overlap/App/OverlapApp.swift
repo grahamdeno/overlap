@@ -8,7 +8,6 @@ struct OverlapApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
-                .preferredColorScheme(.light)
                 .tint(Theme.accent)
         }
     }

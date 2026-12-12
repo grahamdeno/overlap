@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 extension Color {
     init(hex: UInt32) {
@@ -8,18 +9,34 @@ extension Color {
                   blue: Double(hex & 0xFF) / 255,
                   opacity: 1)
     }
+
+    /// A color with a light and a dark value, following the iPhone's appearance.
+    init(light: UInt32, dark: UInt32) {
+        let l = UIColor(Color(hex: light))
+        let d = UIColor(Color(hex: dark))
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? d : l })
+    }
 }
 
 enum Theme {
-    static let ground = Color(hex: 0xF4F6F9)
-    static let card = Color.white
-    static let ink = Color(hex: 0x12161C)
-    static let muted = Color(hex: 0x4A5260)
-    static let line = Color(hex: 0xDDE2EA)
-    static let chip = Color(hex: 0xF1F4F8)
-    static let accent = Color(hex: 0x2F5BD3)
-    static let accentDeep = Color(hex: 0x1F3F9A)
-    static let accentSoft = Color(hex: 0xE8EEFB)
+    // Named colors, each with a light and a dark value (0.16). Live screens use only these.
+    static let ground = Color(light: 0xF4F6F9, dark: 0x0E1116)
+    static let card = Color(light: 0xFFFFFF, dark: 0x1A1F27)
+    static let ink = Color(light: 0x12161C, dark: 0xF2F4F7)
+    static let muted = Color(light: 0x4A5260, dark: 0xA7AFBC)
+    static let line = Color(light: 0xDDE2EA, dark: 0x2B323D)
+    static let hair = Color(light: 0xEDF0F4, dark: 0x2B323D)
+    static let chip = Color(light: 0xEDEFF2, dark: 0x262C36)
+    static let accent = Color(light: 0x2F5BD3, dark: 0x6F94FF)
+    static let accentDeep = Color(light: 0x1F3F9A, dark: 0x9DB7FF)
+    static let accentSoft = Color(light: 0xE8EEFB, dark: 0x1B2744)
+    /// Text and symbols on the accent color.
+    static let onAccent = Color(light: 0xFFFFFF, dark: 0x0E1116)
+    static let avatar = Color(light: 0xE3E6EB, dark: 0x2B323D)
+    static let avatarInk = Color(light: 0x2E3440, dark: 0xD8DDE5)
+    static let tickHour = Color(light: 0x4A5260, dark: 0xA7AFBC)
+    static let tickHalf = Color(light: 0x9AA3B2, dark: 0x5E6775)
+    static let tickQuarter = Color(light: 0xC5CBD6, dark: 0x3A424E)
     static let flag = Color(hex: 0x8A3D06)
     static let flagMark = Color(hex: 0xB4530B)
     static let flagSoft = Color(hex: 0xFFF4E8)
@@ -35,9 +52,10 @@ enum Theme {
 
     /// Shared working hours: the app's blue, as a light tint with an outline (Graham, Dec 8 2026: no yellow).
     static let shared = Color(hex: 0x2F5BD3)
-    static let sharedFill = Color(hex: 0x2F5BD3).opacity(0.16)
-    static let sharedEdge = Color(hex: 0x2F5BD3).opacity(0.55)
-    static let sharedInk = Color(hex: 0x1F3F9A)
+    static let sharedFill = Color(light: 0x2F5BD3, dark: 0x6F94FF).opacity(0.18)
+    static let sharedFillStrong = Color(light: 0x2F5BD3, dark: 0x6F94FF).opacity(0.34)
+    static let sharedEdge = Color(light: 0x2F5BD3, dark: 0x6F94FF).opacity(0.55)
+    static let sharedInk = Color(light: 0x1F3F9A, dark: 0x9DB7FF)
 
     static let navy = Color(hex: 0x121A30)
     static let navySoft = Color(hex: 0xB9C3D6)

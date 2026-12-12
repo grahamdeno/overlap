@@ -530,3 +530,50 @@ final class TeamEditorDataTests: XCTestCase {
         XCTAssertEqual(series[0].people.map(\.name), ["Dana Ruiz", "Pat Lee", "Sam Rivera"])
     }
 }
+
+final class OverlapBandTests: XCTestCase {
+    var cal: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "America/New_York")!
+        return c
+    }()
+
+    func p(_ tz: String) -> Person { Person(name: "A B", city: "C", timeZoneID: tz) }
+
+    func testSharedWindowAcrossUSZones() {
+        let day = cal.startOfDay(for: Date(timeIntervalSince1970: 1_796_742_000))
+        // Chicago and Los Angeles, everyone 9 to 5: shared 12 pm to 5 pm Eastern.
+        let ranges = TeamClock.sharedRanges(on: day, people: [p("America/Chicago"), p("America/Los_Angeles")],
+                                            myStart: 540, myEnd: 1020, calendar: cal)
+        XCTAssertEqual(ranges, [720..<1020])
+    }
+
+    func testNoSharedWindowWithFarZones() {
+        let day = cal.startOfDay(for: Date(timeIntervalSince1970: 1_796_742_000))
+        let ranges = TeamClock.sharedRanges(on: day, people: [p("Asia/Tokyo"), p("America/Los_Angeles")],
+                                            myStart: 540, myEnd: 1020, calendar: cal)
+        XCTAssertTrue(ranges.isEmpty)
+    }
+
+    func testUnplacedPeopleDoNotBlockTheBand() {
+        let day = cal.startOfDay(for: Date(timeIntervalSince1970: 1_796_742_000))
+        let ranges = TeamClock.sharedRanges(on: day, people: [p("America/Chicago"), Person(name: "New", city: "", timeZoneID: "")],
+                                            myStart: 540, myEnd: 1020, calendar: cal)
+        XCTAssertEqual(ranges, [600..<1020])
+    }
+
+    func testQuickZoneMatching() {
+        XCTAssertEqual(QuickZone.matching("America/Indiana/Indianapolis"), .eastern)
+        XCTAssertEqual(QuickZone.matching("America/Chicago"), .central)
+        XCTAssertNil(QuickZone.matching("America/Phoenix"))
+        XCTAssertNil(QuickZone.matching("Europe/Berlin"))
+        XCTAssertNil(QuickZone.matching(nil))
+    }
+
+    func testQuickZonePlacesSomeone() {
+        let placed = QuickZone.central.apply(to: Person(name: "Sam Rivera", city: "", timeZoneID: ""))
+        XCTAssertTrue(placed.isPlaced)
+        XCTAssertEqual(placed.timeZoneID, "America/Chicago")
+        XCTAssertEqual(placed.city, "Central time")
+    }
+}
