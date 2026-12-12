@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.myStart) private var myStart = 9 * 60
     @AppStorage(SettingsKey.myEnd) private var myEnd = 17 * 60
     @AppStorage(SettingsKey.myName) private var myName = ""
+    @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system.rawValue
     @Environment(AppModel.self) private var model
     @State private var reorderingTeams = false
 
@@ -71,6 +72,15 @@ struct SettingsView: View {
                 Section("Clock") {
                     Toggle("24-hour time", isOn: $use24)
                     Toggle("Add Zulu time to copied times", isOn: $zulu)
+                }
+                Section("Appearance") {
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(Appearance.allCases) { option in
+                            Label(option.label, systemImage: option.symbol).tag(option.rawValue)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
                 }
                 Section("Your working hours") {
                     DatePicker("Start", selection: binding($myStart), displayedComponents: .hourAndMinute)

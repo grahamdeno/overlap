@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import Overlap
 
 final class TimeMathTests: XCTestCase {
@@ -575,5 +576,23 @@ final class OverlapBandTests: XCTestCase {
         XCTAssertTrue(placed.isPlaced)
         XCTAssertEqual(placed.timeZoneID, "America/Chicago")
         XCTAssertEqual(placed.city, "Central time")
+    }
+}
+
+final class AppearanceTests: XCTestCase {
+    func testOptionsAndOrder() {
+        XCTAssertEqual(Appearance.allCases.map(\.label), ["Match iPhone", "Light", "Dark"])
+        XCTAssertEqual(Appearance.allCases.map(\.interfaceStyleRaw), [0, 1, 2])
+    }
+
+    func testUnknownStoredValueFallsBackToMatchIPhone() {
+        XCTAssertNil(Appearance(rawValue: "sepia"))
+        XCTAssertEqual(Appearance(rawValue: "dark"), .dark)
+    }
+
+    func testRawValuesMatchUIKit() {
+        XCTAssertEqual(UIUserInterfaceStyle.unspecified.rawValue, Appearance.system.interfaceStyleRaw)
+        XCTAssertEqual(UIUserInterfaceStyle.light.rawValue, Appearance.light.interfaceStyleRaw)
+        XCTAssertEqual(UIUserInterfaceStyle.dark.rawValue, Appearance.dark.interfaceStyleRaw)
     }
 }
