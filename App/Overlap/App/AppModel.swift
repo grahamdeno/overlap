@@ -255,4 +255,33 @@ enum SettingsKey {
     static let team = "selectedTeamID"
     static let myName = "myName"
     static let hiddenInvites = "hiddenInvites"
+    static let appearance = "appearance"
+}
+
+/// Light or dark, chosen in Settings. Match iPhone follows the system setting.
+enum Appearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .system: "Match iPhone"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .system: "iphone"
+        case .light: "sun.max"
+        case .dark: "moon"
+        }
+    }
+    /// 0 = unspecified, 1 = light, 2 = dark (UIUserInterfaceStyle raw values).
+    var interfaceStyleRaw: Int {
+        switch self {
+        case .system: 0
+        case .light: 1
+        case .dark: 2
+        }
+    }
 }
