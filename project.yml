@@ -25,7 +25,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Overlap
-        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Overlap looks at who is invited to your meetings so you can pick your team. It reads names and emails on this iPhone only, never changes your calendar, and sends nothing anywhere."
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Overlap looks at who is invited to your meetings so you can pick your team. It reads names and emails on this iPhone only, never changes your calendar on its own, and sends nothing anywhere."
+        INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription: "Overlap adds an event only when you tap Make the event. Nothing leaves this iPhone."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
