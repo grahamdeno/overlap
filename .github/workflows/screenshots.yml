@@ -66,29 +66,34 @@ jobs:
           shot dark pacific pacific-dark
           shot light copy copy-light
           shot light team team-light
-          shot light pro pro-light
           sips -g pixelWidth -g pixelHeight shots/*.png
           # The website clips: the app plays its demo tour while the simulator records, in light and in dark.
           for look in light dark; do
             xcrun simctl ui "$UDID" appearance $look
             xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
             sleep 1
-            # Record first, then launch. The tour waits 6 seconds after launch, so trimming the first 6 seconds of the
-            # recording starts the clip on the app, a moment before the ruler moves.
+            # Launch, wait until the app is showing, then record. The tour waits 6 seconds after launch.
+            SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -OverlapDemoTour -rulerHintShown YES
+            sleep 3
             xcrun simctl io "$UDID" recordVideo --codec h264 --force shots/tour-$look-raw.mov &
             REC=$!
-            sleep 3
-            SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -OverlapDemoTour -rulerHintShown YES
-            sleep 18
+            sleep 16
             kill -INT $REC; wait $REC || true
           done
+          # Last, because it asks the App Store for the price: the Overlap Pro sheet (the purchase's review screenshot).
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
+          sleep 2
+          SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -rulerHintShown YES -OverlapDemoShot pro
+          sleep 14
+          xcrun simctl io "$UDID" screenshot shots/pro-light.png
       - name: Make the clip small
         run: |
           brew install ffmpeg >/dev/null
           # Skip the launch, keep about 9 seconds, 540 wide, no sound, small file.
           for look in light dark; do
-            ffmpeg -y -ss 6 -i shots/tour-$look-raw.mov -t 11 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour-$look.mp4
-            ffmpeg -y -ss 8 -i shots/tour-$look.mp4 -frames:v 1 shots/tour-$look-frame.png
+            ffmpeg -y -ss 1 -i shots/tour-$look-raw.mov -t 12 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour-$look.mp4
+            ffmpeg -y -ss 9 -i shots/tour-$look.mp4 -frames:v 1 shots/tour-$look-frame.png
             rm shots/tour-$look-raw.mov
           done
           ls -la shots
