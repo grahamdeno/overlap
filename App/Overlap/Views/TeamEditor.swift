@@ -12,34 +12,21 @@ struct TeamEditor: View {
     @State private var search = ""
     @State private var placing: Person?
     @State private var addingByHand = false
-    @State private var pickingMeeting = false
+    @State private var fromMeeting = false
+    @State private var addAfterMeeting = false
     @State private var confirmDelete = false
     @State private var reorderingTeams = false
-    @State private var showReason = false
-    @State private var zonesFor: [UUID]?
     private let onDone: (Team) -> Void
-    private let opensWithMeeting: Bool
 
-    /// `startFromMeeting` opens the meeting picker (asking for the calendar first if needed) as soon as the editor shows.
-    init(team: Team, startFromMeeting: Bool = false, onDone: @escaping (Team) -> Void = { _ in }) {
+    init(team: Team, onDone: @escaping (Team) -> Void = { _ in }) {
         var t = team
         if t.name.trimmingCharacters(in: .whitespaces).isEmpty { t.name = "New team" }
         _team = State(initialValue: t)
         self.onDone = onDone
-        self.opensWithMeeting = startFromMeeting
     }
 
     private var calendarOff: Bool {
         model.calendarStatus == .denied || model.calendarStatus == .restricted
-    }
-
-    /// Start from a meeting: ask for the calendar with one plain reason first, then show the meetings.
-    private func beginMeeting() {
-        if model.isCalendarAuthorized {
-            pickingMeeting = true
-        } else if model.calendarStatus == .notDetermined {
-            showReason = true
-        }
     }
 
     /// One row: a saved person, someone only seen in invites, or both.
@@ -141,14 +128,13 @@ struct TeamEditor: View {
                             .frame(minHeight: 44)
                         } else {
                             Button {
-                                beginMeeting()
+                                fromMeeting = true
                             } label: {
                                 Label(team.memberIDs.isEmpty ? "Start from a meeting" : "Add people from a meeting",
                                       systemImage: "calendar")
                                     .font(team.memberIDs.isEmpty ? .body.weight(.bold) : .body)
                                     .frame(minHeight: 44)
                             }
-                            .disabled(model.isCalendarAuthorized && model.meetingSeries.isEmpty)
                         }
                         Button {
                             addingByHand = true
@@ -156,9 +142,7 @@ struct TeamEditor: View {
                             Label("Add someone new", systemImage: "person.badge.plus").frame(minHeight: 44)
                         }
                     } footer: {
-                        if model.isCalendarAuthorized && model.meetingSeries.isEmpty {
-                            Text("No repeating meetings in the last 30 days or the next 30.")
-                        } else if team.memberIDs.isEmpty && !calendarOff {
+                        if team.memberIDs.isEmpty && !calendarOff {
                             Text("Pick a repeating meeting, like a daily sync, and everyone invited is checked.")
                         }
                     }
@@ -219,12 +203,6 @@ struct TeamEditor: View {
             .onAppear {
                 // A new team exists from the start, so every tap can save.
                 if !model.teams.contains(where: { $0.id == team.id }) { model.saveTeam(team) }
-                if opensWithMeeting && team.memberIDs.isEmpty {
-                    Task {
-                        try? await Task.sleep(for: .milliseconds(450))
-                        beginMeeting()
-                    }
-                }
             }
             .onChange(of: team) { _, new in
                 var t = new
@@ -237,33 +215,15 @@ struct TeamEditor: View {
                     if !team.memberIDs.contains(saved.id) { team.memberIDs.append(saved.id) }
                 }
             }
-            .sheet(isPresented: $pickingMeeting) {
-                MeetingPicker(teamName: team.name) { invites in
-                    let ids = model.addPeople(from: invites)
-                    for id in ids where !team.memberIDs.contains(id) {
-                        team.memberIDs.append(id)
-                    }
-                    // Anyone new needs a time zone: show them all on one list.
-                    let unplaced = ids.filter { model.person($0)?.isPlaced == false }
-                    if !unplaced.isEmpty {
-                        Task {
-                            try? await Task.sleep(for: .milliseconds(500))
-                            zonesFor = unplaced
-                        }
-                    }
+            .sheet(isPresented: $fromMeeting, onDismiss: {
+                // The meeting sheet saves straight to the team; pick up its changes here.
+                if let saved = model.teams.first(where: { $0.id == team.id }) { team = saved }
+                if addAfterMeeting {
+                    addAfterMeeting = false
+                    addingByHand = true
                 }
-            }
-            .sheet(isPresented: $showReason) {
-                CalendarReasonSheet {
-                    Task {
-                        await model.requestCalendar()
-                        try? await Task.sleep(for: .milliseconds(400))
-                        if model.isCalendarAuthorized { pickingMeeting = true }
-                    }
-                }
-            }
-            .sheet(isPresented: Binding(get: { zonesFor != nil }, set: { if !$0 { zonesFor = nil } })) {
-                ZoneSetupSheet(ids: zonesFor ?? [])
+            }) {
+                FirstTeamSheet(teamID: team.id, onAddByHand: { addAfterMeeting = true })
             }
             .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
             .confirmationDialog("Delete \(team.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -352,7 +312,7 @@ struct TeamEditor: View {
                                 .foregroundStyle(Theme.muted)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 1)
-                                .background(MarkStyle.pill, in: Capsule())
+                                .background(Theme.chip, in: Capsule())
                         }
                     }
                     if !sub.isEmpty {
@@ -362,7 +322,7 @@ struct TeamEditor: View {
                 Spacer(minLength: 8)
                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(on ? Theme.accent : Color(hex: 0xB9C0CC))
+                    .foregroundStyle(on ? Theme.accent : Theme.control)
                     .accessibilityHidden(true)
             }
             .frame(minHeight: 48)
@@ -401,100 +361,5 @@ struct TeamEditor: View {
         let first = words.first?.first.map(String.init) ?? ""
         let last = words.count > 1 ? (words.last?.first.map(String.init) ?? "") : ""
         return (first + last).uppercased()
-    }
-}
-
-/// Pick a repeating meeting; its invitees come in checked. Uncheck anyone who isn't on the team, then add.
-struct MeetingPicker: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    let teamName: String
-    let onAdd: ([InvitePerson]) -> Void
-    @State private var chosen: MeetingSeries?
-    @State private var unchecked: Set<String> = []
-
-    var body: some View {
-        NavigationStack {
-            List {
-                if let s = chosen {
-                    Section {
-                        ForEach(s.people) { p in
-                            let on = !unchecked.contains(p.id)
-                            Button {
-                                if on { unchecked.insert(p.id) } else { unchecked.remove(p.id) }
-                            } label: {
-                                HStack {
-                                    Text(p.label).foregroundStyle(Theme.ink)
-                                    Spacer()
-                                    Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                        .font(.title2)
-                                        .foregroundStyle(on ? Theme.accent : Color(hex: 0xB9C0CC))
-                                        .accessibilityHidden(true)
-                                }
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(on ? .isSelected : [])
-                        }
-                    } header: {
-                        Text("\(s.title) · \(s.people.count - unchecked.count) of \(s.people.count) checked")
-                    }
-                } else {
-                    Section {
-                        ForEach(model.meetingSeries) { s in
-                            Button {
-                                chosen = s
-                                unchecked = []
-                            } label: {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(s.title).foregroundStyle(Theme.ink)
-                                        Text("Next: \(Clock(use24: false).shortDay(s.next)) · \(s.people.count) people")
-                                            .font(.footnote)
-                                            .foregroundStyle(Theme.muted)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .foregroundStyle(Theme.muted)
-                                        .accessibilityHidden(true)
-                                }
-                                .frame(minHeight: 48)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    } footer: {
-                        Text("Your repeating meetings from the last 30 days and the next 30.")
-                    }
-                }
-            }
-            .navigationTitle(chosen == nil ? "Start from a meeting" : "Who's on \(teamName)?")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(chosen == nil ? "Cancel" : "Back") {
-                        if chosen == nil { dismiss() } else { chosen = nil }
-                    }
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                if let s = chosen {
-                    let picked = s.people.filter { !unchecked.contains($0.id) }
-                    Button {
-                        onAdd(picked)
-                        dismiss()
-                    } label: {
-                        Text("Add \(picked.count) \(picked.count == 1 ? "person" : "people") to \(teamName)")
-                            .font(.body.weight(.bold))
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(picked.isEmpty)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
-                }
-            }
-        }
     }
 }

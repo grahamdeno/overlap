@@ -23,13 +23,21 @@ final class AppModel {
     private let teamsURL: URL
     @ObservationIgnored private var observer: NSObjectProtocol?
 
+    /// Launched with -OverlapDemo (for App Store screenshots): made-up people, nothing read or saved.
+    static let isDemo = ProcessInfo.processInfo.arguments.contains("-OverlapDemo")
+
     init() {
         let dir = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                 appropriateFor: nil, create: true))
             ?? FileManager.default.temporaryDirectory
         fileURL = dir.appendingPathComponent("people.json")
         teamsURL = dir.appendingPathComponent("teams.json")
-        load()
+        if Self.isDemo {
+            people = DemoData.people
+            teams = DemoData.teams
+        } else {
+            load()
+        }
         calendarStatus = calendar.status
         observer = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: calendar.store,
                                                           queue: .main) { [weak self] _ in
@@ -50,6 +58,7 @@ final class AppModel {
     }
 
     func refresh() {
+        guard !Self.isDemo else { return }
         calendarStatus = calendar.status
         guard isCalendarAuthorized else {
             meetings = []
@@ -236,12 +245,12 @@ final class AppModel {
     }
 
     private func persistTeams() {
-        guard let data = try? JSONEncoder().encode(teams) else { return }
+        guard !Self.isDemo, let data = try? JSONEncoder().encode(teams) else { return }
         try? data.write(to: teamsURL, options: [.atomic, .completeFileProtection])
     }
 
     private func persist() {
-        guard let data = try? JSONEncoder().encode(people) else { return }
+        guard !Self.isDemo, let data = try? JSONEncoder().encode(people) else { return }
         try? data.write(to: fileURL, options: [.atomic, .completeFileProtection])
     }
 }
@@ -256,6 +265,7 @@ enum SettingsKey {
     static let myName = "myName"
     static let hiddenInvites = "hiddenInvites"
     static let appearance = "appearance"
+    static let rulerHintShown = "rulerHintShown"
 }
 
 /// Light or dark, chosen in Settings. Match iPhone follows the system setting.

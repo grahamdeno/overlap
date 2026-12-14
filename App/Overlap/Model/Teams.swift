@@ -192,13 +192,13 @@ enum InviteList {
     }
 }
 
-/// Working, before hours or after hours. Every status has a word (except working) and a symbol.
+/// Working, before hours or after hours. Every status has a word and a symbol.
 enum ClockStatus: Hashable {
     case working, before, after
 
-    var word: String? {
+    var word: String {
         switch self {
-        case .working: return nil
+        case .working: return "In hours"
         case .before: return "Before hours"
         case .after: return "After hours"
         }
@@ -312,8 +312,10 @@ enum TeamClock {
     }
 
     /// How far a picked time is from now: "In 1 hr 15 min", "45 min ago", "Now".
+    /// Counted in whole clock minutes, so 11:20:30 to 1:00 pm is "In 1 hr 40 min".
     static func fromNow(_ date: Date, now: Date) -> String {
-        let minutes = Int((date.timeIntervalSince(now) / 60).rounded())
+        let minutes = Int((date.timeIntervalSinceReferenceDate / 60).rounded(.down))
+            - Int((now.timeIntervalSinceReferenceDate / 60).rounded(.down))
         if minutes == 0 { return "Now" }
         let h = abs(minutes) / 60
         let m = abs(minutes) % 60
@@ -345,6 +347,47 @@ enum TeamClock {
             name = String(name.dropLast(suffix.count))
         }
         return name
+    }
+
+    /// The line above the ruler: "Shared hours 12:00 pm to 5:00 pm", "Shared hours until 5:00 pm" while you're in them,
+    /// or "No shared hours Thu". Nil when no one on the team has a time zone yet.
+    static func sharedLine(ranges: [Range<Int>], inShared: Bool, day: Date, minuteOfDay: Int, clock: Clock,
+                           anyonePlaced: Bool, calendar: Calendar = .current) -> String? {
+        guard anyonePlaced else { return nil }
+        guard !ranges.isEmpty else { return "No shared hours \(clock.weekday(day))" }
+        let current = ranges.first { $0.contains(minuteOfDay) }
+        let r = current ?? ranges.first { $0.lowerBound > minuteOfDay } ?? ranges[0]
+        guard let a = calendar.date(byAdding: .minute, value: r.lowerBound, to: day),
+              let b = calendar.date(byAdding: .minute, value: r.upperBound, to: day) else { return nil }
+        if inShared && current != nil { return "Shared hours until \(clock.time(b))" }
+        return "Shared hours \(clock.time(a)) to \(clock.time(b))"
+    }
+
+    /// "Ana R., Sam K. +4": the first `shown` names, then how many more.
+    static func namesSummary(_ names: [String], shown: Int = 2) -> String {
+        guard names.count > shown else { return names.joined(separator: ", ") }
+        return names.prefix(shown).joined(separator: ", ") + " +\(names.count - shown)"
+    }
+
+    /// A team name from a meeting title: "D2 Ops Daily Sync" -> "D2 Ops". Words like sync, standup and weekly
+    /// are taken off the end; if nothing is left, the whole title is used.
+    static func teamName(fromMeeting title: String) -> String {
+        let fillers: Set<String> = ["sync", "daily", "weekly", "standup", "stand-up", "stand", "up", "meeting",
+                                    "huddle", "check-in", "checkin", "call", "team", "scrum", "touchpoint"]
+        var words = title.split(whereSeparator: { $0 == " " }).map(String.init)
+        while let last = words.last {
+            let w = last.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ":-|·,()"))
+            guard w.isEmpty || fillers.contains(w) else { break }
+            words.removeLast()
+        }
+        let name = words.joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: " :-|·,"))
+        return name.isEmpty ? title.trimmingCharacters(in: .whitespaces) : name
+    }
+
+    /// Minutes that `zone` is ahead of `base` at midday on `day` (negative when behind).
+    static func offset(of zone: TimeZone, from base: TimeZone, on day: Date, calendar: Calendar = .current) -> Int {
+        let noon = calendar.date(byAdding: .hour, value: 12, to: calendar.startOfDay(for: day)) ?? day
+        return TimeMath.offsetMinutes(of: zone, from: base, at: noon)
     }
 
     /// Plain text for Copy: your time first, then each zone with its people.

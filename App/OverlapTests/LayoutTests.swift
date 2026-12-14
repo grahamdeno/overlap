@@ -28,13 +28,19 @@ final class LayoutTests: XCTestCase {
         XCTAssertLessThanOrEqual(width(card(.accessibility5)), cardWidth)
     }
 
-    func testTimePillNeverFades() {
-        // Off-hours times keep full strength: the pill has a tint but no opacity change.
-        let pill = TimePill(mark: ClockMark(status: .after, symbol: "moon.fill"), time: "10:45 pm", timeSize: 34)
+    func testTimePillSplitsAmPm() {
+        let pill = TimePill(time: "10:45 pm", timeSize: 34)
         XCTAssertGreaterThan(width(pill), 0)
         XCTAssertEqual(TimePill.split("10:45 pm").main, "10:45")
         XCTAssertEqual(TimePill.split("10:45 pm").suffix, "pm")
         XCTAssertNil(TimePill.split("22:45").suffix)
+    }
+
+    func testCardFitsWhileSettingAnotherZone() {
+        let v = YourCardLine(date: date, now: date, isNow: false, mates: [], clock: Clock(use24: false),
+                             myStart: 9 * 60, myEnd: 17 * 60, inShared: false, reference: "Pacific")
+            .environment(\.dynamicTypeSize, .large)
+        XCTAssertLessThanOrEqual(width(v), cardWidth)
     }
 
     func height(_ view: some View) -> CGFloat {

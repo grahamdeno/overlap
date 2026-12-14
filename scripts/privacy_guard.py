@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Fails CI if app code could reach the network or change the calendar on its own.
 
-Overlap keeps everything on the iPhone. Events are added only through Apple's event editor after the person taps
-Make the event, so app code never saves or removes events itself.
+Overlap keeps everything on the iPhone. It only reads the calendar; app code never saves or removes events.
 Usage: privacy_guard.py check | selftest
 """
 import re

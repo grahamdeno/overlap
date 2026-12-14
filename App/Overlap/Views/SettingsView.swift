@@ -17,7 +17,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Your name, like Graham", text: $myName)
+                    TextField("Your name", text: $myName)
                         .textInputAutocapitalization(.words)
                 } header: {
                     Text("Your name")
@@ -71,7 +71,7 @@ struct SettingsView: View {
                 }
                 Section("Clock") {
                     Toggle("24-hour time", isOn: $use24)
-                    Toggle("Add Zulu time to copied times", isOn: $zulu)
+                    Toggle("Add UTC (Zulu) to copied times", isOn: $zulu)
                 }
                 Section("Appearance") {
                     Picker("Appearance", selection: $appearance) {
@@ -90,8 +90,14 @@ struct SettingsView: View {
                     Text("Overlap keeps your people and settings on this iPhone. It reads your calendar here, and it never sends anything anywhere.")
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
+                    Link(destination: AppLinks.privacy) {
+                        Label("Privacy policy", systemImage: "hand.raised").frame(minHeight: 44)
+                    }
+                    Link(destination: AppLinks.support) {
+                        Label("Support", systemImage: "questionmark.circle").frame(minHeight: 44)
+                    }
                 } header: {
-                    Text("Privacy")
+                    Text("Privacy and support")
                 }
                 Section {
                     LabeledContent("Version", value: version)

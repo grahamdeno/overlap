@@ -1,0 +1,320 @@
+import EventKit
+import SwiftUI
+import UIKit
+
+/// Start a team from a meeting, in one sheet: why Overlap asks for the calendar (only if it hasn't asked yet),
+/// pick a meeting and who's on the team, then set time zones. Then straight back to the clock.
+/// The team takes the meeting's name when it doesn't have one of its own yet.
+struct FirstTeamSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let teamID: UUID
+    var onAddByHand: () -> Void = {}
+    var onDone: (Team) -> Void = { _ in }
+
+    enum Step: Hashable { case reason, calendarOff, pick, zones([UUID]) }
+
+    @State private var step: Step = .pick
+    @State private var askedFirst = false
+    @State private var chosen: MeetingSeries?
+    @State private var unchecked: Set<String> = []
+    @State private var pickedSuggestions: Set<String> = []
+    @State private var started = false
+
+    private var stepCount: Int { askedFirst ? 3 : 2 }
+    private var stepIndex: Int {
+        switch step {
+        case .reason, .calendarOff: return 1
+        case .pick: return askedFirst ? 2 : 1
+        case .zones: return stepCount
+        }
+    }
+
+    /// People you meet with most, for when there are no repeating meetings.
+    private var suggestions: [InvitePerson] {
+        Array(model.inviteCandidates.filter { !model.isHidden($0) }.prefix(20))
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                progress
+                content
+            }
+            .background(Theme.ground)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    if step == .pick, chosen != nil {
+                        Button("Back") { chosen = nil }
+                    } else if case .zones = step {
+                        EmptyView()
+                    } else {
+                        Button("Cancel") { dismiss() }
+                    }
+                }
+            }
+        }
+        .interactiveDismissDisabled(isZones)
+        .onAppear(perform: begin)
+    }
+
+    private var isZones: Bool { if case .zones = step { return true } else { return false } }
+
+    private var title: String {
+        switch step {
+        case .reason, .calendarOff: return "Your calendar"
+        case .pick: return chosen == nil ? "Pick a meeting" : "Who's on the team?"
+        case .zones: return "Set time zones"
+        }
+    }
+
+    private var progress: some View {
+        HStack(spacing: 6) {
+            ForEach(1...stepCount, id: \.self) { i in
+                Capsule()
+                    .fill(i <= stepIndex ? Theme.accent : Theme.line)
+                    .frame(width: i == stepIndex ? 22 : 8, height: 8)
+            }
+            Spacer()
+            Text("Step \(stepIndex) of \(stepCount)")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Step \(stepIndex) of \(stepCount)")
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch step {
+        case .reason: reason
+        case .calendarOff: calendarOff
+        case .pick: pick
+        case .zones(let ids):
+            ZoneSetupList(ids: ids)
+                .safeAreaInset(edge: .bottom) {
+                    bottomButton("Done") { finish() }
+                }
+        }
+    }
+
+    private func begin() {
+        guard !started else { return }
+        started = true
+        model.refresh()
+        switch model.calendarStatus {
+        case .fullAccess: step = .pick
+        case .notDetermined:
+            askedFirst = true
+            step = .reason
+        default: step = .calendarOff
+        }
+    }
+
+    // MARK: Steps
+
+    private var reason: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Image(systemName: "calendar")
+                .font(.system(size: 34))
+                .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
+            Text("Read your calendar on this iPhone?")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Theme.ink)
+            Text("Overlap looks at who is invited to your meetings so you can pick your team. It reads names and emails only. Nothing is sent anywhere, and Overlap never changes your calendar.")
+                .font(.body)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button {
+                Task {
+                    await model.requestCalendar()
+                    step = model.isCalendarAuthorized ? .pick : .calendarOff
+                }
+            } label: {
+                Text("Continue").font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            Button("Add people yourself") { addByHand() }
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .padding(24)
+    }
+
+    private var calendarOff: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Image(systemName: "calendar.badge.exclamationmark")
+                .font(.system(size: 34))
+                .foregroundStyle(Theme.muted)
+                .accessibilityHidden(true)
+            Text("Calendar access is off")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Theme.ink)
+            Text("Turn it on in Settings to start from a meeting, or add people yourself.")
+                .font(.body)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            } label: {
+                Text("Open Settings").font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            Button("Add people yourself") { addByHand() }
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .padding(24)
+    }
+
+    @ViewBuilder
+    private var pick: some View {
+        if let s = chosen {
+            let picked = s.people.filter { !unchecked.contains($0.id) }
+            List {
+                Section {
+                    ForEach(s.people) { p in
+                        checkRow(p.label, on: !unchecked.contains(p.id)) {
+                            if unchecked.contains(p.id) { unchecked.remove(p.id) } else { unchecked.insert(p.id) }
+                        }
+                    }
+                } header: {
+                    Text("\(s.title) · \(picked.count) of \(s.people.count) checked")
+                } footer: {
+                    Text("Uncheck anyone who isn't on the team.")
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                bottomButton(addLabel(picked.count), disabled: picked.isEmpty) { add(picked, meetingTitle: s.title) }
+            }
+        } else if model.meetingSeries.isEmpty {
+            let picked = suggestions.filter { pickedSuggestions.contains($0.id) }
+            List {
+                Section {
+                    if suggestions.isEmpty {
+                        Text("No one found in your recent meetings.").foregroundStyle(Theme.muted)
+                    }
+                    ForEach(suggestions) { p in
+                        checkRow(p.label, sub: p.count >= 2 ? "In \(p.count) of your meetings" : nil,
+                                 on: pickedSuggestions.contains(p.id)) {
+                            if pickedSuggestions.contains(p.id) { pickedSuggestions.remove(p.id) } else { pickedSuggestions.insert(p.id) }
+                        }
+                    }
+                } header: {
+                    Text("No repeating meetings found. Pick people you meet with.")
+                        .textCase(nil)
+                }
+                Section {
+                    Button("Add someone new") { addByHand() }
+                        .frame(minHeight: 44)
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                bottomButton(addLabel(picked.count), disabled: picked.isEmpty) { add(picked, meetingTitle: nil) }
+            }
+        } else {
+            List {
+                Section {
+                    ForEach(model.meetingSeries) { s in
+                        Button {
+                            chosen = s
+                            unchecked = []
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(s.title).foregroundStyle(Theme.ink)
+                                    Text("Next: \(Clock(use24: false).shortDay(s.next)) · \(s.people.count) people")
+                                        .font(.footnote)
+                                        .foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .foregroundStyle(Theme.control)
+                                    .accessibilityHidden(true)
+                            }
+                            .frame(minHeight: 48)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } footer: {
+                    Text("Your repeating meetings from the last 30 days and the next 30, read on this iPhone.")
+                }
+                Section {
+                    Button("Add someone new") { addByHand() }
+                        .frame(minHeight: 44)
+                }
+            }
+        }
+    }
+
+    // MARK: Pieces
+
+    private func checkRow(_ label: String, sub: String? = nil, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(label).foregroundStyle(Theme.ink)
+                    if let sub { Text(sub).font(.footnote).foregroundStyle(Theme.muted) }
+                }
+                Spacer()
+                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(on ? Theme.accent : Theme.control)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func bottomButton(_ title: String, disabled: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
+        }
+        .buttonStyle(.borderedProminent)
+        .disabled(disabled)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+        .background(Theme.ground)
+    }
+
+    private func addLabel(_ n: Int) -> String {
+        n == 0 ? "Pick people to add" : "Add \(n) \(n == 1 ? "person" : "people")"
+    }
+
+    private func add(_ invites: [InvitePerson], meetingTitle: String?) {
+        let ids = model.addPeople(from: invites)
+        guard var t = model.teams.first(where: { $0.id == teamID }) else { return }
+        for id in ids where !t.memberIDs.contains(id) { t.memberIDs.append(id) }
+        if let meetingTitle, FirstTeamSheet.hasPlaceholderName(t) {
+            t.name = TeamClock.teamName(fromMeeting: meetingTitle)
+        }
+        model.saveTeam(t)
+        let unplaced = ids.filter { model.person($0)?.isPlaced == false }
+        if unplaced.isEmpty { finish() } else { step = .zones(unplaced) }
+    }
+
+    /// Names a team gets before anyone names it.
+    static func hasPlaceholderName(_ t: Team) -> Bool {
+        let n = t.name.trimmingCharacters(in: .whitespaces)
+        return n.isEmpty || [TeamMigration.firstTeamName, "New team", "Team"].contains(n)
+    }
+
+    private func addByHand() {
+        onAddByHand()
+        dismiss()
+    }
+
+    private func finish() {
+        if let t = model.teams.first(where: { $0.id == teamID }) { onDone(t) }
+        dismiss()
+    }
+}

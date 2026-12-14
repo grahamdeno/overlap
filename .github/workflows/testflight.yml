@@ -74,7 +74,7 @@ jobs:
       - name: Check usage descriptions in the archived app
         run: |
           PLIST="$RUNNER_TEMP/Overlap.xcarchive/Products/Applications/Overlap.app/Info.plist"
-          for key in NSCalendarsFullAccessUsageDescription NSCalendarsWriteOnlyAccessUsageDescription; do
+          for key in NSCalendarsFullAccessUsageDescription; do
             /usr/libexec/PlistBuddy -c "Print :$key" "$PLIST" >/dev/null || { echo "::error::$key missing from Info.plist"; exit 1; }
           done
           echo "::notice::Calendar usage descriptions present"
