@@ -60,7 +60,7 @@ struct PersonEditor: View {
                                     Text(hasPhoto ? "Change picture" : "Choose a picture")
                                 }
                             } else {
-                                Button("Choose a picture") { showPro = true }
+                                Button(hasPhoto ? "Change picture" : "Choose a picture") { showPro = true }
                                     .buttonStyle(.borderless)
                             }
                             if hasPhoto {

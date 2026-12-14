@@ -47,7 +47,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Overlap Pro")
                 } footer: {
-                    Text(model.isPro ? "More teams, widgets and pictures." : "More teams, widgets and pictures, for one purchase.")
+                    Text(model.store.message ?? (model.isPro ? "More teams, widgets and pictures." : "More teams, widgets and pictures, for one purchase."))
                 }
                 Section {
                     HStack {
@@ -130,6 +130,7 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
             .sheet(isPresented: $showPro) { ProSheet() }
+            .onDisappear { model.store.message = nil }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

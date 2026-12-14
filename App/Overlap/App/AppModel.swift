@@ -77,6 +77,7 @@ final class AppModel {
         if loadFailed {
             loadFailed = false
             load()
+            if !loadFailed { updateWidget() }
         }
         calendarStatus = calendar.status
         guard isCalendarAuthorized else {
@@ -95,7 +96,8 @@ final class AppModel {
 
     /// Writes the selected team's zones for the widgets and asks them to redraw. A copy only; nothing leaves the iPhone.
     func updateWidget() {
-        guard !Self.isDemo else { return }
+        // Never write while the saved files couldn't be read (for example before first unlock): it would blank the widget.
+        guard !Self.isDemo, !loadFailed else { return }
         let d = UserDefaults.standard
         let teamID = d.string(forKey: SettingsKey.team) ?? ""
         let team = teams.first { $0.id.uuidString == teamID } ?? teams.first

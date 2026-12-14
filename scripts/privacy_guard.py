@@ -30,6 +30,11 @@ def scan(text: str):
 
 def check() -> int:
     bad = 0
+    # StoreKit (Overlap Pro) only in Services/Purchases.swift.
+    for path in sorted(Path("App").rglob("*.swift")):
+        if path.as_posix() != "App/Overlap/Services/Purchases.swift" and re.search(r"import\s+StoreKit", path.read_text(encoding="utf-8")):
+            print(f"::error file={path}::StoreKit is only allowed in Services/Purchases.swift")
+            bad += 1
     paths = sorted(Path("App/Overlap").rglob("*.swift")) + sorted(Path("App/OverlapWidgets").rglob("*.swift"))
     for path in paths:
         for line, why in scan(path.read_text(encoding="utf-8")):

@@ -59,6 +59,8 @@ final class Purchases {
                 if case .verified(let t) = verification {
                     await t.finish()
                     setPro(true)
+                } else {
+                    message = "The purchase couldn't be confirmed. Try Restore purchase."
                 }
             case .pending:
                 message = "Waiting for approval. Pro turns on as soon as it's approved."
@@ -75,9 +77,14 @@ final class Purchases {
     func restore() async {
         busy = true
         defer { busy = false }
-        try? await AppStore.sync()
+        do {
+            try await AppStore.sync()
+        } catch {
+            message = "Couldn't reach the App Store. Try again."
+            return
+        }
         await refresh()
-        if !isPro { message = "No Overlap Pro purchase found for this Apple Account." }
+        message = isPro ? nil : "No Overlap Pro purchase found for this Apple Account."
     }
 
     private func setPro(_ on: Bool) {

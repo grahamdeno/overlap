@@ -33,7 +33,7 @@ struct TeamTimesProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TeamTimesEntry) -> Void) {
-        completion(TeamTimesEntry(date: .now, snapshot: WidgetSnapshot.load() ?? Self.sample))
+        completion(TeamTimesEntry(date: .now, snapshot: context.isPreview ? Self.sample : (WidgetSnapshot.load() ?? Self.sample)))
     }
 
     /// One entry a minute for the next hour, so the times stay current.
@@ -109,9 +109,10 @@ struct TeamTimesView: View {
                         Text(l.time).monospacedDigit()
                     }
                     .font(.caption)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(l.zone), \(l.time), \(l.mark.status.spoken)")
                 }
             }
-            .accessibilityElement(children: .combine)
         default:
             let shown = family == .systemSmall ? 3 : 4
             VStack(alignment: .leading, spacing: family == .systemSmall ? 4 : 5) {
