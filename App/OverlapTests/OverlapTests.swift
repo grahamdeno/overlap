@@ -1,3 +1,4 @@
+import EventKit
 import XCTest
 import UIKit
 @testable import Overlap
@@ -133,14 +134,6 @@ final class SharedHoursTests: XCTestCase {
         XCTAssertEqual(Shared.length([TimeRange(start: d, end: d.addingTimeInterval(1800))]), "30 minutes")
         XCTAssertEqual(Shared.length([TimeRange(start: d, end: d.addingTimeInterval(9000))]), "2.5 hours")
     }
-
-    func testBestWindowNeedsTwoPeople() {
-        let tz = TimeZone.current.identifier
-        XCTAssertNil(BestWindow.find([person(tz)], day: .now, fromMinute: 360, toMinute: 1320))
-        let best = BestWindow.find([person(tz), person(tz)], day: .now, fromMinute: 360, toMinute: 1320)
-        XCTAssertEqual(best?.count, 2)
-        XCTAssertEqual(best?.ranges.first?.minutes, 8 * 60)
-    }
 }
 
 final class TeamClockTests: XCTestCase {
@@ -155,7 +148,7 @@ final class TeamClockTests: XCTestCase {
     func testStatusWordsAndSymbols() {
         let working = TeamClock.mark(minutes: 13 * 60, workStart: 540, workEnd: 1020)
         XCTAssertEqual(working.status, .working)
-        XCTAssertNil(working.status.word)
+        XCTAssertEqual(working.status.word, "In hours")
         XCTAssertEqual(working.symbol, "sun.max.fill")
 
         let early = TeamClock.mark(minutes: 7 * 60 + 30, workStart: 540, workEnd: 1020)
@@ -402,6 +395,13 @@ final class FromNowTests: XCTestCase {
         XCTAssertEqual(TeamClock.fromNow(now.addingTimeInterval(-45 * 60), now: now), "45 min ago")
         XCTAssertEqual(TeamClock.fromNow(now.addingTimeInterval(20), now: now), "Now")
     }
+
+    func testCountsWholeClockMinutes() {
+        // 11:20:30 to 1:00 pm is an hour and 40 minutes on the clock, not 1 hr 39 min.
+        let from = now.addingTimeInterval(30)
+        let target = now.addingTimeInterval(100 * 60)
+        XCTAssertEqual(TeamClock.fromNow(target, now: from), "In 1 hr 40 min")
+    }
 }
 
 final class DayTests: XCTestCase {
@@ -594,5 +594,86 @@ final class AppearanceTests: XCTestCase {
         XCTAssertEqual(UIUserInterfaceStyle.unspecified.rawValue, Appearance.system.interfaceStyleRaw)
         XCTAssertEqual(UIUserInterfaceStyle.light.rawValue, Appearance.light.interfaceStyleRaw)
         XCTAssertEqual(UIUserInterfaceStyle.dark.rawValue, Appearance.dark.interfaceStyleRaw)
+    }
+}
+
+final class OnePointOhTests: XCTestCase {
+    var cal: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "America/New_York")!
+        return c
+    }()
+    let clock = Clock(use24: false)
+
+    func testSharedLineWords() {
+        let day = cal.startOfDay(for: Date(timeIntervalSince1970: 1_796_742_000))
+        let r = [720..<1020]
+        let out = TeamClock.sharedLine(ranges: r, inShared: false, day: day, minuteOfDay: 600, clock: clock,
+                                       anyonePlaced: true, calendar: cal)
+        XCTAssertTrue(out?.hasPrefix("Shared hours ") == true)
+        XCTAssertTrue(out?.contains(" to ") == true)
+        let inside = TeamClock.sharedLine(ranges: r, inShared: true, day: day, minuteOfDay: 780, clock: clock,
+                                          anyonePlaced: true, calendar: cal)
+        XCTAssertTrue(inside?.hasPrefix("Shared hours until ") == true)
+        let none = TeamClock.sharedLine(ranges: [], inShared: false, day: day, minuteOfDay: 600, clock: clock,
+                                        anyonePlaced: true, calendar: cal)
+        XCTAssertTrue(none?.hasPrefix("No shared hours ") == true)
+        XCTAssertNil(TeamClock.sharedLine(ranges: [], inShared: false, day: day, minuteOfDay: 600, clock: clock,
+                                          anyonePlaced: false, calendar: cal))
+    }
+
+    func testNamesSummary() {
+        XCTAssertEqual(TeamClock.namesSummary(["Ana R."]), "Ana R.")
+        XCTAssertEqual(TeamClock.namesSummary(["Ana R.", "Sam K."]), "Ana R., Sam K.")
+        XCTAssertEqual(TeamClock.namesSummary(["Ana R.", "Sam K.", "Lee W.", "Joe D.", "Kim O.", "Raj B."]), "Ana R., Sam K. +4")
+    }
+
+    func testTeamNameFromMeeting() {
+        XCTAssertEqual(TeamClock.teamName(fromMeeting: "Platform Daily Sync"), "Platform")
+        XCTAssertEqual(TeamClock.teamName(fromMeeting: "Data team standup"), "Data")
+        XCTAssertEqual(TeamClock.teamName(fromMeeting: "Design Review"), "Design Review")
+        XCTAssertEqual(TeamClock.teamName(fromMeeting: "Weekly Sync"), "Weekly Sync")
+        XCTAssertEqual(TeamClock.teamName(fromMeeting: "Ops - Daily"), "Ops")
+    }
+
+    func testPlaceholderTeamNames() {
+        XCTAssertTrue(FirstTeamSheet.hasPlaceholderName(Team(name: "My team")))
+        XCTAssertTrue(FirstTeamSheet.hasPlaceholderName(Team(name: "New team")))
+        XCTAssertFalse(FirstTeamSheet.hasPlaceholderName(Team(name: "Platform")))
+    }
+
+    func testFirstStepFollowsCalendarAccess() {
+        XCTAssertEqual(FirstTeamSheet.firstStep(.fullAccess), .pick)
+        XCTAssertEqual(FirstTeamSheet.firstStep(.notDetermined), .reason)
+        XCTAssertEqual(FirstTeamSheet.firstStep(.writeOnly), .reason)
+        XCTAssertEqual(FirstTeamSheet.firstStep(.denied), .calendarOff)
+    }
+
+    func testRulerLabelsInAnotherZone() {
+        // Your own zone: a label on every hour, 0 to 23.
+        let mine = RulerLabels.hours(offset: 0)
+        XCTAssertEqual(mine.count, 24)
+        XCTAssertEqual(mine[13].minute, 13 * 60)
+        XCTAssertEqual(mine[13].hour, 13)
+        // Pacific is 3 hours behind: at your 1 pm the label reads 10.
+        let pacific = RulerLabels.hours(offset: -180)
+        XCTAssertEqual(pacific.first { $0.minute == 13 * 60 }?.hour, 10)
+        // India is 10.5 hours ahead: hour labels land on your half hours.
+        let india = RulerLabels.hours(offset: 630)
+        XCTAssertTrue(india.allSatisfy { $0.minute % 60 == 30 })
+        XCTAssertEqual(india.first { $0.minute == 30 }?.hour, 11)
+    }
+
+    func testOffsetOnADay() {
+        let la = TimeZone(identifier: "America/Los_Angeles")!
+        let ny = TimeZone(identifier: "America/New_York")!
+        let day = Date(timeIntervalSince1970: 1_796_742_000)
+        XCTAssertEqual(TeamClock.offset(of: la, from: ny, on: day, calendar: cal), -180)
+    }
+
+    func testDemoTeamsUseOnlyDemoPeople() {
+        let ids = Set(DemoData.people.map(\.id))
+        for t in DemoData.teams { XCTAssertTrue(t.memberIDs.allSatisfy(ids.contains)) }
+        XCTAssertTrue(DemoData.people.allSatisfy(\.isPlaced))
     }
 }

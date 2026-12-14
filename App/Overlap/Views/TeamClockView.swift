@@ -2,16 +2,19 @@ import SwiftUI
 import UIKit
 
 /// The one screen: each time zone's time next to yours, for the team picked at the top.
-/// Slide the ruler at the bottom with your thumb and every time moves together. The blue band on the ruler
-/// is when you and everyone on the team are all in working hours.
+/// Slide the ruler at the bottom with your thumb and every time moves together. The tint on the ruler
+/// is when you and everyone on the team are in working hours (shared hours).
+/// Tap a teammate's time to set times in their zone; tap your card to set your own again.
 struct TeamClockView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SettingsKey.use24) private var use24 = false
     @AppStorage(SettingsKey.zulu) private var zulu = false
     @AppStorage(SettingsKey.myStart) private var myStart = 9 * 60
     @AppStorage(SettingsKey.myEnd) private var myEnd = 17 * 60
     @AppStorage(SettingsKey.team) private var selectedTeamID = ""
     @AppStorage(SettingsKey.myName) private var myName = ""
+    @AppStorage(SettingsKey.rulerHintShown) private var rulerHintShown = false
 
     @State private var now = Date()
     @State private var isNow = true
@@ -20,16 +23,22 @@ struct TeamClockView: View {
     @State private var pickingDate = false
     @State private var minutes: Double = TeamClockView.nowMinutes()
     @State private var scrollToken = 0
+    @State private var nudgeToken = 0
+    @State private var showHint = false
     @State private var editingTeam: Team?
-    @State private var startFromMeeting = false
+    @State private var setupTeam: Team?
+    @State private var addAfterSetup = false
     @State private var reorderingTeams = false
     @State private var addingNew = false
     @State private var settingZones: [UUID]?
-    /// Rows tapped open to show each person's city.
+    /// Rows tapped open to show each person.
     @State private var expandedRows: Set<String> = []
     @State private var showSettings = false
     @State private var placing: Person?
     @State private var copied = false
+    @State private var copiedText = ""
+    /// The time zone you're setting times in, when it isn't yours (tap a teammate's time).
+    @State private var referenceZoneID: String?
 
     private var clock: Clock { Clock(use24: use24) }
 
@@ -45,6 +54,8 @@ struct TeamClockView: View {
         isNow ? now : (Calendar.current.date(byAdding: .minute, value: Int(minutes), to: baseDay) ?? baseDay)
     }
 
+    private var referenceZone: TimeZone? { referenceZoneID.flatMap(TimeZone.init(identifier:)) }
+
     private func day(_ index: Int) -> Date {
         Calendar.current.date(byAdding: .day, value: index, to: baseDay) ?? baseDay
     }
@@ -55,47 +66,68 @@ struct TeamClockView: View {
         let groups = TeamClock.groups(members, at: date)
         let mates = TeamClock.sameTime(members, at: date)
         let unplaced = members.filter { !$0.isPlaced }
+        let anyonePlaced = members.contains(where: \.isPlaced)
         let shownDay = Calendar.current.startOfDay(for: date)
         let todayShared = TeamClock.sharedRanges(on: shownDay, people: members, myStart: myStart, myEnd: myEnd)
         let minuteOfShownDay = Calendar.current.dateComponents([.minute], from: shownDay, to: date).minute ?? 0
         let inShared = todayShared.contains { $0.contains(minuteOfShownDay) }
+        let refGroupID = referenceGroupID(groups, at: date)
+        let refName = referenceZone.map { TeamClock.zoneName($0, at: date) }
 
         VStack(spacing: 0) {
             topBar(date: date)
             teamPills
             if !unplaced.isEmpty { needsZone(unplaced) }
             if members.isEmpty {
+                Spacer(minLength: 0)
                 emptyState
                 Spacer(minLength: 0)
             } else {
-                ScrollView {
-                    rowsCard(groups, date: date)
+                // The rows sit right above your card, so every time reads as one column.
+                GeometryReader { geo in
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 0)
+                            rowsCard(groups, date: date, referenceID: refGroupID)
+                        }
+                        .frame(minHeight: geo.size.height, alignment: .bottom)
+                    }
+                    .defaultScrollAnchor(.bottom)
+                    .scrollBounceBehavior(.basedOnSize)
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(maxHeight: .infinity)
             }
             YourCardLine(date: date, now: now, isNow: isNow, mates: mates, clock: clock,
-                         myStart: myStart, myEnd: myEnd, inShared: inShared)
+                         myStart: myStart, myEnd: myEnd, inShared: inShared, reference: refName)
+                .contentShape(Rectangle())
+                .onTapGesture { if referenceZoneID != nil { setReference(nil) } }
                 .contextMenu {
                     ForEach(mates) { p in
                         Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
                     }
                 }
                 .accessibilityActions {
+                    if referenceZoneID != nil {
+                        Button("Set times in your zone") { setReference(nil) }
+                    }
                     ForEach(mates) { p in
                         Button("Edit \(p.shownName)") { placing = p }
                     }
                 }
-                .onTapGesture(count: 2) { returnToNow() }
                 .padding(.horizontal, 16)
-                .padding(.top, 6)
-            sharedLine(members: members, ranges: todayShared, inShared: inShared, day: shownDay)
-            ThumbRuler(minutes: $minutes, scrollToken: scrollToken, use24: use24,
-                       valueText: "\(clock.shortDay(date)), \(clock.time(date))",
+                .padding(.top, 8)
+            sharedLine(text: showHint ? "Drag the ruler to try another time"
+                       : TeamClock.sharedLine(ranges: todayShared, inShared: inShared, day: shownDay,
+                                              minuteOfDay: minuteOfShownDay, clock: clock, anyonePlaced: anyonePlaced),
+                       strong: inShared || showHint)
+            ThumbRuler(minutes: $minutes, scrollToken: scrollToken, nudgeToken: nudgeToken, use24: use24,
+                       valueText: rulerValue(date: date, refName: refName),
                        nowMinute: isNow ? nil : Int(Self.nowMinutes()),
                        dayTag: { d in d == 0 ? "TODAY" : clock.dayTag(day(d)) },
                        shared: { d in
                            TeamClock.sharedRanges(on: day(d), people: members, myStart: myStart, myEnd: myEnd)
+                       },
+                       labelOffset: { d in
+                           referenceZone.map { TeamClock.offset(of: $0, from: .current, on: day(d)) } ?? 0
                        }) {
                 isNow = false
                 copied = false
@@ -103,12 +135,15 @@ struct TeamClockView: View {
             controls(groups: groups, date: date)
         }
         .background(Theme.ground)
-        // One soft tap when the needle enters or leaves the time everyone's in hours.
-        .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: inShared)
+        .onChange(of: selectedTeamID) { setReference(nil) }
+        // The zone you were setting times in is gone (person moved or deleted): back to your own time.
+        .onChange(of: refGroupID == nil) { _, gone in
+            if gone && referenceZoneID != nil { setReference(nil) }
+        }
         .task {
             // Keep "Now" current while the screen is open.
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(20))
+                try? await Task.sleep(for: .seconds(15))
                 let fresh = Date()
                 if TimeMath.minutesOfDay(fresh, in: .current) != TimeMath.minutesOfDay(now, in: .current) {
                     let newDay = Calendar.current.startOfDay(for: fresh)
@@ -124,14 +159,33 @@ struct TeamClockView: View {
                 }
             }
         }
+        .task(id: anyonePlaced) {
+            // The first time there's someone on the clock: show once that the ruler moves.
+            guard anyonePlaced, !rulerHintShown else { return }
+            rulerHintShown = true
+            showHint = true
+            try? await Task.sleep(for: .milliseconds(700))
+            if !reduceMotion { nudgeToken += 1 }
+            try? await Task.sleep(for: .seconds(4))
+            withAnimation { showHint = false }
+        }
         .task(id: copied) {
             guard copied else { return }
             try? await Task.sleep(for: .seconds(2))
             copied = false
         }
         .sheet(item: $editingTeam) { t in
-            TeamEditor(team: t, startFromMeeting: startFromMeeting) { saved in selectedTeamID = saved.id.uuidString }
-                .onDisappear { startFromMeeting = false }
+            TeamEditor(team: t) { saved in selectedTeamID = saved.id.uuidString }
+        }
+        .sheet(item: $setupTeam, onDismiss: {
+            if addAfterSetup {
+                addAfterSetup = false
+                addingNew = true
+            }
+        }) { t in
+            FirstTeamSheet(teamID: t.id, onAddByHand: { addAfterSetup = true }) { saved in
+                selectedTeamID = saved.id.uuidString
+            }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
@@ -177,9 +231,34 @@ struct TeamClockView: View {
         scrollToken += 1
     }
 
+    private func setReference(_ zoneID: String?) {
+        if reduceMotion {
+            referenceZoneID = zoneID
+        } else {
+            withAnimation(.easeInOut(duration: 0.2)) { referenceZoneID = zoneID }
+        }
+        if let zoneID, let tz = TimeZone(identifier: zoneID) {
+            AccessibilityNotification.Announcement("Setting \(TeamClock.zoneName(tz, at: shownDate)) time").post()
+        }
+    }
+
+    /// The row whose zone you're setting times in: the first one at that zone's offset.
+    private func referenceGroupID(_ groups: [ZoneGroup], at date: Date) -> String? {
+        guard let ref = referenceZone else { return nil }
+        let off = TimeMath.offsetMinutes(of: ref, from: .current, at: date)
+        return groups.first { $0.offsetMinutes == off }?.id
+    }
+
+    private func rulerValue(date: Date, refName: String?) -> String {
+        if let ref = referenceZone, let refName {
+            return "\(clock.shortDay(date)), \(clock.time(date, in: ref)) \(refName), \(clock.time(date)) your time"
+        }
+        return "\(clock.shortDay(date)), \(clock.time(date))"
+    }
+
     // MARK: Parts
 
-    /// One line: the date on the left, edit team and settings on the right. The highlighted team button names the team.
+    /// One line: the date on the left; teams and settings on the right.
     private func topBar(date: Date) -> some View {
         HStack(spacing: 8) {
             Button {
@@ -202,7 +281,26 @@ struct TeamClockView: View {
             .accessibilityLabel("Day: \(clock.dayTitle(date))")
             .accessibilityHint("Pick another day")
             Spacer(minLength: 8)
-            CircleButton(symbol: "person.2", label: "Edit team") { editingTeam = currentTeam }
+            Menu {
+                if let t = currentTeam {
+                    Button("Edit \(t.name)", systemImage: "pencil") { editingTeam = t }
+                }
+                Button("New team", systemImage: "plus") { editingTeam = Team(name: "") }
+                if model.teams.count > 1 {
+                    Button("Reorder teams", systemImage: "arrow.left.arrow.right") { reorderingTeams = true }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "person.2").font(.system(size: 17, weight: .semibold))
+                    Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                }
+                .foregroundStyle(Theme.ink)
+                .padding(.horizontal, 13)
+                .frame(minWidth: 44, minHeight: 44)
+                .background(Theme.card, in: Capsule())
+            }
+            .accessibilityLabel("Teams")
+            .accessibilityHint("Edit this team, start a new team, or reorder teams")
             CircleButton(symbol: "gearshape", label: "Settings") { showSettings = true }
         }
         .padding(.horizontal, 16)
@@ -218,8 +316,8 @@ struct TeamClockView: View {
                         Button {
                             selectedTeamID = t.id.uuidString
                         } label: {
-                            Text(on ? "\(t.name) · \(t.memberIDs.count)" : t.name)
-                                .font(.subheadline.weight(on ? .bold : .semibold))
+                            Text(t.name)
+                                .font(.subheadline.weight(on ? .semibold : .medium))
                                 .foregroundStyle(on ? Theme.onAccent : Theme.ink)
                                 .padding(.horizontal, 14)
                                 .frame(minHeight: 36)
@@ -232,26 +330,13 @@ struct TeamClockView: View {
                         .accessibilityLabel("\(t.name), \(t.memberIDs.count) people")
                         .accessibilityAddTraits(on ? .isSelected : [])
                         .contextMenu {
-                            Button("Edit team", systemImage: "pencil") { editingTeam = t }
+                            Button("Edit \(t.name)", systemImage: "pencil") { editingTeam = t }
                             if model.teams.count > 1 {
                                 Button("Reorder teams", systemImage: "arrow.left.arrow.right") { reorderingTeams = true }
                             }
                         }
                         .accessibilityAction(named: "Edit team") { editingTeam = t }
                     }
-                    Button {
-                        editingTeam = Team(name: "")
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Theme.accent)
-                            .frame(width: 36, height: 36)
-                            .background(Theme.card, in: Circle())
-                            .padding(4)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("New team")
                 }
                 .padding(.horizontal, 16)
             }
@@ -275,17 +360,17 @@ struct TeamClockView: View {
                     .foregroundStyle(Theme.accent)
                     .accessibilityHidden(true)
                 Text(list.count == 1 ? "\(list[0].shownName) needs a time zone" : "\(list.count) people need a time zone")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline)
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
                 Text("Set time zones")
-                    .font(.subheadline.weight(.bold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.accentDeep)
             }
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
@@ -300,7 +385,7 @@ struct TeamClockView: View {
                 .foregroundStyle(Theme.accent)
                 .accessibilityHidden(true)
             Text("See your team's time next to yours")
-                .font(.title3.weight(.bold))
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
             Text("Start from a meeting you already have, like a daily sync. Everyone invited comes in, and you set their time zones in a few taps.")
@@ -308,26 +393,33 @@ struct TeamClockView: View {
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
             Button {
-                startFromMeeting = true
-                editingTeam = currentTeam ?? Team(name: "")
+                if let t = currentTeam {
+                    setupTeam = t
+                } else {
+                    let t = Team(name: "New team")
+                    model.saveTeam(t)
+                    setupTeam = t
+                }
             } label: {
                 Text("Start from a meeting")
-                    .font(.body.weight(.bold))
+                    .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
             .padding(.top, 4)
-            Button("Add someone new") { addingNew = true }
-                .font(.body.weight(.semibold))
-                .frame(minHeight: 44)
+            Button { addingNew = true } label: {
+                Text("Add someone new")
+                    .font(.body.weight(.medium))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
         }
         .padding(20)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .padding(.horizontal, 16)
-        .padding(.top, 4)
     }
 
-    private func rowsCard(_ groups: [ZoneGroup], date: Date) -> some View {
+    private func rowsCard(_ groups: [ZoneGroup], date: Date, referenceID: String?) -> some View {
         VStack(spacing: 0) {
             if groups.isEmpty {
                 Text("Everyone on this team is at your time.")
@@ -336,28 +428,17 @@ struct TeamClockView: View {
                     .frame(maxWidth: .infinity, minHeight: 60)
             }
             ForEach(Array(groups.enumerated()), id: \.element.id) { i, g in
-                if i > 0 { Rectangle().fill(Theme.hair).frame(height: 1) }
+                if i > 0 { Rectangle().fill(Theme.hair).frame(height: 1).padding(.horizontal, 16) }
                 let open = expandedRows.contains(g.id)
-                ZoneRowView(group: g, date: date, clock: clock, expanded: open)
-                    .contentShape(Rectangle())
-                    .onTapGesture { toggle(g.id) }
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityValue(open ? "Cities shown" : "")
-                    .accessibilityHint(open ? "Hides cities" : "Shows each person's city")
-                    .contextMenu {
-                        ForEach(g.people) { p in
-                            Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
-                        }
-                    }
-                    .accessibilityActions {
-                        ForEach(g.people) { p in
-                            Button("Edit \(p.shownName)") { placing = p }
-                        }
-                    }
+                let isRef = g.id == referenceID
+                ZoneRowView(group: g, date: date, clock: clock, expanded: open, isReference: isRef,
+                            onToggle: { toggle(g.id) },
+                            onSetReference: { setReference(isRef ? nil : g.timeZone.identifier) },
+                            onEdit: { placing = $0 })
             }
         }
-        .padding(.horizontal, 14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .padding(.horizontal, 16)
         .padding(.vertical, 2)
     }
@@ -366,130 +447,132 @@ struct TeamClockView: View {
         if expandedRows.contains(id) { expandedRows.remove(id) } else { expandedRows.insert(id) }
     }
 
-    /// One steady line above the ruler: "Everyone's in hours 12 pm to 5 pm", "Everyone's in hours until 5 pm"
-    /// while you're inside that time, or "No shared hours on Thu".
-    private func sharedLine(members: [Person], ranges: [Range<Int>], inShared: Bool, day: Date) -> some View {
-        let placed = members.contains(where: \.isPlaced)
-        // Always one line of the same height, so nothing below it moves.
-        let text: String = {
-            guard placed else { return " " }
-            guard let r = ranges.first,
-                  let a = Calendar.current.date(byAdding: .minute, value: r.lowerBound, to: day),
-                  let b = Calendar.current.date(byAdding: .minute, value: r.upperBound, to: day) else {
-                return "No shared hours on \(clock.weekday(day))"
-            }
-            return inShared ? "Everyone's in hours until \(clock.time(b))" : "Everyone's in hours \(clock.time(a)) to \(clock.time(b))"
-        }()
-        return Text(text)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(inShared ? Theme.accentDeep : Theme.muted)
+    /// One steady line above the ruler, the same height whether or not it has words.
+    private func sharedLine(text: String?, strong: Bool) -> some View {
+        Text(text ?? " ")
+            .font(.footnote.weight(strong ? .semibold : .regular))
+            .foregroundStyle(strong ? Theme.accentDeep : Theme.muted)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18)
             .padding(.top, 10)
-            .padding(.bottom, 12)
+            .padding(.bottom, 4)
             .contentTransition(.opacity)
+            .accessibilityHidden(text == nil)
     }
 
     private func controls(groups: [ZoneGroup], date: Date) -> some View {
-        HStack {
+        HStack(spacing: 10) {
             if !isNow {
                 Button {
                     returnToNow()
                 } label: {
-                    Text("Back to now")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(Theme.onAccent)
+                    Label("Now", systemImage: "arrow.uturn.backward")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accentDeep)
                         .padding(.horizontal, 16)
-                        .frame(minHeight: 36)
-                        .background(Theme.accent, in: Capsule())
-                        .padding(.vertical, 4)
+                        .frame(minHeight: 44)
+                        .background(Theme.accentSoft, in: Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Back to now")
             }
             Spacer()
             Button {
-                UIPasteboard.general.string = TeamClock.copyText(at: date, groups: groups, clock: clock, zulu: zulu,
-                                                                 dayLabel: Calendar.current.isDateInToday(date) ? nil : clock.shortDay(date),
-                                                                 myName: myName)
+                let text = TeamClock.copyText(at: date, groups: groups, clock: clock, zulu: zulu,
+                                              dayLabel: Calendar.current.isDateInToday(date) ? nil : clock.shortDay(date),
+                                              myName: myName)
+                UIPasteboard.general.string = text
+                copiedText = text
                 copied = true
+                AccessibilityNotification.Announcement("Times copied").post()
             } label: {
                 Label(copied ? "Copied" : "Copy times", systemImage: copied ? "checkmark" : "doc.on.doc")
                     .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.onAccent)
+                    .padding(.horizontal, 18)
                     .frame(minHeight: 44)
+                    .background(Theme.accent, in: Capsule())
+                    .contentTransition(.opacity)
             }
+            .buttonStyle(.plain)
             .sensoryFeedback(.success, trigger: copied) { _, new in new }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 4)
+        .overlay(alignment: .topTrailing) {
+            if copied {
+                // What was copied, briefly, so you can trust what you're about to paste.
+                Text(copiedText)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(Theme.ink)
+                    .lineLimit(6)
+                    .padding(10)
+                    .frame(maxWidth: 300, alignment: .leading)
+                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
+                    .padding(.horizontal, 16)
+                    .alignmentGuide(.top) { d in d[.bottom] + 8 }
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: copied)
     }
 }
 
 // MARK: - Colors for the time of day
 
-/// Colors that go with each symbol. Shades are light (dark in dark mode) so the time stays readable;
-/// times are never faded.
+/// Colors that go with each symbol and word. Off-hours words are colored; working hours stay quiet.
 enum MarkStyle {
     static func symbolColor(_ m: ClockMark) -> Color {
         switch m.symbol {
         case "sunrise.fill": return Color(light: 0xC26A1E, dark: 0xF0A860)
         case "sunset.fill": return Color(light: 0x6C58A8, dark: 0xB3A2EA)
         case "moon.fill": return Color(light: 0x34416B, dark: 0xA9B6E6)
-        default: return Color(light: 0xB7791F, dark: 0xE9B24F)
+        default: return Theme.quietSun
         }
     }
 
-    static func tint(_ m: ClockMark) -> Color {
+    /// Text color for the status word: 4.5:1 or better on the card in both looks.
+    static func wordColor(_ m: ClockMark) -> Color {
         switch m.symbol {
-        case "sunrise.fill": return Color(light: 0xFBEBD9, dark: 0x3A2A18)
-        case "sunset.fill": return Color(light: 0xECE7F6, dark: 0x2C2644)
-        case "moon.fill": return Color(light: 0xE6E9F2, dark: 0x1E2540)
-        default: return .clear
+        case "sunrise.fill": return Color(light: 0x8F4E12, dark: 0xF0A860)
+        case "sunset.fill": return Color(light: 0x56459A, dark: 0xC2B4F0)
+        case "moon.fill": return Color(light: 0x34416B, dark: 0xB4C0EC)
+        default: return Theme.muted
         }
     }
-
-    static let label = Theme.muted
-    static let pill = Theme.chip
 }
 
 // MARK: - Pieces
 
-/// The symbol and the time, with am/pm smaller. Shaded off hours; always full strength.
+/// The time, with am/pm smaller. Never faded.
 struct TimePill: View {
-    let mark: ClockMark
     let time: String
     let timeSize: CGFloat
+    var color: Color = Theme.ink
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let parts = TimePill.split(time)
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: mark.symbol)
-                .font(.system(size: timeSize * 0.62, weight: .semibold))
-                .foregroundStyle(MarkStyle.symbolColor(mark))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: timeSize * 0.9)
-                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - timeSize * 0.08 }
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(parts.main)
-                    .font(.system(size: timeSize, weight: .semibold))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                if let ap = parts.suffix {
-                    Text(ap)
-                        .font(.system(size: timeSize * 0.55, weight: .semibold))
-                        .foregroundStyle(Theme.muted)
-                }
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(parts.main)
+                .font(.system(size: timeSize, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(color)
+                .contentTransition(reduceMotion ? .opacity : .numericText())
+            if let ap = parts.suffix {
+                Text(ap)
+                    .font(.system(size: timeSize * 0.5, weight: .medium))
+                    .foregroundStyle(Theme.muted)
             }
-            .foregroundStyle(Theme.ink)
-            .lineLimit(1)
-            .fixedSize()
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(MarkStyle.tint(mark), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .animation(.easeInOut(duration: 0.15), value: mark)
+        .lineLimit(1)
+        .fixedSize()
     }
 
     /// "3:45 pm" -> ("3:45", "pm"); "15:45" -> ("15:45", nil).
@@ -500,6 +583,48 @@ struct TimePill: View {
     }
 }
 
+/// The symbol and word under every time: "In hours", "Before hours", "After hours", and the day when it differs.
+struct StatusLine: View {
+    let mark: ClockMark
+    var day: String? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: mark.symbol)
+                .font(.footnote)
+                .foregroundStyle(MarkStyle.symbolColor(mark))
+                .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
+                .accessibilityHidden(true)
+            Text([mark.status.word, day].compactMap { $0 }.joined(separator: " · "))
+                .font(.footnote.weight(mark.isOff ? .semibold : .regular))
+                .foregroundStyle(MarkStyle.wordColor(mark))
+                .lineLimit(1)
+        }
+        .fixedSize()
+    }
+}
+
+/// A time with its status line under it, right-aligned, in a column as wide as the widest time.
+struct TimeStack: View {
+    let mark: ClockMark
+    let time: String
+    let widest: String
+    let timeSize: CGFloat
+    var day: String? = nil
+    var emphasized = false
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 3) {
+            ZStack(alignment: .trailing) {
+                TimePill(time: widest, timeSize: timeSize).hidden()
+                TimePill(time: time, timeSize: timeSize, color: emphasized ? Theme.accentDeep : Theme.ink)
+            }
+            StatusLine(mark: mark, day: day)
+        }
+    }
+}
+
 /// Gray circle with initials, for anyone without a picture. Gray so color keeps its meaning.
 struct Initials: View {
     let text: String
@@ -507,14 +632,14 @@ struct Initials: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: size * 0.4, weight: .bold))
+            .font(.system(size: size * 0.4, weight: .semibold))
             .foregroundStyle(Theme.avatarInk)
             .frame(width: size, height: size)
             .background(Theme.avatar)
     }
 }
 
-/// The person's picture if Graham added one, otherwise their initials.
+/// The person's picture if one was added, otherwise their initials.
 struct Avatar: View {
     @Environment(AppModel.self) private var model
     let person: Person
@@ -536,117 +661,168 @@ struct Avatar: View {
     }
 }
 
-/// A person with their city, shown when a row is tapped open.
+/// A person with their city and a chevron: tap to edit. Shown when a row is open.
 struct NameLine: View {
     let person: Person
-    @ScaledMetric(relativeTo: .headline) private var avatarSize: CGFloat = 28
+    @ScaledMetric(relativeTo: .body) private var avatarSize: CGFloat = 28
 
     var body: some View {
-        HStack(alignment: .center, spacing: 9) {
+        HStack(alignment: .center, spacing: 10) {
             Avatar(person: person, size: avatarSize)
             Text(person.shownName)
-                .font(.headline)
+                .font(.body.weight(.medium))
                 .foregroundStyle(Theme.ink)
                 .lineLimit(1)
                 .layoutPriority(1)
+            Spacer(minLength: 8)
             Text(person.city)
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.control)
+                .accessibilityHidden(true)
         }
-        .frame(minHeight: 34, alignment: .leading)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
 
-/// One time zone: zone and time on the first line, names side by side under it. Tap to show cities.
+/// One time zone: zone name and names on the left, the time and its status on the right.
+/// Tap the row to show each person; tap the time to set times in this zone.
 struct ZoneRowView: View {
+    @Environment(AppModel.self) private var model
     let group: ZoneGroup
     let date: Date
     let clock: Clock
     let expanded: Bool
+    let isReference: Bool
+    let onToggle: () -> Void
+    let onSetReference: () -> Void
+    let onEdit: (Person) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .title) private var timeSize: CGFloat = 30
-    @ScaledMetric(relativeTo: .headline) private var avatarSize: CGFloat = 26
+    @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .body) private var avatarSize: CGFloat = 24
 
     var body: some View {
         let mark = TeamClock.mark(for: group, at: date)
         let shift = TimeMath.dayShift(date, tz: group.timeZone, base: .current)
         let day = shift == 0 ? nil : clock.weekday(date, in: group.timeZone)
         let time = clock.time(date, in: group.timeZone)
-        let note = [mark.status.word, day].compactMap { $0 }.joined(separator: " · ")
         let zone = TeamClock.zoneName(group.timeZone, at: date)
-        let offset = TimeMath.offsetLabel(group.offsetMinutes)
-        let pill = TimePill(mark: mark, time: time, timeSize: min(timeSize, 44))
-        let zoneLine = HStack(spacing: 7) {
+        let size = YourCardLine.cappedTime(timeSize)
+        let stack = TimeStack(mark: mark, time: time, widest: clock.time(YourCardLine.widestTime), timeSize: size,
+                              day: day, emphasized: isReference)
+        let timeButton = Button(action: onSetReference) { stack.contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+        let left = VStack(alignment: .leading, spacing: 6) {
+            zoneLine(zone: zone)
+            if !expanded { names }
+        }
+
+        VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) { left; timeButton }
+                } else {
+                    HStack(alignment: .top, spacing: 10) {
+                        left.frame(maxWidth: .infinity, alignment: .leading)
+                        timeButton
+                    }
+                }
+            }
+            .padding(.vertical, 11)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onToggle)
+            if expanded {
+                VStack(spacing: 0) {
+                    ForEach(group.people) { p in
+                        Rectangle().fill(Theme.hair).frame(height: 1)
+                        Button { onEdit(p) } label: { NameLine(person: p) }
+                            .buttonStyle(.plain)
+                    }
+                }
+                .padding(.bottom, 6)
+            }
+        }
+        .padding(.horizontal, 16)
+        .background(isReference ? Theme.accentSoft : Color.clear)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(mark: mark, time: time, day: day, zone: zone))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(expanded ? "Hides each person" : "Shows each person")
+        .accessibilityAction { onToggle() }
+        .accessibilityActions {
+            Button(isReference ? "Set times in your zone" : "Set times in \(zone)") { onSetReference() }
+            ForEach(group.people) { p in
+                Button("Edit \(p.shownName)") { onEdit(p) }
+            }
+        }
+        .contextMenu {
+            Button(isReference ? "Set times in your zone" : "Set times in \(zone)", systemImage: "clock") { onSetReference() }
+            ForEach(group.people) { p in
+                Button("Edit \(p.shownName)", systemImage: "pencil") { onEdit(p) }
+            }
+        }
+    }
+
+    private func zoneLine(zone: String) -> some View {
+        HStack(spacing: 7) {
             Text(zone)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Theme.ink)
                 .lineLimit(1)
-            Text(offset)
-                .font(.footnote.weight(.semibold))
+            Text(TimeMath.offsetLabel(group.offsetMinutes))
+                .font(.footnote)
                 .monospacedDigit()
                 .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 1)
                 .background(Theme.chip, in: Capsule())
                 .fixedSize()
-        }
-
-        VStack(alignment: .leading, spacing: 6) {
-            if dynamicTypeSize.isAccessibilitySize {
-                zoneLine
-                pill
-            } else {
-                HStack(alignment: .center, spacing: 8) {
-                    zoneLine.frame(maxWidth: .infinity, alignment: .leading)
-                    pill.layoutPriority(1)
-                }
-            }
-            if expanded {
-                ForEach(group.people) { p in NameLine(person: p) }
-                if !note.isEmpty {
-                    Text(note)
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(Theme.muted)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-            } else {
-                HStack(alignment: .center, spacing: 8) {
-                    HStack(spacing: -7) {
-                        ForEach(group.people.prefix(4)) { p in
-                            Avatar(person: p, size: avatarSize)
-                                .overlay(Circle().stroke(Theme.card, lineWidth: 2))
-                        }
-                    }
-                    Text(group.people.map(\.shownName).joined(separator: " · "))
-                        .font(.headline)
-                        .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if !note.isEmpty {
-                        Text(note)
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(Theme.muted)
-                            .fixedSize()
-                    }
-                }
+            if isReference {
+                Text("Setting")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.onAccent)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(Theme.accent, in: Capsule())
+                    .fixedSize()
             }
         }
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken(mark: mark, time: time, day: day))
     }
 
-    private func spoken(mark: ClockMark, time: String, day: String?) -> String {
-        let zone = TeamClock.zoneName(group.timeZone, at: date)
+    /// Names on up to two lines, with pictures only for people who have one.
+    private var names: some View {
+        let _ = model.photoVersion
+        let withPhotos = group.people.filter { PhotoStore.image(for: $0.id) != nil }.prefix(3)
+        return HStack(alignment: .center, spacing: 8) {
+            if !withPhotos.isEmpty {
+                HStack(spacing: -6) {
+                    ForEach(Array(withPhotos)) { p in
+                        Avatar(person: p, size: avatarSize)
+                            .overlay(Circle().stroke(Theme.card, lineWidth: 2))
+                    }
+                }
+            }
+            Text(TeamClock.namesSummary(group.people.map(\.shownName)))
+                .font(.body.weight(.medium))
+                .foregroundStyle(Theme.ink)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func spoken(mark: ClockMark, time: String, day: String?, zone: String) -> String {
         let people = group.people.map { "\($0.shownName), \($0.city)" }.joined(separator: ". ")
         let dayPart = day.map { " \($0)" } ?? ""
-        return "\(zone), \(TimeMath.offsetWords(group.offsetMinutes)). \(time)\(dayPart), \(mark.status.spoken). \(people)."
+        let setting = isReference ? " Setting times in this zone." : ""
+        return "\(zone), \(TimeMath.offsetWords(group.offsetMinutes)). \(time)\(dayPart), \(mark.status.spoken).\(setting) \(people)."
     }
 }
 
-/// Your time, joined to the ruler. "You" and what the needle shows on the left, the time on the right.
+/// Your time. "You", your zone and how far from now on the left; the time and its status on the right.
 struct YourCardLine: View {
     let date: Date
     let now: Date
@@ -656,12 +832,13 @@ struct YourCardLine: View {
     let myStart: Int
     let myEnd: Int
     let inShared: Bool
+    /// The zone you're setting times in, when it isn't yours.
+    var reference: String? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 34
-    @ScaledMetric(relativeTo: .title2) private var youSize: CGFloat = 20
-    @ScaledMetric(relativeTo: .title2) private var badgeSize: CGFloat = 26
+    @ScaledMetric(relativeTo: .title2) private var badgeSize: CGFloat = 24
 
-    /// The time grows with larger text up to a size that still fits a small iPhone.
+    /// Times grow with larger text up to a size that still fits a small iPhone.
     static func cappedTime(_ scaled: CGFloat) -> CGFloat { min(scaled, 44) }
 
     /// 10:45 pm today: two-digit hour, the widest a time gets.
@@ -672,7 +849,8 @@ struct YourCardLine: View {
     var body: some View {
         let mark = TeamClock.mark(minutes: TimeMath.minutesOfDay(date, in: .current), workStart: myStart, workEnd: myEnd)
         let time = clock.time(date)
-        let caption = YourCardLine.caption(date: date, now: now, isNow: isNow, inShared: inShared, clock: clock)
+        let caption = YourCardLine.caption(date: date, now: now, isNow: isNow, clock: clock, reference: reference)
+        let zone = TeamClock.zoneName(.current, at: date)
         let left = VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
                 Image(systemName: "person.fill")
@@ -682,36 +860,35 @@ struct YourCardLine: View {
                     .background(Theme.accent, in: Circle())
                     .accessibilityHidden(true)
                 Text("You")
-                    .font(.system(size: youSize, weight: .bold))
+                    .font(.headline)
                     .foregroundStyle(Theme.ink)
+                Text(zone)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
             }
             Text(caption)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(Theme.accentDeep)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.opacity)
-            if !mates.isEmpty {
-                (Text("Also: ").foregroundColor(Theme.muted)
-                 + Text(mates.map(\.shownName).joined(separator: ", ")).bold().foregroundColor(Theme.ink))
+            if reference != nil {
+                Text("Tap here to set your own time")
                     .font(.footnote)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            } else if !mates.isEmpty {
+                (Text("Same time as you: ").foregroundColor(Theme.muted)
+                 + Text(mates.map(\.shownName).joined(separator: ", ")).foregroundColor(Theme.ink))
+                    .font(.footnote)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
         }
-        let size = YourCardLine.cappedTime(timeSize)
-        let right = VStack(alignment: .trailing, spacing: 3) {
-            // The widest time is laid out hidden underneath, so the time never changes the card's width.
-            ZStack(alignment: .trailing) {
-                TimePill(mark: mark, time: clock.time(YourCardLine.widestTime), timeSize: size).hidden()
-                TimePill(mark: mark, time: time, timeSize: size)
-            }
-            // The word's line is always kept, so the card's height never changes.
-            Text(mark.status.word ?? " ")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(Theme.muted)
-                .padding(.trailing, 8)
-                .accessibilityHidden(mark.status.word == nil)
-        }
+        let right = TimeStack(mark: mark, time: time, widest: clock.time(YourCardLine.widestTime),
+                              timeSize: YourCardLine.cappedTime(timeSize))
 
         Group {
             if dynamicTypeSize.isAccessibilitySize {
@@ -723,44 +900,62 @@ struct YourCardLine: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(reference == nil ? Theme.accentSoft : Theme.card,
+                    in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay {
+            if reference != nil {
+                RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.accentSoft, lineWidth: 2)
+            }
+        }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken(mark: mark, time: time, caption: caption))
-        .accessibilityHint("Double-tap twice quickly to go back to now")
+        .accessibilityLabel(spoken(mark: mark, time: time, caption: caption, zone: zone))
     }
 
-    static func caption(date: Date, now: Date, isNow: Bool, inShared: Bool, clock: Clock) -> String {
-        let when = isNow ? "Now" : TeamClock.whenLabel(date, now: now, clock: clock)
-        return "\(when) · \(TeamClock.zoneName(.current, at: date))"
+    static func caption(date: Date, now: Date, isNow: Bool, clock: Clock, reference: String? = nil) -> String {
+        if let reference { return "Setting \(reference) time" }
+        return isNow ? "Now" : TeamClock.whenLabel(date, now: now, clock: clock)
     }
 
-    private func spoken(mark: ClockMark, time: String, caption: String) -> String {
+    private func spoken(mark: ClockMark, time: String, caption: String, zone: String) -> String {
         let others = mates.map(\.shownName).joined(separator: ", ")
-        let with = others.isEmpty ? "" : " Also at your time: \(others)."
-        let shared = inShared ? " Everyone's in hours." : ""
-        return "You. \(caption).\(shared) \(time) \(TeamClock.zoneName(.current, at: date)), \(mark.status.spoken).\(with)"
+        let with = others.isEmpty ? "" : " Same time as you: \(others)."
+        let shared = inShared ? " In shared hours." : ""
+        return "You. \(caption).\(shared) \(time) \(zone), \(mark.status.spoken).\(with)"
     }
 }
 
 // MARK: - Ruler
 
-/// Edge-to-edge ruler for your thumb. The blue needle marks your time; it moves in 15-minute steps.
-/// It starts at midnight today and keeps going a year ahead. A band under the ticks shows when everyone is in hours.
+/// Lands the ruler on 15-minute steps as you let go, with no second movement.
+struct QuarterHourSnap: ScrollTargetBehavior {
+    let step: CGFloat
+
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        target.rect.origin.x = (target.rect.origin.x / step).rounded() * step
+    }
+}
+
+/// Edge-to-edge ruler for your thumb. The blue needle marks the time; it moves in 15-minute steps.
+/// It starts at midnight today and keeps going a year ahead. Shared hours are tinted behind the ticks.
 struct ThumbRuler: View {
     /// Minutes from midnight today.
     @Binding var minutes: Double
     let scrollToken: Int
+    /// Changes once on first use: the ruler slides a little and back to show that it moves.
+    let nudgeToken: Int
     let use24: Bool
     let valueText: String
-    /// The current time as minutes from midnight today, shown as a small dot when you've moved away from it.
+    /// The current time as minutes from midnight today, marked "now" when you've moved away from it.
     let nowMinute: Int?
     /// The tag for a day, counted from today: "THU 10".
     let dayTag: (Int) -> String
-    /// When everyone is in hours on a day, counted from today, as minutes from that midnight.
+    /// Shared hours on a day, counted from today, as minutes from that midnight.
     let shared: (Int) -> [Range<Int>]
+    /// Minutes the hour labels are ahead of your time on a day (0 for your own zone).
+    let labelOffset: (Int) -> Int
     let onUserMove: () -> Void
 
     @State private var position = ScrollPosition(edge: .leading)
@@ -781,13 +976,14 @@ struct ThumbRuler: View {
                     Color.clear.frame(width: half, height: Self.height)
                     ForEach(0..<Self.days, id: \.self) { d in
                         RulerDay(tag: dayTag(d), use24: use24, isLast: d == Self.days - 1,
-                                 shared: shared(d), nowMinute: d == 0 ? nowMinute : nil)
+                                 shared: shared(d), nowMinute: d == 0 ? nowMinute : nil, labelOffset: labelOffset(d))
                             .frame(width: Self.perHour * 24, height: Self.height)
                     }
                     Color.clear.frame(width: half, height: Self.height)
                 }
             }
             .scrollPosition($position)
+            .scrollTargetBehavior(QuarterHourSnap(step: perMinute * 15))
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.x } action: { _, x in
                 guard userScrolling else { return }
                 let raw = Double(x / perMinute)
@@ -799,17 +995,16 @@ struct ThumbRuler: View {
             }
             .onScrollPhaseChange { _, phase in
                 userScrolling = phase == .interacting || phase == .decelerating
-                if phase == .idle { scroll(animated: true) }
             }
             .onAppear { scroll(animated: false) }
             .onChange(of: scrollToken) { scroll(animated: true) }
+            .onChange(of: nudgeToken) { nudge() }
             .overlay(alignment: .top) {
-                // The needle, with a round cap so it reads as a handle.
+                // The needle, with a round cap so it reads as a handle. It ends above the hour labels.
                 VStack(spacing: 0) {
                     Circle().fill(Theme.accent).frame(width: 12, height: 12)
-                    Capsule().fill(Theme.accent).frame(width: 4, height: 46).padding(.top, -4)
+                    Capsule().fill(Theme.accent).frame(width: 4, height: 38).padding(.top, -4)
                 }
-                .padding(.top, -6)
                 .allowsHitTesting(false)
             }
             .overlay(alignment: .bottomLeading) {
@@ -817,13 +1012,13 @@ struct ThumbRuler: View {
                 if day > 0 {
                     DayTagView(text: dayTag(day))
                         .padding(.leading, 12)
-                        .padding(.bottom, 28)
+                        .padding(.bottom, 11)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Time to try")
+            .accessibilityLabel("Time")
             .accessibilityValue(valueText)
             .accessibilityHint("Swipe up or down to move by 15 minutes")
             .accessibilityAdjustableAction { direction in
@@ -838,8 +1033,24 @@ struct ThumbRuler: View {
         }
         .frame(height: Self.height)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .sensoryFeedback(.selection, trigger: Int(minutes) / 15)
-        .sensoryFeedback(.impact(weight: .medium, intensity: 0.5), trigger: Int(minutes) / 60)
+        // One haptic per step: firmer on the hour, a soft tap entering or leaving shared hours, a tick otherwise.
+        .sensoryFeedback(trigger: Int(minutes) / 15) { old, new in
+            if isLabeledHour(new * 15) { return .impact(weight: .medium, intensity: 0.5) }
+            if isShared(old * 15) != isShared(new * 15) { return .impact(weight: .light, intensity: 0.7) }
+            return .selection
+        }
+    }
+
+    /// On the hour in the zone the labels show (yours, or the one you're setting times in).
+    private func isLabeledHour(_ minute: Int) -> Bool {
+        let other = minute + labelOffset(minute / 1440)
+        return ((other % 60) + 60) % 60 == 0
+    }
+
+    private func isShared(_ minute: Int) -> Bool {
+        let d = minute / 1440
+        let m = minute % 1440
+        return shared(d).contains { $0.contains(m) }
     }
 
     private func step(_ by: Double) {
@@ -850,7 +1061,7 @@ struct ThumbRuler: View {
     }
 
     static func hourLabel(_ h: Int, use24: Bool) -> String {
-        let hh = h % 24
+        let hh = ((h % 24) + 24) % 24
         if use24 { return String(format: "%02d", hh) }
         let h12 = (hh + 11) % 12 + 1
         return "\(h12)\(hh < 12 ? "a" : "p")"
@@ -862,6 +1073,17 @@ struct ThumbRuler: View {
             withAnimation(.snappy) { position.scrollTo(x: x) }
         } else {
             position.scrollTo(x: x)
+        }
+    }
+
+    /// Slides half an hour ahead and back, without changing the time.
+    private func nudge() {
+        guard !reduceMotion else { return }
+        let x = CGFloat(minutes) * perMinute
+        withAnimation(.easeInOut(duration: 0.45)) { position.scrollTo(x: x + perMinute * 30) }
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            withAnimation(.easeInOut(duration: 0.45)) { position.scrollTo(x: x) }
         }
     }
 }
@@ -882,59 +1104,86 @@ struct DayTagView: View {
     }
 }
 
-/// One day of the ruler: ticks, a label every hour, a tag at midnight, and the band when everyone is in hours.
+/// Where the ruler puts its hour labels when they show another zone's hours.
+enum RulerLabels {
+    /// Local minutes of the day (0..<1440, in 15-minute steps) where the other zone's hour starts, with that hour.
+    static func hours(offset: Int) -> [(minute: Int, hour: Int)] {
+        stride(from: 0, to: 1440, by: 15).compactMap { m in
+            let other = m + offset
+            guard ((other % 60) + 60) % 60 == 0 else { return nil }
+            let h = Int((Double(other) / 60).rounded(.down))
+            return (m, ((h % 24) + 24) % 24)
+        }
+    }
+}
+
+/// One day of the ruler: shared hours tinted behind the ticks, a label every hour, a tag at midnight,
+/// and a "now" ring when you've moved away from now.
 struct RulerDay: View {
     let tag: String
     let use24: Bool
     let isLast: Bool
     let shared: [Range<Int>]
     let nowMinute: Int?
+    var labelOffset: Int = 0
+
+    static let bandTop: CGFloat = 14
+    static let bandBottom: CGFloat = 52
+    static let labelY: CGFloat = 66
 
     var body: some View {
         Canvas { ctx, size in
             let perQuarter = size.width / 96
             let perMinute = size.width / 1440
-            // The band: everyone in hours.
+            // Shared hours: a light tint behind the ticks with thin edges.
             for r in shared {
-                let rect = CGRect(x: CGFloat(r.lowerBound) * perMinute, y: 60,
-                                  width: CGFloat(r.count) * perMinute, height: 9)
-                let path = Path(roundedRect: rect, cornerRadius: 4.5)
-                ctx.fill(path, with: .color(Theme.sharedFill))
-                ctx.stroke(path, with: .color(Theme.sharedEdge), lineWidth: 1)
-                if rect.width >= 130 {
-                    let label = Text("Everyone in hours").font(.caption2.weight(.semibold)).foregroundStyle(Theme.sharedInk)
-                    ctx.draw(label, at: CGPoint(x: rect.minX + 6, y: rect.maxY + 8), anchor: .leading)
+                let rect = CGRect(x: CGFloat(r.lowerBound) * perMinute, y: Self.bandTop,
+                                  width: CGFloat(r.count) * perMinute, height: Self.bandBottom - Self.bandTop)
+                ctx.fill(Path(rect), with: .color(Theme.sharedFill))
+                for x in [rect.minX, rect.maxX] {
+                    ctx.fill(Path(CGRect(x: x - 0.5, y: rect.minY, width: 1, height: rect.height)), with: .color(Theme.sharedEdge))
+                }
+                // Always a word as well as the tint: shorter when the band is narrow.
+                let word = rect.width >= 110 ? "Shared hours" : (rect.width >= 46 ? "Shared" : nil)
+                if let word {
+                    let label = Text(word).font(.caption2.weight(.semibold)).foregroundStyle(Theme.sharedInk)
+                    ctx.draw(label, at: CGPoint(x: rect.minX + 5, y: Self.bandBottom - 7), anchor: .leading)
                 }
             }
             let end = isLast ? 96 : 95
             for q in 0...end {
                 let x = max(1, min(size.width - 1, CGFloat(q) * perQuarter))
-                let isHour = q % 4 == 0
-                let isHalf = q % 2 == 0
+                let other = q * 15 + labelOffset
+                let isHour = ((other % 60) + 60) % 60 == 0
+                let isHalf = ((other % 30) + 30) % 30 == 0
                 let isMidnight = q % 96 == 0
-                let h: CGFloat = isMidnight ? 40 : (isHour ? 28 : (isHalf ? 18 : 10))
+                let h: CGFloat = isMidnight ? 38 : (isHour ? 24 : (isHalf ? 14 : 8))
                 var path = Path()
-                path.move(to: CGPoint(x: x, y: isMidnight ? 0 : 6))
-                path.addLine(to: CGPoint(x: x, y: isMidnight ? 40 : 6 + h))
+                path.move(to: CGPoint(x: x, y: Self.bandTop))
+                path.addLine(to: CGPoint(x: x, y: Self.bandTop + h))
                 let color = isMidnight || isHour ? Theme.tickHour : (isHalf ? Theme.tickHalf : Theme.tickQuarter)
                 ctx.stroke(path, with: .color(color), lineWidth: isMidnight ? 2.5 : (isHour ? 1.5 : 1))
-                // No label at 1 am: the day's tag sits there.
-                if isHour && q > 4 && q < 96 {
-                    let label = Text(ThumbRuler.hourLabel(q / 4, use24: use24))
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Theme.muted)
-                    ctx.draw(label, at: CGPoint(x: x, y: 6 + h + 11))
-                }
+            }
+            // Hour labels (in the zone you're setting, if it isn't yours). None near midnight: the day's tag sits there.
+            for (m, hour) in RulerLabels.hours(offset: labelOffset) where m > 60 {
+                let label = Text(ThumbRuler.hourLabel(hour, use24: use24))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.muted)
+                ctx.draw(label, at: CGPoint(x: CGFloat(m) * perMinute, y: Self.labelY))
             }
             if let n = nowMinute {
-                let dot = CGRect(x: CGFloat(n) * perMinute - 3.5, y: 0, width: 7, height: 7)
-                ctx.fill(Path(ellipseIn: dot), with: .color(Theme.accent))
+                let cx = CGFloat(n) * perMinute
+                let ring = CGRect(x: cx - 5, y: 1, width: 10, height: 10)
+                ctx.fill(Path(ellipseIn: ring), with: .color(Theme.ground))
+                ctx.stroke(Path(ellipseIn: ring), with: .color(Theme.accent), lineWidth: 2)
+                let word = Text("now").font(.caption2.weight(.semibold)).foregroundStyle(Theme.accentDeep)
+                ctx.draw(word, at: CGPoint(x: cx + 8, y: 6), anchor: .leading)
             }
         }
         .overlay(alignment: .bottomLeading) {
             DayTagView(text: tag)
                 .padding(.leading, 6)
-                .padding(.bottom, 28)
+                .padding(.bottom, 11)
         }
     }
 }

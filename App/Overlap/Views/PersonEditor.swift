@@ -11,6 +11,7 @@ struct PersonEditor: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var newPhoto: Data?
     @State private var removePhoto = false
+    @State private var confirmDelete = false
     private let onSave: ((Person) -> Void)?
 
     /// `onSave` runs after the person is saved, for example to add a new person to a team.
@@ -74,7 +75,7 @@ struct PersonEditor: View {
                         .textInputAutocapitalization(.words)
                 }
                 Section {
-                    TextField("Nickname, like Roc", text: goesByBinding)
+                    TextField("Nickname", text: goesByBinding)
                         .textInputAutocapitalization(.words)
                 } header: {
                     Text("Goes by")
@@ -132,13 +133,21 @@ struct PersonEditor: View {
                 if !isNew {
                     Section {
                         Button("Delete \(person.firstName)", role: .destructive) {
-                            model.delete(person.id)
-                            dismiss()
+                            confirmDelete = true
                         }
+                        .frame(minHeight: 44)
                     }
                 }
             }
-            .navigationTitle(isNew || !person.isPlaced ? "Place person" : "Edit person")
+            .navigationTitle(isNew ? "Add person" : (person.isPlaced ? "Edit person" : "Set time zone"))
+            .confirmationDialog("Delete \(person.shownName)?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) {
+                    model.delete(person.id)
+                    dismiss()
+                }
+            } message: {
+                Text("They come off every team, and their picture is removed. This can't be undone.")
+            }
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: photoItem) { _, item in
                 guard let item else { return }

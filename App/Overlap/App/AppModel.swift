@@ -22,6 +22,12 @@ final class AppModel {
     private let fileURL: URL
     private let teamsURL: URL
     @ObservationIgnored private var observer: NSObjectProtocol?
+    /// A saved file exists but couldn't be read (for example before the iPhone's first unlock). Nothing is written
+    /// until it reads, so saved people and teams are never replaced by an empty list.
+    @ObservationIgnored private var loadFailed = false
+
+    /// Launched with -OverlapDemo (for App Store screenshots): made-up people, nothing read or saved.
+    static let isDemo = ProcessInfo.processInfo.arguments.contains("-OverlapDemo")
 
     init() {
         let dir = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
@@ -29,7 +35,12 @@ final class AppModel {
             ?? FileManager.default.temporaryDirectory
         fileURL = dir.appendingPathComponent("people.json")
         teamsURL = dir.appendingPathComponent("teams.json")
-        load()
+        if Self.isDemo {
+            people = DemoData.people
+            teams = DemoData.teams
+        } else {
+            load()
+        }
         calendarStatus = calendar.status
         observer = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: calendar.store,
                                                           queue: .main) { [weak self] _ in
@@ -50,6 +61,11 @@ final class AppModel {
     }
 
     func refresh() {
+        guard !Self.isDemo else { return }
+        if loadFailed {
+            loadFailed = false
+            load()
+        }
         calendarStatus = calendar.status
         guard isCalendarAuthorized else {
             meetings = []
@@ -70,6 +86,7 @@ final class AppModel {
     }
 
     func requestCalendar() async {
+        guard !Self.isDemo else { return }
         _ = await calendar.requestAccess()
         refresh()
     }
@@ -150,6 +167,7 @@ final class AppModel {
     // MARK: Pictures
 
     func setPhoto(_ data: Data, for id: UUID) {
+        guard !Self.isDemo else { return }
         if PhotoStore.save(data, for: id) { photoVersion += 1 }
     }
 
@@ -216,32 +234,42 @@ final class AppModel {
     }
 
     private func load() {
-        if let data = try? Data(contentsOf: fileURL),
-           let list = try? JSONDecoder().decode([Person].self, from: data) {
-            people = list
+        let files = FileManager.default
+        if files.fileExists(atPath: fileURL.path) {
+            if let data = try? Data(contentsOf: fileURL),
+               let list = try? JSONDecoder().decode([Person].self, from: data) {
+                people = list
+            } else {
+                loadFailed = true
+            }
         }
         // 0.12: clean up Army address book names saved before ("George A MAJ USARMY ... (USA) Kilgore").
         var cleaned = false
         for i in people.indices where people[i].directoryName == nil {
             if people[i].cleanDirectoryName() { cleaned = true }
         }
-        if cleaned { persist() }
+        if cleaned && !loadFailed { persist() }
         hidden = Set(UserDefaults.standard.stringArray(forKey: SettingsKey.hiddenInvites) ?? [])
         var saved: [Team]? = nil
-        if let data = try? Data(contentsOf: teamsURL) {
-            saved = try? JSONDecoder().decode([Team].self, from: data)
+        if files.fileExists(atPath: teamsURL.path) {
+            if let data = try? Data(contentsOf: teamsURL),
+               let list = try? JSONDecoder().decode([Team].self, from: data) {
+                saved = list
+            } else {
+                loadFailed = true
+            }
         }
         teams = TeamMigration.teams(existing: saved, people: people)
-        if saved == nil || saved?.isEmpty == true { persistTeams() }
+        if !loadFailed && (saved == nil || saved?.isEmpty == true) { persistTeams() }
     }
 
     private func persistTeams() {
-        guard let data = try? JSONEncoder().encode(teams) else { return }
+        guard !Self.isDemo, !loadFailed, let data = try? JSONEncoder().encode(teams) else { return }
         try? data.write(to: teamsURL, options: [.atomic, .completeFileProtection])
     }
 
     private func persist() {
-        guard let data = try? JSONEncoder().encode(people) else { return }
+        guard !Self.isDemo, !loadFailed, let data = try? JSONEncoder().encode(people) else { return }
         try? data.write(to: fileURL, options: [.atomic, .completeFileProtection])
     }
 }
@@ -256,6 +284,7 @@ enum SettingsKey {
     static let myName = "myName"
     static let hiddenInvites = "hiddenInvites"
     static let appearance = "appearance"
+    static let rulerHintShown = "rulerHintShown"
 }
 
 /// Light or dark, chosen in Settings. Match iPhone follows the system setting.
