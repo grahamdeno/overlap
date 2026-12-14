@@ -30,7 +30,8 @@ def scan(text: str):
 
 def check() -> int:
     bad = 0
-    for path in sorted(Path("App/Overlap").rglob("*.swift")):
+    paths = sorted(Path("App/Overlap").rglob("*.swift")) + sorted(Path("App/OverlapWidgets").rglob("*.swift"))
+    for path in paths:
         for line, why in scan(path.read_text(encoding="utf-8")):
             print(f"::error file={path},line={line}::{why} is not allowed in Overlap")
             bad += 1

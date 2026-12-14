@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system.rawValue
     @Environment(AppModel.self) private var model
     @State private var reorderingTeams = false
+    @State private var showPro = false
 
     var body: some View {
         NavigationStack {
@@ -23,6 +24,30 @@ struct SettingsView: View {
                     Text("Your name")
                 } footer: {
                     Text("Used in place of \u{201C}you\u{201D} when you copy times to send to someone.")
+                }
+                Section {
+                    if model.isPro {
+                        Label("Overlap Pro is on", systemImage: "checkmark.seal.fill")
+                            .foregroundStyle(Theme.accentDeep)
+                            .frame(minHeight: 44)
+                    } else {
+                        Button {
+                            showPro = true
+                        } label: {
+                            HStack {
+                                Text("Overlap Pro")
+                                Spacer()
+                                Text(model.store.price ?? "").foregroundStyle(Theme.muted)
+                            }
+                            .frame(minHeight: 44)
+                        }
+                        Button("Restore purchase") { Task { await model.store.restore() } }
+                            .frame(minHeight: 44)
+                    }
+                } header: {
+                    Text("Overlap Pro")
+                } footer: {
+                    Text(model.isPro ? "More teams, widgets and pictures." : "More teams, widgets and pictures, for one purchase.")
                 }
                 Section {
                     HStack {
@@ -104,6 +129,7 @@ struct SettingsView: View {
                 }
             }
             .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
+            .sheet(isPresented: $showPro) { ProSheet() }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

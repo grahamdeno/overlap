@@ -26,6 +26,7 @@ struct RootView: View {
         .onChange(of: appearance) { _, _ in applyAppearance() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.refresh(); applyAppearance() }
+            if phase == .background { model.updateWidget() }
         }
     }
 

@@ -677,3 +677,29 @@ final class OnePointOhTests: XCTestCase {
         XCTAssertTrue(DemoData.people.allSatisfy(\.isPlaced))
     }
 }
+
+final class ProTests: XCTestCase {
+    func testFreeKeepsOneTeam() {
+        XCTAssertTrue(ProRules.canAddTeam(teamCount: 0, isPro: false))
+        XCTAssertFalse(ProRules.canAddTeam(teamCount: 1, isPro: false))
+        XCTAssertTrue(ProRules.canAddTeam(teamCount: 5, isPro: true))
+        XCTAssertEqual(ProRules.productID, "com.grahamdeno.overlap.pro")
+    }
+
+    func testWidgetSnapshotGroupsZones() {
+        let ny = TimeZone(identifier: "America/New_York")!
+        let day = Date(timeIntervalSince1970: 1_796_742_000)
+        let people = [
+            Person(name: "Ana Ruiz", city: "Austin", timeZoneID: "America/Chicago"),
+            Person(name: "Joe Diaz", city: "Chicago", timeZoneID: "America/Chicago"),
+            Person(name: "Mei Tanaka", city: "San Francisco", timeZoneID: "America/Los_Angeles"),
+            Person(name: "No Zone", city: "", timeZoneID: ""),
+        ]
+        let s = WidgetSnapshot.make(teamName: "Platform", people: people, myStart: 540, myEnd: 1020, use24: false,
+                                    isPro: true, at: day, base: ny)
+        XCTAssertEqual(s.zones.map(\.timeZoneID), ["America/Los_Angeles", "America/Chicago"])
+        XCTAssertEqual(s.zones[1].names.count, 2)
+        let back = try? JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(s))
+        XCTAssertEqual(back, s)
+    }
+}

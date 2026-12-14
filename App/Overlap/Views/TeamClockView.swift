@@ -34,6 +34,7 @@ struct TeamClockView: View {
     /// Rows tapped open to show each person.
     @State private var expandedRows: Set<String> = []
     @State private var showSettings = false
+    @State private var proReason: String?
     @State private var placing: Person?
     /// Starts true only for the App Store screenshot of the copied-times preview.
     @State private var copied = AppModel.demoShot == "copy"
@@ -183,6 +184,8 @@ struct TeamClockView: View {
                     setReference("America/Los_Angeles")
                 case "team":
                     editingTeam = currentTeam
+                case "pro":
+                    proReason = "Add another team"
                 default: break
                 }
                 return
@@ -221,6 +224,13 @@ struct TeamClockView: View {
             }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
+        .sheet(isPresented: Binding(get: { proReason != nil }, set: { if !$0 { proReason = nil } })) {
+            ProSheet(reason: proReason).presentationDetents([.large])
+        }
+        .onChange(of: selectedTeamID) { model.updateWidget() }
+        .onChange(of: use24) { model.updateWidget() }
+        .onChange(of: myStart) { model.updateWidget() }
+        .onChange(of: myEnd) { model.updateWidget() }
         .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
         .sheet(isPresented: $addingNew) {
             PersonEditor(person: Person(name: "", city: "", timeZoneID: "")) { saved in
@@ -318,7 +328,13 @@ struct TeamClockView: View {
                 if let t = currentTeam {
                     Button("Edit \(t.name)", systemImage: "pencil") { editingTeam = t }
                 }
-                Button("New team", systemImage: "plus") { editingTeam = Team(name: "") }
+                Button("New team", systemImage: "plus") {
+                    if ProRules.canAddTeam(teamCount: model.teams.count, isPro: model.isPro) {
+                        editingTeam = Team(name: "")
+                    } else {
+                        proReason = "Add another team"
+                    }
+                }
                 if model.teams.count > 1 {
                     Button("Reorder teams", systemImage: "arrow.left.arrow.right") { reorderingTeams = true }
                 }
