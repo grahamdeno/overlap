@@ -19,9 +19,12 @@ targets:
     platform: iOS
     sources:
       - App/Overlap
+    dependencies:
+      - target: OverlapWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.grahamdeno.overlap
+        CODE_SIGN_ENTITLEMENTS: Config/Overlap.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Overlap
@@ -35,6 +38,22 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+  OverlapWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - App/OverlapWidgets
+      - App/Overlap/Model
+      - App/Overlap/Services/CalendarService.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.grahamdeno.overlap.widgets
+        CODE_SIGN_ENTITLEMENTS: Config/OverlapWidgets.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Config/Widgets-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Overlap
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: "1"
   OverlapTests:
     type: bundle.unit-test
     platform: iOS

@@ -66,6 +66,7 @@ jobs:
           shot dark pacific pacific-dark
           shot light copy copy-light
           shot light team team-light
+          shot light pro pro-light
           sips -g pixelWidth -g pixelHeight shots/*.png
           # The website clips: the app plays its demo tour while the simulator records, in light and in dark.
           for look in light dark; do

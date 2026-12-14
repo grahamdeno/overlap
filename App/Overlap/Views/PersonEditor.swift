@@ -12,6 +12,7 @@ struct PersonEditor: View {
     @State private var newPhoto: Data?
     @State private var removePhoto = false
     @State private var confirmDelete = false
+    @State private var showPro = false
     private let onSave: ((Person) -> Void)?
 
     /// `onSave` runs after the person is saved, for example to add a new person to a team.
@@ -54,8 +55,13 @@ struct PersonEditor: View {
                             .clipShape(Circle())
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 8) {
-                            PhotosPicker(selection: $photoItem, matching: .images) {
-                                Text(hasPhoto ? "Change picture" : "Choose a picture")
+                            if model.isPro {
+                                PhotosPicker(selection: $photoItem, matching: .images) {
+                                    Text(hasPhoto ? "Change picture" : "Choose a picture")
+                                }
+                            } else {
+                                Button(hasPhoto ? "Change picture" : "Choose a picture") { showPro = true }
+                                    .buttonStyle(.borderless)
                             }
                             if hasPhoto {
                                 Button("Remove picture", role: .destructive) {
@@ -68,7 +74,8 @@ struct PersonEditor: View {
                     }
                     .frame(minHeight: 72)
                 } footer: {
-                    Text("Pictures come from your Photos and stay on this iPhone.")
+                    Text(model.isPro ? "Pictures come from your Photos and stay on this iPhone."
+                         : "Pictures are part of Overlap Pro. They come from your Photos and stay on this iPhone.")
                 }
                 Section("Name") {
                     TextField("Name", text: $person.name)
@@ -140,6 +147,7 @@ struct PersonEditor: View {
                 }
             }
             .navigationTitle(isNew ? "Add person" : (person.isPlaced ? "Edit person" : "Set time zone"))
+            .sheet(isPresented: $showPro) { ProSheet(reason: "Add pictures") }
             .confirmationDialog("Delete \(person.shownName)?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete", role: .destructive) {
                     model.delete(person.id)

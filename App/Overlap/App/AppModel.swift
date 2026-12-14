@@ -1,6 +1,7 @@
 import EventKit
 import Foundation
 import Observation
+import WidgetKit
 
 /// App state: the people list (saved on this iPhone only) and the meetings read from the calendar.
 @MainActor
@@ -19,9 +20,13 @@ final class AppModel {
     private(set) var calendarStatus: EKAuthorizationStatus = .notDetermined
 
     let calendar = CalendarService()
+    /// Overlap Pro (more teams, widgets, pictures).
+    let store = Purchases()
+    var isPro: Bool { store.isPro }
     private let fileURL: URL
     private let teamsURL: URL
     @ObservationIgnored private var observer: NSObjectProtocol?
+    @ObservationIgnored private var proObserver: NSObjectProtocol?
     /// A saved file exists but couldn't be read (for example before the iPhone's first unlock). Nothing is written
     /// until it reads, so saved people and teams are never replaced by an empty list.
     @ObservationIgnored private var loadFailed = false
@@ -46,6 +51,9 @@ final class AppModel {
             load()
         }
         calendarStatus = calendar.status
+        proObserver = NotificationCenter.default.addObserver(forName: .overlapProChanged, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.updateWidget() }
+        }
         observer = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: calendar.store,
                                                           queue: .main) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
@@ -69,6 +77,7 @@ final class AppModel {
         if loadFailed {
             loadFailed = false
             load()
+            if !loadFailed { updateWidget() }
         }
         calendarStatus = calendar.status
         guard isCalendarAuthorized else {
@@ -83,6 +92,23 @@ final class AppModel {
         let back = cal.date(byAdding: .day, value: -30, to: today) ?? today
         let ahead = cal.date(byAdding: .day, value: 30, to: today) ?? today
         wideMeetings = calendar.meetings(from: back, to: ahead)
+    }
+
+    /// Writes the selected team's zones for the widgets and asks them to redraw. A copy only; nothing leaves the iPhone.
+    func updateWidget() {
+        // Never write while the saved files couldn't be read (for example before first unlock): it would blank the widget.
+        guard !Self.isDemo, !loadFailed else { return }
+        let d = UserDefaults.standard
+        let teamID = d.string(forKey: SettingsKey.team) ?? ""
+        let team = teams.first { $0.id.uuidString == teamID } ?? teams.first
+        let snapshot = WidgetSnapshot.make(teamName: team?.name ?? "", people: team.map { members(of: $0) } ?? [],
+                                           myStart: d.object(forKey: SettingsKey.myStart) as? Int ?? 9 * 60,
+                                           myEnd: d.object(forKey: SettingsKey.myEnd) as? Int ?? 17 * 60,
+                                           use24: d.bool(forKey: SettingsKey.use24), isPro: isPro)
+        if snapshot != WidgetSnapshot.load() {
+            snapshot.save()
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 
     func refreshAsync() async {
@@ -268,11 +294,13 @@ final class AppModel {
     }
 
     private func persistTeams() {
+        defer { updateWidget() }
         guard !Self.isDemo, !loadFailed, let data = try? JSONEncoder().encode(teams) else { return }
         try? data.write(to: teamsURL, options: [.atomic, .completeFileProtection])
     }
 
     private func persist() {
+        defer { updateWidget() }
         guard !Self.isDemo, !loadFailed, let data = try? JSONEncoder().encode(people) else { return }
         try? data.write(to: fileURL, options: [.atomic, .completeFileProtection])
     }
@@ -289,6 +317,7 @@ enum SettingsKey {
     static let hiddenInvites = "hiddenInvites"
     static let appearance = "appearance"
     static let rulerHintShown = "rulerHintShown"
+    static let proCached = "proCached"
 }
 
 /// Light or dark, chosen in Settings. Match iPhone follows the system setting.

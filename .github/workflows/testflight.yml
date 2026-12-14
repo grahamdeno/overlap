@@ -65,11 +65,16 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee "$RUNNER_TEMP/archive.log" | tail -n 40 \
             || { grep -E "error:|Error|No profiles|No Accounts|certificate|provisioning" "$RUNNER_TEMP/archive.log" | sort -u | head -25 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
 
-      - name: Sign the archive ad hoc
+      - name: Sign the archive ad hoc with each target's entitlements
         run: |
           APP="$RUNNER_TEMP/Overlap.xcarchive/Products/Applications/Overlap.app"
           find "$APP" -depth \( -name "*.framework" -o -name "*.dylib" \) -print -exec codesign --force --sign - {} \;
-          codesign --force --sign - --generate-entitlement-der "$APP"
+          # The widget, then the app, each with its App Group, so the App Store profiles include the group.
+          test -d "$APP/PlugIns/OverlapWidgets.appex" || { echo "::error::Widget extension missing from the archive"; exit 1; }
+          codesign --force --sign - --entitlements Config/OverlapWidgets.entitlements --generate-entitlement-der "$APP/PlugIns/OverlapWidgets.appex"
+          codesign -d --entitlements - "$APP/PlugIns/OverlapWidgets.appex" 2>&1 | grep -q "group.com.grahamdeno.overlap" || { echo "::error::Widget has no App Group entitlement"; exit 1; }
+          codesign --force --sign - --entitlements Config/Overlap.entitlements --generate-entitlement-der "$APP"
+          codesign -d --entitlements - "$APP" 2>&1 | grep -q "group.com.grahamdeno.overlap" || { echo "::error::App has no App Group entitlement"; exit 1; }
 
       - name: Check usage descriptions in the archived app
         run: |
