@@ -26,9 +26,11 @@ WHAT YOU CAN DO
 • See your team's shared hours
 • Set a time in a teammate's zone, or in yours
 • Copy the times as text for a chat or an invite, with UTC (Zulu) if you need it
-• Keep several teams and switch between them at the top
-• Add a nickname and a picture for each person
+• Add a nickname for each person
 • 12 or 24-hour time; Light, Dark or match your iPhone
+
+OVERLAP PRO
+Free for one team, with everything above. Overlap Pro adds more teams, Home Screen and Lock Screen widgets, and a picture for each person. One purchase, shared with your family. No subscription.
 
 PRIVATE BY DESIGN
 Overlap reads your calendar only to find who is invited to your meetings, and only if you allow it. It never changes your calendar. The names, emails and pictures you add stay on this iPhone. There is no account, no analytics and no network code.
@@ -46,7 +48,7 @@ https://overlap.tangomike.app/support · https://overlap.tangomike.app · https:
 2026 Graham DeNoyer
 
 ## Price and availability
-Free, no in-app purchases. Every storefront except the 27 EU countries; new countries not added automatically.
+Free download. One in-app purchase: Overlap Pro (`com.grahamdeno.overlap.pro`, non-consumable, Family Sharing on), $2.99 for the first three months after release, then $4.99. Every storefront except the 27 EU countries; new countries not added automatically.
 
 ## Age rating
 Every content question None; every yes-or-no question No. Expected 4+.
@@ -60,6 +62,7 @@ Every content question None; every yes-or-no question No. Expected 4+.
 3. Copied times
 4. Team editor
 5. Main screen, dark
+In-app purchase review screenshot: the Overlap Pro sheet (`pro-light`).
 
 ## Review notes
 Overlap shows coworkers' local times next to your own. No account or sign-in. The app has no network code and collects no data; everything stays on the device.
@@ -77,5 +80,7 @@ To test without a work calendar (no permission needed):
 8. Tap the gear for Settings: your name, 24-hour time, working hours, appearance, calendar access, and the privacy policy and support links.
 
 To test the calendar path: tap "Start from a meeting" and allow access when asked. Pick a repeating meeting with invitees. If there are none, the app lists people from recent meetings, and people can always be added by hand.
+
+Overlap Pro (in-app purchase): Settings, Overlap Pro, Unlock. It adds more teams (people button, New team), widgets and pictures. Restore purchase is in Settings and on the Pro sheet.
 
 To delete data: open a person and tap Delete (it asks first), delete a team from the team menu, or delete the app.
