@@ -9,17 +9,35 @@ struct FirstTeamSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let teamID: UUID
-    var onAddByHand: () -> Void = {}
-    var onDone: (Team) -> Void = { _ in }
+    let onAddByHand: () -> Void
+    let onDone: (Team) -> Void
 
     enum Step: Hashable { case reason, calendarOff, pick, zones([UUID]) }
 
-    @State private var step: Step = .pick
-    @State private var askedFirst = false
+    @State private var step: Step
+    @State private var askedFirst: Bool
     @State private var chosen: MeetingSeries?
     @State private var unchecked: Set<String> = []
     @State private var pickedSuggestions: Set<String> = []
-    @State private var started = false
+
+    init(teamID: UUID, onAddByHand: @escaping () -> Void = {}, onDone: @escaping (Team) -> Void = { _ in }) {
+        self.teamID = teamID
+        self.onAddByHand = onAddByHand
+        self.onDone = onDone
+        // Pick the first step before the sheet shows, so it never flashes the wrong one.
+        let first = FirstTeamSheet.firstStep(EKEventStore.authorizationStatus(for: .event))
+        _step = State(initialValue: first)
+        _askedFirst = State(initialValue: first == .reason)
+    }
+
+    /// Not asked yet, or only write access from an old build (full access can still be asked for): explain first.
+    static func firstStep(_ status: EKAuthorizationStatus) -> Step {
+        switch status {
+        case .fullAccess: return .pick
+        case .notDetermined, .writeOnly: return .reason
+        default: return .calendarOff
+        }
+    }
 
     private var stepCount: Int { askedFirst ? 3 : 2 }
     private var stepIndex: Int {
@@ -57,7 +75,7 @@ struct FirstTeamSheet: View {
             }
         }
         .interactiveDismissDisabled(isZones)
-        .onAppear(perform: begin)
+        .onAppear { model.refresh() }
     }
 
     private var isZones: Bool { if case .zones = step { return true } else { return false } }
@@ -102,19 +120,6 @@ struct FirstTeamSheet: View {
         }
     }
 
-    private func begin() {
-        guard !started else { return }
-        started = true
-        model.refresh()
-        switch model.calendarStatus {
-        case .fullAccess: step = .pick
-        case .notDetermined:
-            askedFirst = true
-            step = .reason
-        default: step = .calendarOff
-        }
-    }
-
     // MARK: Steps
 
     private var reason: some View {
@@ -140,8 +145,7 @@ struct FirstTeamSheet: View {
                 Text("Continue").font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
-            Button("Add people yourself") { addByHand() }
-                .frame(maxWidth: .infinity, minHeight: 44)
+            wideButton("Add people yourself") { addByHand() }
         }
         .padding(24)
     }
@@ -166,10 +170,15 @@ struct FirstTeamSheet: View {
                 Text("Open Settings").font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
-            Button("Add people yourself") { addByHand() }
-                .frame(maxWidth: .infinity, minHeight: 44)
+            wideButton("Add people yourself") { addByHand() }
         }
         .padding(24)
+    }
+
+    private func wideButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+        }
     }
 
     @ViewBuilder

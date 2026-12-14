@@ -1,3 +1,4 @@
+import EventKit
 import XCTest
 import UIKit
 @testable import Overlap
@@ -639,6 +640,13 @@ final class OnePointOhTests: XCTestCase {
         XCTAssertTrue(FirstTeamSheet.hasPlaceholderName(Team(name: "My team")))
         XCTAssertTrue(FirstTeamSheet.hasPlaceholderName(Team(name: "New team")))
         XCTAssertFalse(FirstTeamSheet.hasPlaceholderName(Team(name: "Platform")))
+    }
+
+    func testFirstStepFollowsCalendarAccess() {
+        XCTAssertEqual(FirstTeamSheet.firstStep(.fullAccess), .pick)
+        XCTAssertEqual(FirstTeamSheet.firstStep(.notDetermined), .reason)
+        XCTAssertEqual(FirstTeamSheet.firstStep(.writeOnly), .reason)
+        XCTAssertEqual(FirstTeamSheet.firstStep(.denied), .calendarOff)
     }
 
     func testRulerLabelsInAnotherZone() {

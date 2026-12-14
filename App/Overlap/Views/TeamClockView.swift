@@ -136,6 +136,10 @@ struct TeamClockView: View {
         }
         .background(Theme.ground)
         .onChange(of: selectedTeamID) { setReference(nil) }
+        // The zone you were setting times in is gone (person moved or deleted): back to your own time.
+        .onChange(of: refGroupID == nil) { _, gone in
+            if gone && referenceZoneID != nil { setReference(nil) }
+        }
         .task {
             // Keep "Now" current while the screen is open.
             while !Task.isCancelled {
@@ -403,9 +407,12 @@ struct TeamClockView: View {
             }
             .buttonStyle(.borderedProminent)
             .padding(.top, 4)
-            Button("Add someone new") { addingNew = true }
-                .font(.body.weight(.medium))
-                .frame(minHeight: 44)
+            Button { addingNew = true } label: {
+                Text("Add someone new")
+                    .font(.body.weight(.medium))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
         }
         .padding(20)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -1028,10 +1035,16 @@ struct ThumbRuler: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         // One haptic per step: firmer on the hour, a soft tap entering or leaving shared hours, a tick otherwise.
         .sensoryFeedback(trigger: Int(minutes) / 15) { old, new in
-            if new % 4 == 0 { return .impact(weight: .medium, intensity: 0.5) }
+            if isLabeledHour(new * 15) { return .impact(weight: .medium, intensity: 0.5) }
             if isShared(old * 15) != isShared(new * 15) { return .impact(weight: .light, intensity: 0.7) }
             return .selection
         }
+    }
+
+    /// On the hour in the zone the labels show (yours, or the one you're setting times in).
+    private func isLabeledHour(_ minute: Int) -> Bool {
+        let other = minute + labelOffset(minute / 1440)
+        return ((other % 60) + 60) % 60 == 0
     }
 
     private func isShared(_ minute: Int) -> Bool {
@@ -1130,9 +1143,11 @@ struct RulerDay: View {
                 for x in [rect.minX, rect.maxX] {
                     ctx.fill(Path(CGRect(x: x - 0.5, y: rect.minY, width: 1, height: rect.height)), with: .color(Theme.sharedEdge))
                 }
-                if rect.width >= 110 {
-                    let label = Text("Shared hours").font(.caption2.weight(.semibold)).foregroundStyle(Theme.sharedInk)
-                    ctx.draw(label, at: CGPoint(x: rect.minX + 6, y: Self.bandBottom - 7), anchor: .leading)
+                // Always a word as well as the tint: shorter when the band is narrow.
+                let word = rect.width >= 110 ? "Shared hours" : (rect.width >= 46 ? "Shared" : nil)
+                if let word {
+                    let label = Text(word).font(.caption2.weight(.semibold)).foregroundStyle(Theme.sharedInk)
+                    ctx.draw(label, at: CGPoint(x: rect.minX + 5, y: Self.bandBottom - 7), anchor: .leading)
                 }
             }
             let end = isLast ? 96 : 95

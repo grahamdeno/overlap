@@ -30,8 +30,7 @@ struct Meeting: Identifiable, Hashable {
 }
 
 /// Reads the iPhone's calendars, including Exchange and Google accounts added in Settings.
-/// Overlap never saves, edits or removes events from code. The only way an event is added is Apple's own
-/// event editor, after the person taps Make the event. CI's privacy guard checks this.
+/// Overlap only reads: it never saves, edits or removes events. CI's privacy guard checks this.
 final class CalendarService {
     let store = EKEventStore()
 
