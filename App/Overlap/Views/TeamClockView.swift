@@ -366,24 +366,31 @@ struct TeamClockView: View {
         if expandedRows.contains(id) { expandedRows.remove(id) } else { expandedRows.insert(id) }
     }
 
-    /// "Everyone's in hours 12 pm to 5 pm" when you're outside that time; "No shared hours on Thu" when there is none.
-    @ViewBuilder
+    /// One steady line above the ruler: "Everyone's in hours 12 pm to 5 pm", "Everyone's in hours until 5 pm"
+    /// while you're inside that time, or "No shared hours on Thu".
     private func sharedLine(members: [Person], ranges: [Range<Int>], inShared: Bool, day: Date) -> some View {
         let placed = members.contains(where: \.isPlaced)
-        if placed && !inShared {
-            Group {
-                if let r = ranges.first,
-                   let a = Calendar.current.date(byAdding: .minute, value: r.lowerBound, to: day),
-                   let b = Calendar.current.date(byAdding: .minute, value: r.upperBound, to: day) {
-                    Text("Everyone's in hours \(clock.time(a)) to \(clock.time(b))")
-                } else {
-                    Text("No shared hours on \(clock.weekday(day))")
-                }
+        // Always one line of the same height, so nothing below it moves.
+        let text: String = {
+            guard placed else { return " " }
+            guard let r = ranges.first,
+                  let a = Calendar.current.date(byAdding: .minute, value: r.lowerBound, to: day),
+                  let b = Calendar.current.date(byAdding: .minute, value: r.upperBound, to: day) else {
+                return "No shared hours on \(clock.weekday(day))"
             }
+            return inShared ? "Everyone's in hours until \(clock.time(b))" : "Everyone's in hours \(clock.time(a)) to \(clock.time(b))"
+        }()
+        return Text(text)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(Theme.muted)
-            .padding(.top, 6)
-        }
+            .foregroundStyle(inShared ? Theme.accentDeep : Theme.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 12)
+            .contentTransition(.opacity)
     }
 
     private func controls(groups: [ZoneGroup], date: Date) -> some View {
@@ -462,6 +469,7 @@ struct TimePill: View {
                 .font(.system(size: timeSize * 0.62, weight: .semibold))
                 .foregroundStyle(MarkStyle.symbolColor(mark))
                 .contentTransition(.symbolEffect(.replace))
+                .frame(width: timeSize * 0.9)
                 .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - timeSize * 0.08 }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(parts.main)
@@ -656,6 +664,11 @@ struct YourCardLine: View {
     /// The time grows with larger text up to a size that still fits a small iPhone.
     static func cappedTime(_ scaled: CGFloat) -> CGFloat { min(scaled, 44) }
 
+    /// 10:45 pm today: two-digit hour, the widest a time gets.
+    static var widestTime: Date {
+        Calendar.current.date(bySettingHour: 22, minute: 45, second: 0, of: Date()) ?? Date()
+    }
+
     var body: some View {
         let mark = TeamClock.mark(minutes: TimeMath.minutesOfDay(date, in: .current), workStart: myStart, workEnd: myEnd)
         let time = clock.time(date)
@@ -675,8 +688,9 @@ struct YourCardLine: View {
             Text(caption)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.accentDeep)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .contentTransition(.opacity)
-                .fixedSize(horizontal: false, vertical: true)
             if !mates.isEmpty {
                 (Text("Also: ").foregroundColor(Theme.muted)
                  + Text(mates.map(\.shownName).joined(separator: ", ")).bold().foregroundColor(Theme.ink))
@@ -684,14 +698,19 @@ struct YourCardLine: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        let size = YourCardLine.cappedTime(timeSize)
         let right = VStack(alignment: .trailing, spacing: 3) {
-            TimePill(mark: mark, time: time, timeSize: YourCardLine.cappedTime(timeSize))
-            if let word = mark.status.word {
-                Text(word)
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(Theme.muted)
-                    .padding(.trailing, 8)
+            // The widest time is laid out hidden underneath, so the time never changes the card's width.
+            ZStack(alignment: .trailing) {
+                TimePill(mark: mark, time: clock.time(YourCardLine.widestTime), timeSize: size).hidden()
+                TimePill(mark: mark, time: time, timeSize: size)
             }
+            // The word's line is always kept, so the card's height never changes.
+            Text(mark.status.word ?? " ")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Theme.muted)
+                .padding(.trailing, 8)
+                .accessibilityHidden(mark.status.word == nil)
         }
 
         Group {
@@ -707,9 +726,7 @@ struct YourCardLine: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.accentSoft,
-                    in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 6,
-                                               bottomTrailingRadius: 6, topTrailingRadius: 20, style: .continuous))
+        .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(mark: mark, time: time, caption: caption))
         .accessibilityHint("Double-tap twice quickly to go back to now")
@@ -717,14 +734,14 @@ struct YourCardLine: View {
 
     static func caption(date: Date, now: Date, isNow: Bool, inShared: Bool, clock: Clock) -> String {
         let when = isNow ? "Now" : TeamClock.whenLabel(date, now: now, clock: clock)
-        if inShared { return "Everyone's in hours · \(when)" }
         return "\(when) · \(TeamClock.zoneName(.current, at: date))"
     }
 
     private func spoken(mark: ClockMark, time: String, caption: String) -> String {
         let others = mates.map(\.shownName).joined(separator: ", ")
         let with = others.isEmpty ? "" : " Also at your time: \(others)."
-        return "You. \(caption). \(time) \(TeamClock.zoneName(.current, at: date)), \(mark.status.spoken).\(with)"
+        let shared = inShared ? " Everyone's in hours." : ""
+        return "You. \(caption).\(shared) \(time) \(TeamClock.zoneName(.current, at: date)), \(mark.status.spoken).\(with)"
     }
 }
 
