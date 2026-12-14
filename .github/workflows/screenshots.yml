@@ -1,0 +1,62 @@
+name: screenshots
+# Takes App Store and website screenshots in the simulator, using demo mode (made-up people).
+# Uploads and deploys nothing: the pictures are saved as a run artifact only.
+
+on:
+  push:
+    branches: [screenshots]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Pick the largest iPhone
+        id: sim
+        run: |
+          xcrun simctl list devices available iPhone
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1 | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')
+          [ -n "$UDID" ] || { echo "::error::No Pro Max simulator"; exit 1; }
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build -project Overlap.xcodeproj -scheme Overlap \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO | tail -5
+      - name: Take screenshots
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          mkdir -p shots
+          APP=build/dd/Build/Products/Debug-iphonesimulator/Overlap.app
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" "$APP"
+          # Times as seen from New York on a weekday morning-to-afternoon: real clock, Eastern base zone.
+          for look in light dark; do
+            xcrun simctl ui "$UDID" appearance $look
+            xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
+            SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -rulerHintShown YES
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "shots/main-$look.png"
+          done
+          sips -g pixelWidth -g pixelHeight shots/*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overlap-screenshots
+          path: shots/
