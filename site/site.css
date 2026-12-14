@@ -30,3 +30,10 @@ section{padding:28px 0}
 .small{font-size:15px;color:var(--muted)}
 footer{padding:28px 0 40px;color:var(--muted);font-size:15px}
 footer a{color:var(--muted)}
+.center{text-align:center}
+.center .lede{margin-left:auto;margin-right:auto}
+.shots{display:flex;justify-content:center;gap:28px;padding-top:8px}
+.shots img{width:min(300px,44vw);height:auto;border-radius:36px;box-shadow:0 20px 50px rgba(18,22,28,.18)}
+.points{padding-top:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;text-align:center}
+.points p{margin:0;color:var(--muted)}
+.points strong{color:var(--ink)}
