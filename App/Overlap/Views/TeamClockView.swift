@@ -1087,7 +1087,7 @@ struct ThumbRuler: View {
         let m0 = minutes - Double(d * 1440)
         let half = Double(width / 2)
         let left = m0 - half / Double(perMinute)
-        if let r = shared(d).first(where: { Double($0.lowerBound) < left + 60 / Double(perMinute) && Double($0.upperBound) > left }),
+        if let r = shared(d).first(where: { Double($0.lowerBound) < left + 5 / Double(perMinute) && Double($0.upperBound) > left }),
            Double(r.upperBound) - left > 110 / Double(perMinute) {
             Text("Shared hours")
                 .font(.caption2.weight(.semibold))
