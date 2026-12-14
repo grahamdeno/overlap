@@ -79,6 +79,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan appstore-screenshots
           git rm -rq --cached .
-          git add -f shots/*.png
+          git add -f shots/
           git commit -qm "Screenshots from ${GITHUB_SHA::7} (demo mode, made-up people)"
           git push -f origin HEAD:appstore-screenshots
