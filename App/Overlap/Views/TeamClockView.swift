@@ -188,7 +188,7 @@ struct TeamClockView: View {
             }
             // Website clip only (-OverlapDemo -OverlapDemoTour): slide three hours ahead, set a time in Pacific, back.
             guard AppModel.isDemoTour else { return }
-            try? await Task.sleep(for: .seconds(1.5))
+            try? await Task.sleep(for: .seconds(3))
             minutes = (minutes / 15).rounded() * 15
             isNow = false
             for _ in 0..<12 {
@@ -543,6 +543,7 @@ struct TeamClockView: View {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.ink)
                     .lineLimit(6)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(10)
                     .frame(maxWidth: 300, alignment: .leading)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -1041,6 +1042,9 @@ struct ThumbRuler: View {
                 }
                 .allowsHitTesting(false)
             }
+            .overlay(alignment: .topLeading) {
+                pinnedSharedLabel(width: geo.size.width)
+            }
             .overlay(alignment: .bottomLeading) {
                 let day = Int(minutes) / 1440
                 if day > 0 {
@@ -1072,6 +1076,27 @@ struct ThumbRuler: View {
             if isLabeledHour(new * 15) { return .impact(weight: .medium, intensity: 0.5) }
             if isShared(old * 15) != isShared(new * 15) { return .impact(weight: .light, intensity: 0.7) }
             return .selection
+        }
+    }
+
+    /// "Shared hours" at the ruler's left edge while the needle's shared stretch began off screen, so the word
+    /// is never cut in half. When the stretch's start is on screen, the day's drawing shows the word there instead.
+    @ViewBuilder
+    private func pinnedSharedLabel(width: CGFloat) -> some View {
+        let d = Int(minutes) / 1440
+        let m0 = minutes - Double(d * 1440)
+        let half = Double(width / 2)
+        let left = m0 - half / Double(perMinute)
+        if let r = shared(d).first(where: { Double($0.lowerBound) < left + 60 / Double(perMinute) && Double($0.upperBound) > left }),
+           Double(r.upperBound) - left > 110 / Double(perMinute) {
+            Text("Shared hours")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Theme.sharedInk)
+                .padding(.horizontal, 3)
+                .background(Theme.ground.opacity(0.85), in: Capsule())
+                .offset(x: 4, y: RulerDay.bandBottom - 14)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 
@@ -1177,15 +1202,12 @@ struct RulerDay: View {
                 for x in [rect.minX, rect.maxX] {
                     ctx.fill(Path(CGRect(x: x - 0.5, y: rect.minY, width: 1, height: rect.height)), with: .color(Theme.sharedEdge))
                 }
-                // Always a word as well as the tint: shorter when the band is narrow. A wide band has the word at
-                // both ends, so one of them is on screen when the other has scrolled off.
+                // Always a word as well as the tint: shorter when the band is narrow. When the band's start has
+                // scrolled off to the left, the ruler pins the word to the left edge instead (see ThumbRuler).
                 let word = rect.width >= 110 ? "Shared hours" : (rect.width >= 46 ? "Shared" : nil)
                 if let word {
                     let label = Text(word).font(.caption2.weight(.semibold)).foregroundStyle(Theme.sharedInk)
                     ctx.draw(label, at: CGPoint(x: rect.minX + 5, y: Self.bandBottom - 7), anchor: .leading)
-                    if rect.width >= 240 {
-                        ctx.draw(label, at: CGPoint(x: rect.maxX - 5, y: Self.bandBottom - 7), anchor: .trailing)
-                    }
                 }
             }
             let end = isLast ? 96 : 95
