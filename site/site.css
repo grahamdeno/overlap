@@ -33,7 +33,14 @@ footer a{color:var(--muted)}
 .center{text-align:center}
 .center .lede{margin-left:auto;margin-right:auto}
 .shots{display:flex;justify-content:center;gap:28px;padding-top:8px}
-.shots img{width:min(300px,44vw);height:auto;border-radius:36px;box-shadow:0 20px 50px rgba(18,22,28,.18)}
+.shots img,.shots video{width:min(300px,44vw);height:auto;border-radius:36px;box-shadow:0 20px 50px rgba(18,22,28,.18);display:block}
+.shots picture{display:block}
+@media (prefers-color-scheme:dark){.shots img,.shots video{box-shadow:0 0 0 1px #2B323D,0 20px 50px rgba(0,0,0,.5)}}
+.shots .only-dark{display:none}
+@media (prefers-color-scheme:dark){.shots .only-light{display:none}.shots .only-dark{display:block}}
+.shots .still{display:none}
+@media (prefers-reduced-motion:reduce){.shots .clip{display:none}.shots .still.only-light{display:block}}
+@media (prefers-reduced-motion:reduce) and (prefers-color-scheme:dark){.shots .still.only-light{display:none}.shots .still.only-dark{display:block}}
 .points{padding-top:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;text-align:center}
 .points p{margin:0;color:var(--muted)}
 .points strong{color:var(--ink)}

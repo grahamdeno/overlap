@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#F4F6F9">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/site.css?v=1.1.0">
+<link rel="stylesheet" href="/site.css?v=1.2.0">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -29,8 +29,15 @@
   <span class="tag">Coming soon to the App Store</span>
 </section>
 <section class="wrap shots">
-  <img src="/img/shot-light.png" width="430" height="934" alt="Overlap showing Pacific, Mountain and Central times above your own time, with the ruler at the bottom">
-  <img src="/img/shot-dark.png" width="430" height="934" alt="The same screen in dark mode">
+  <!-- The clip: the app playing a short demo tour (demo mode, made-up people). Light or dark follows the visitor. -->
+  <video class="clip only-light" src="/img/tour-light.mp4" poster="/img/tour-light.jpg" width="540" height="1174" autoplay muted loop playsinline aria-label="Sliding the ruler three hours ahead, then setting a time in Pacific's zone"></video>
+  <video class="clip only-dark" src="/img/tour-dark.mp4" poster="/img/tour-dark.jpg" width="540" height="1174" autoplay muted loop playsinline aria-label="Sliding the ruler three hours ahead, then setting a time in Pacific's zone"></video>
+  <img class="still only-light" src="/img/tour-light.jpg" width="540" height="1174" alt="Setting a time in Pacific's zone">
+  <img class="still only-dark" src="/img/tour-dark.jpg" width="540" height="1174" alt="Setting a time in Pacific's zone">
+  <picture>
+    <source srcset="/img/shot-dark.png" media="(prefers-color-scheme: dark)">
+    <img src="/img/shot-light.png" width="430" height="934" alt="Overlap showing Pacific, Mountain and Central times above your own time, with the ruler at the bottom">
+  </picture>
 </section>
 <section class="wrap points">
   <p><strong>Start from a meeting.</strong> Everyone invited comes in.</p>
