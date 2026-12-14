@@ -170,6 +170,27 @@ struct TeamClockView: View {
             withAnimation { showHint = false }
         }
         .task {
+            // App Store screenshots only (-OverlapDemo -OverlapDemoShot <state>).
+            if let shot = AppModel.demoShot {
+                try? await Task.sleep(for: .seconds(1))
+                switch shot {
+                case "pacific":
+                    minutes = (minutes / 15).rounded() * 15 + 60
+                    isNow = false
+                    scrollToken += 1
+                    setReference("America/Los_Angeles")
+                case "copy":
+                    let date = shownDate
+                    let members = currentTeam.map { model.members(of: $0) } ?? []
+                    copiedText = TeamClock.copyText(at: date, groups: TeamClock.groups(members, at: date), clock: clock,
+                                                    zulu: zulu, myName: myName)
+                    copied = true
+                case "team":
+                    editingTeam = currentTeam
+                default: break
+                }
+                return
+            }
             // Website clip only (-OverlapDemo -OverlapDemoTour): slide three hours ahead, set a time in Pacific, back.
             guard AppModel.isDemoTour else { return }
             try? await Task.sleep(for: .seconds(1.5))
@@ -186,7 +207,7 @@ struct TeamClockView: View {
             setReference(nil)
         }
         .task(id: copied) {
-            guard copied else { return }
+            guard copied, AppModel.demoShot != "copy" else { return }
             try? await Task.sleep(for: .seconds(2))
             copied = false
         }

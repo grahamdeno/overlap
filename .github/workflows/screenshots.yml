@@ -48,30 +48,46 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           xcrun simctl install "$UDID" "$APP"
           # Times as seen from New York on a weekday morning-to-afternoon: real clock, Eastern base zone.
+          shot() { # look, state, file
+            xcrun simctl ui "$UDID" appearance $1
+            xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
+            sleep 1
+            if [ "$2" = main ]; then
+              SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -rulerHintShown YES
+            else
+              SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -rulerHintShown YES -OverlapDemoShot $2
+            fi
+            sleep 7
+            xcrun simctl io "$UDID" screenshot "shots/$3.png"
+          }
+          shot light main main-light
+          shot dark main main-dark
+          shot light pacific pacific-light
+          shot dark pacific pacific-dark
+          shot light copy copy-light
+          shot light team team-light
+          sips -g pixelWidth -g pixelHeight shots/*.png
+          # The website clips: the app plays its demo tour while the simulator records, in light and in dark.
           for look in light dark; do
             xcrun simctl ui "$UDID" appearance $look
             xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
-            SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -rulerHintShown YES
-            sleep 8
-            xcrun simctl io "$UDID" screenshot "shots/main-$look.png"
+            sleep 1
+            xcrun simctl io "$UDID" recordVideo --codec h264 --force shots/tour-$look-raw.mov &
+            REC=$!
+            sleep 2
+            SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -OverlapDemoTour -rulerHintShown YES
+            sleep 12
+            kill -INT $REC; wait $REC || true
           done
-          sips -g pixelWidth -g pixelHeight shots/*.png
-          # The website clip: the app plays its demo tour while the simulator records.
-          xcrun simctl ui "$UDID" appearance light
-          xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
-          xcrun simctl io "$UDID" recordVideo --codec h264 --force shots/tour-raw.mov &
-          REC=$!
-          sleep 2
-          SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -OverlapDemoTour -rulerHintShown YES
-          sleep 12
-          kill -INT $REC; wait $REC || true
       - name: Make the clip small
         run: |
           brew install ffmpeg >/dev/null
           # Skip the launch, keep about 9 seconds, 540 wide, no sound, small file.
-          ffmpeg -y -ss 1.5 -i shots/tour-raw.mov -t 9.5 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour.mp4
-          ffmpeg -y -ss 6 -i shots/tour.mp4 -frames:v 1 shots/tour-frame.png
-          rm shots/tour-raw.mov
+          for look in light dark; do
+            ffmpeg -y -ss 1.5 -i shots/tour-$look-raw.mov -t 9.5 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour-$look.mp4
+            ffmpeg -y -ss 6 -i shots/tour-$look.mp4 -frames:v 1 shots/tour-$look-frame.png
+            rm shots/tour-$look-raw.mov
+          done
           ls -la shots
       - name: Save to the appstore-screenshots branch
         run: |
