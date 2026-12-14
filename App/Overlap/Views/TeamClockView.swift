@@ -35,7 +35,8 @@ struct TeamClockView: View {
     @State private var expandedRows: Set<String> = []
     @State private var showSettings = false
     @State private var placing: Person?
-    @State private var copied = false
+    /// Starts true only for the App Store screenshot of the copied-times preview.
+    @State private var copied = AppModel.demoShot == "copy"
     @State private var copiedText = ""
     /// The time zone you're setting times in, when it isn't yours (tap a teammate's time).
     @State private var referenceZoneID: String?
@@ -179,12 +180,6 @@ struct TeamClockView: View {
                     isNow = false
                     scrollToken += 1
                     setReference("America/Los_Angeles")
-                case "copy":
-                    let date = shownDate
-                    let members = currentTeam.map { model.members(of: $0) } ?? []
-                    copiedText = TeamClock.copyText(at: date, groups: TeamClock.groups(members, at: date), clock: clock,
-                                                    zulu: zulu, myName: myName)
-                    copied = true
                 case "team":
                     editingTeam = currentTeam
                 default: break
@@ -542,7 +537,9 @@ struct TeamClockView: View {
         .overlay(alignment: .topTrailing) {
             if copied {
                 // What was copied, briefly, so you can trust what you're about to paste.
-                Text(copiedText)
+                Text(copiedText.isEmpty
+                     ? TeamClock.copyText(at: date, groups: groups, clock: clock, zulu: zulu, myName: myName)
+                     : copiedText)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.ink)
                     .lineLimit(6)
@@ -1180,11 +1177,15 @@ struct RulerDay: View {
                 for x in [rect.minX, rect.maxX] {
                     ctx.fill(Path(CGRect(x: x - 0.5, y: rect.minY, width: 1, height: rect.height)), with: .color(Theme.sharedEdge))
                 }
-                // Always a word as well as the tint: shorter when the band is narrow.
+                // Always a word as well as the tint: shorter when the band is narrow. A wide band has the word at
+                // both ends, so one of them is on screen when the other has scrolled off.
                 let word = rect.width >= 110 ? "Shared hours" : (rect.width >= 46 ? "Shared" : nil)
                 if let word {
                     let label = Text(word).font(.caption2.weight(.semibold)).foregroundStyle(Theme.sharedInk)
                     ctx.draw(label, at: CGPoint(x: rect.minX + 5, y: Self.bandBottom - 7), anchor: .leading)
+                    if rect.width >= 240 {
+                        ctx.draw(label, at: CGPoint(x: rect.maxX - 5, y: Self.bandBottom - 7), anchor: .trailing)
+                    }
                 }
             }
             let end = isLast ? 96 : 95

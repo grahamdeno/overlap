@@ -76,7 +76,7 @@ jobs:
             REC=$!
             sleep 2
             SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -OverlapDemoTour -rulerHintShown YES
-            sleep 12
+            sleep 15
             kill -INT $REC; wait $REC || true
           done
       - name: Make the clip small
@@ -84,7 +84,7 @@ jobs:
           brew install ffmpeg >/dev/null
           # Skip the launch, keep about 9 seconds, 540 wide, no sound, small file.
           for look in light dark; do
-            ffmpeg -y -ss 1.5 -i shots/tour-$look-raw.mov -t 9.5 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour-$look.mp4
+            ffmpeg -y -ss 2.5 -i shots/tour-$look-raw.mov -t 10 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour-$look.mp4
             ffmpeg -y -ss 6 -i shots/tour-$look.mp4 -frames:v 1 shots/tour-$look-frame.png
             rm shots/tour-$look-raw.mov
           done
