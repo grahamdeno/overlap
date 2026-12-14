@@ -1,6 +1,6 @@
 name: screenshots
 # Takes App Store and website screenshots in the simulator, using demo mode (made-up people).
-# Uploads and deploys nothing: the pictures are saved as a run artifact only.
+# Uploads and deploys nothing: the pictures are pushed to the appstore-screenshots branch (never main).
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shots:
@@ -56,7 +56,12 @@ jobs:
             xcrun simctl io "$UDID" screenshot "shots/main-$look.png"
           done
           sips -g pixelWidth -g pixelHeight shots/*.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: overlap-screenshots
-          path: shots/
+      - name: Save to the appstore-screenshots branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan appstore-screenshots
+          git rm -rq --cached .
+          git add -f shots/*.png
+          git commit -qm "Screenshots from ${GITHUB_SHA::7} (demo mode, made-up people)"
+          git push -f origin HEAD:appstore-screenshots
