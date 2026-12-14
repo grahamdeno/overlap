@@ -12,8 +12,10 @@ Anything below uploads a build or changes something live. Check this list before
 | Trigger | What it does | Go-ahead needed |
 |---|---|---|
 | Push to `testflight`, or running `testflight.yml` without `dry_run` | Builds, signs and uploads to TestFlight | Test build only |
+| Merge to `main` touching `site/**` or `.github/workflows/site.yml`, or running `site.yml` | Publishes overlap.tangomike.app (Cloudflare Pages project `overlap-site`) | Ship go for that site change |
 
 Everything else uploads and deploys nothing (`build.yml` builds and tests only).
+`site.yml` publishes nothing until the repo has the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
 
 ## Rules that must never be missed
 
