@@ -1,0 +1,102 @@
+name: screenshots
+# Takes App Store and website screenshots in the simulator, using demo mode (made-up people).
+# Uploads and deploys nothing: the pictures are pushed to the appstore-screenshots branch (never main).
+
+on:
+  push:
+    branches: [screenshots]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Pick the largest iPhone
+        id: sim
+        run: |
+          xcrun simctl list devices available iPhone
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1 | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')
+          [ -n "$UDID" ] || { echo "::error::No Pro Max simulator"; exit 1; }
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build -project Overlap.xcodeproj -scheme Overlap \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO | tail -5
+      - name: Take screenshots
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          mkdir -p shots
+          APP=build/dd/Build/Products/Debug-iphonesimulator/Overlap.app
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" "$APP"
+          # Times as seen from New York on a weekday morning-to-afternoon: real clock, Eastern base zone.
+          shot() { # look, state, file
+            xcrun simctl ui "$UDID" appearance $1
+            xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
+            sleep 1
+            if [ "$2" = main ]; then
+              SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -rulerHintShown YES
+            else
+              SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -rulerHintShown YES -OverlapDemoShot $2
+            fi
+            sleep 7
+            xcrun simctl io "$UDID" screenshot "shots/$3.png"
+          }
+          shot light main main-light
+          shot dark main main-dark
+          shot light pacific pacific-light
+          shot dark pacific pacific-dark
+          shot light copy copy-light
+          shot light team team-light
+          sips -g pixelWidth -g pixelHeight shots/*.png
+          # The website clips: the app plays its demo tour while the simulator records, in light and in dark.
+          for look in light dark; do
+            xcrun simctl ui "$UDID" appearance $look
+            xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
+            sleep 1
+            # Record first, then launch. The tour waits 6 seconds after launch, so trimming the first 6 seconds of the
+            # recording starts the clip on the app, a moment before the ruler moves.
+            xcrun simctl io "$UDID" recordVideo --codec h264 --force shots/tour-$look-raw.mov &
+            REC=$!
+            sleep 3
+            SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -OverlapDemoTour -rulerHintShown YES
+            sleep 18
+            kill -INT $REC; wait $REC || true
+          done
+      - name: Make the clip small
+        run: |
+          brew install ffmpeg >/dev/null
+          # Skip the launch, keep about 9 seconds, 540 wide, no sound, small file.
+          for look in light dark; do
+            ffmpeg -y -ss 6 -i shots/tour-$look-raw.mov -t 11 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour-$look.mp4
+            ffmpeg -y -ss 8 -i shots/tour-$look.mp4 -frames:v 1 shots/tour-$look-frame.png
+            rm shots/tour-$look-raw.mov
+          done
+          ls -la shots
+      - name: Save to the appstore-screenshots branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan appstore-screenshots
+          git rm -rq --cached .
+          git add -f shots/
+          git commit -qm "Screenshots from ${GITHUB_SHA::7} (demo mode, made-up people)"
+          git push -f origin HEAD:appstore-screenshots

@@ -28,6 +28,10 @@ final class AppModel {
 
     /// Launched with -OverlapDemo (for App Store screenshots): made-up people, nothing read or saved.
     static let isDemo = ProcessInfo.processInfo.arguments.contains("-OverlapDemo")
+    /// With -OverlapDemoTour as well: the clock plays a short tour by itself, for the website clip.
+    static let isDemoTour = isDemo && ProcessInfo.processInfo.arguments.contains("-OverlapDemoTour")
+    /// With -OverlapDemoShot pacific | copy | team: the clock opens in that state, for App Store screenshots.
+    static let demoShot: String? = isDemo ? UserDefaults.standard.string(forKey: "OverlapDemoShot") : nil
 
     init() {
         let dir = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,

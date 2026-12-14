@@ -35,7 +35,8 @@ struct TeamClockView: View {
     @State private var expandedRows: Set<String> = []
     @State private var showSettings = false
     @State private var placing: Person?
-    @State private var copied = false
+    /// Starts true only for the App Store screenshot of the copied-times preview.
+    @State private var copied = AppModel.demoShot == "copy"
     @State private var copiedText = ""
     /// The time zone you're setting times in, when it isn't yours (tap a teammate's time).
     @State private var referenceZoneID: String?
@@ -132,6 +133,7 @@ struct TeamClockView: View {
                 isNow = false
                 copied = false
             }
+            .overlay(alignment: .bottomTrailing) { copyPreview(groups: groups, date: date) }
             controls(groups: groups, date: date)
         }
         .background(Theme.ground)
@@ -169,8 +171,39 @@ struct TeamClockView: View {
             try? await Task.sleep(for: .seconds(4))
             withAnimation { showHint = false }
         }
+        .task {
+            // App Store screenshots only (-OverlapDemo -OverlapDemoShot <state>).
+            if let shot = AppModel.demoShot {
+                try? await Task.sleep(for: .seconds(1))
+                switch shot {
+                case "pacific":
+                    minutes = (minutes / 15).rounded() * 15 + 60
+                    isNow = false
+                    scrollToken += 1
+                    setReference("America/Los_Angeles")
+                case "team":
+                    editingTeam = currentTeam
+                default: break
+                }
+                return
+            }
+            // Website clip only (-OverlapDemo -OverlapDemoTour): slide three hours ahead, set a time in Pacific, back.
+            guard AppModel.isDemoTour else { return }
+            try? await Task.sleep(for: .seconds(6))
+            minutes = (minutes / 15).rounded() * 15
+            isNow = false
+            for _ in 0..<12 {
+                minutes += 15
+                scrollToken += 1
+                try? await Task.sleep(for: .milliseconds(260))
+            }
+            try? await Task.sleep(for: .seconds(1.2))
+            setReference("America/Los_Angeles")
+            try? await Task.sleep(for: .seconds(2.5))
+            setReference(nil)
+        }
         .task(id: copied) {
-            guard copied else { return }
+            guard copied, AppModel.demoShot != "copy" else { return }
             try? await Task.sleep(for: .seconds(2))
             copied = false
         }
@@ -502,19 +535,27 @@ struct TeamClockView: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 4)
-        .overlay(alignment: .topTrailing) {
+    }
+
+    /// What was copied, briefly, just above the buttons, so you can trust what you're about to paste.
+    @ViewBuilder
+    private func copyPreview(groups: [ZoneGroup], date: Date) -> some View {
+        Group {
             if copied {
                 // What was copied, briefly, so you can trust what you're about to paste.
-                Text(copiedText)
+                Text(copiedText.isEmpty
+                     ? TeamClock.copyText(at: date, groups: groups, clock: clock, zulu: zulu, myName: myName)
+                     : copiedText)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.ink)
                     .lineLimit(6)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(10)
                     .frame(maxWidth: 300, alignment: .leading)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
                     .padding(.horizontal, 16)
-                    .alignmentGuide(.top) { d in d[.bottom] + 8 }
+                    .padding(.bottom, 4)
                     .transition(.opacity)
                     .accessibilityHidden(true)
                     .allowsHitTesting(false)
@@ -1007,6 +1048,9 @@ struct ThumbRuler: View {
                 }
                 .allowsHitTesting(false)
             }
+            .overlay(alignment: .topLeading) {
+                pinnedSharedLabel(width: geo.size.width)
+            }
             .overlay(alignment: .bottomLeading) {
                 let day = Int(minutes) / 1440
                 if day > 0 {
@@ -1038,6 +1082,29 @@ struct ThumbRuler: View {
             if isLabeledHour(new * 15) { return .impact(weight: .medium, intensity: 0.5) }
             if isShared(old * 15) != isShared(new * 15) { return .impact(weight: .light, intensity: 0.7) }
             return .selection
+        }
+    }
+
+    /// "Shared hours" at the ruler's left edge while the needle's shared stretch began off screen, so the word
+    /// is never cut in half. When the stretch's start is on screen, the day's drawing shows the word there instead.
+    @ViewBuilder
+    private func pinnedSharedLabel(width: CGFloat) -> some View {
+        let d = Int(minutes) / 1440
+        let m0 = minutes - Double(d * 1440)
+        let half = Double(width / 2)
+        let left = m0 - half / Double(perMinute)
+        if let r = shared(d).first(where: { Double($0.lowerBound) < left + 5 / Double(perMinute) && Double($0.upperBound) > left }),
+           Double(r.upperBound) - left > 110 / Double(perMinute) {
+            Text("Shared hours")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Theme.sharedInk)
+                .padding(.leading, 5)
+                .padding(.trailing, 4)
+                // The band's own color, solid, so the cut-off word underneath doesn't show through.
+                .background(ZStack { Theme.ground; Theme.sharedFill })
+                .offset(x: 0, y: RulerDay.bandBottom - 14)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 
@@ -1143,7 +1210,8 @@ struct RulerDay: View {
                 for x in [rect.minX, rect.maxX] {
                     ctx.fill(Path(CGRect(x: x - 0.5, y: rect.minY, width: 1, height: rect.height)), with: .color(Theme.sharedEdge))
                 }
-                // Always a word as well as the tint: shorter when the band is narrow.
+                // Always a word as well as the tint: shorter when the band is narrow. When the band's start has
+                // scrolled off to the left, the ruler pins the word to the left edge instead (see ThumbRuler).
                 let word = rect.width >= 110 ? "Shared hours" : (rect.width >= 46 ? "Shared" : nil)
                 if let word {
                     let label = Text(word).font(.caption2.weight(.semibold)).foregroundStyle(Theme.sharedInk)
