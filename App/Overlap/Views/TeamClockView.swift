@@ -169,6 +169,22 @@ struct TeamClockView: View {
             try? await Task.sleep(for: .seconds(4))
             withAnimation { showHint = false }
         }
+        .task {
+            // Website clip only (-OverlapDemo -OverlapDemoTour): slide three hours ahead, set a time in Pacific, back.
+            guard AppModel.isDemoTour else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            minutes = (minutes / 15).rounded() * 15
+            isNow = false
+            for _ in 0..<12 {
+                minutes += 15
+                scrollToken += 1
+                try? await Task.sleep(for: .milliseconds(260))
+            }
+            try? await Task.sleep(for: .seconds(1.2))
+            setReference("America/Los_Angeles")
+            try? await Task.sleep(for: .seconds(2.5))
+            setReference(nil)
+        }
         .task(id: copied) {
             guard copied else { return }
             try? await Task.sleep(for: .seconds(2))

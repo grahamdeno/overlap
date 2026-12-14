@@ -56,6 +56,23 @@ jobs:
             xcrun simctl io "$UDID" screenshot "shots/main-$look.png"
           done
           sips -g pixelWidth -g pixelHeight shots/*.png
+          # The website clip: the app plays its demo tour while the simulator records.
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force shots/tour-raw.mov &
+          REC=$!
+          sleep 2
+          SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -OverlapDemoTour -rulerHintShown YES
+          sleep 12
+          kill -INT $REC; wait $REC || true
+      - name: Make the clip small
+        run: |
+          brew install ffmpeg >/dev/null
+          # Skip the launch, keep about 9 seconds, 540 wide, no sound, small file.
+          ffmpeg -y -ss 1.5 -i shots/tour-raw.mov -t 9.5 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour.mp4
+          ffmpeg -y -ss 6 -i shots/tour.mp4 -frames:v 1 shots/tour-frame.png
+          rm shots/tour-raw.mov
+          ls -la shots
       - name: Save to the appstore-screenshots branch
         run: |
           git config user.name "github-actions[bot]"
