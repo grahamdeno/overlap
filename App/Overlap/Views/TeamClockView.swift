@@ -133,6 +133,7 @@ struct TeamClockView: View {
                 isNow = false
                 copied = false
             }
+            .overlay(alignment: .bottomTrailing) { copyPreview(groups: groups, date: date) }
             controls(groups: groups, date: date)
         }
         .background(Theme.ground)
@@ -188,7 +189,7 @@ struct TeamClockView: View {
             }
             // Website clip only (-OverlapDemo -OverlapDemoTour): slide three hours ahead, set a time in Pacific, back.
             guard AppModel.isDemoTour else { return }
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: .seconds(6))
             minutes = (minutes / 15).rounded() * 15
             isNow = false
             for _ in 0..<12 {
@@ -534,7 +535,12 @@ struct TeamClockView: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 4)
-        .overlay(alignment: .topTrailing) {
+    }
+
+    /// What was copied, briefly, just above the buttons, so you can trust what you're about to paste.
+    @ViewBuilder
+    private func copyPreview(groups: [ZoneGroup], date: Date) -> some View {
+        Group {
             if copied {
                 // What was copied, briefly, so you can trust what you're about to paste.
                 Text(copiedText.isEmpty
@@ -549,7 +555,7 @@ struct TeamClockView: View {
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
                     .padding(.horizontal, 16)
-                    .alignmentGuide(.top) { d in d[.bottom] + 8 }
+                    .padding(.bottom, 4)
                     .transition(.opacity)
                     .accessibilityHidden(true)
                     .allowsHitTesting(false)
@@ -1092,9 +1098,11 @@ struct ThumbRuler: View {
             Text("Shared hours")
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(Theme.sharedInk)
-                .padding(.horizontal, 3)
-                .background(Theme.ground.opacity(0.85), in: Capsule())
-                .offset(x: 4, y: RulerDay.bandBottom - 14)
+                .padding(.leading, 5)
+                .padding(.trailing, 4)
+                // The band's own color, solid, so the cut-off word underneath doesn't show through.
+                .background(ZStack { Theme.ground; Theme.sharedFill })
+                .offset(x: 0, y: RulerDay.bandBottom - 14)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
