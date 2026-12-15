@@ -57,7 +57,8 @@ jobs:
             else
               SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -rulerHintShown YES -OverlapDemoShot $2
             fi
-            sleep 7
+            # The simulator sometimes takes longer than 7 seconds to leave the launch screen.
+            sleep 12
             xcrun simctl io "$UDID" screenshot "shots/$3.png"
           }
           shot light main main-light
@@ -65,10 +66,6 @@ jobs:
           shot light pacific pacific-light
           shot dark pacific pacific-dark
           shot light copy copy-light
-          # The copy shot: also capture later frames to tell a slow first launch from a hang.
-          sleep 8; xcrun simctl io "$UDID" screenshot shots/copy-light-15s.png
-          sleep 15; xcrun simctl io "$UDID" screenshot shots/copy-light-30s.png
-          xcrun simctl spawn "$UDID" launchctl list | grep -i overlap || echo "overlap not running"
           shot light team team-light
           sips -g pixelWidth -g pixelHeight shots/*.png
           # The website clips: the app plays its demo tour while the simulator records, in light and in dark.
