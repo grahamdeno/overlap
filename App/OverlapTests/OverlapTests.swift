@@ -707,4 +707,11 @@ final class ProTests: XCTestCase {
         let back = try? JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(s))
         XCTAssertEqual(back, s)
     }
+
+    func testRulerHandPlacesNeedleAwayFromThumb() {
+        XCTAssertEqual(RulerHand.right.needleFraction, 0.25)
+        XCTAssertEqual(RulerHand.left.needleFraction, 0.75)
+        XCTAssertEqual(RulerHand(rawValue: "right"), .right)
+        XCTAssertEqual(RulerHand(rawValue: "left"), .left)
+    }
 }
