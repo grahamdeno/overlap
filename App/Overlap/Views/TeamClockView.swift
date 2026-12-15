@@ -573,10 +573,11 @@ struct TeamClockView: View {
                      : copiedText)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.ink)
-                    .lineLimit(6)
+                    .lineLimit(8)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(10)
-                    .frame(maxWidth: 300, alignment: .leading)
+                    // Narrow enough to stay clear of the needle, which sits a quarter in from one side.
+                    .frame(maxWidth: 250, alignment: .leading)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
                     .padding(.horizontal, 16)
@@ -1059,7 +1060,6 @@ struct ThumbRuler: View {
                     Color.clear.frame(width: trail, height: Self.height)
                 }
             }
-            .id(handRaw)
             .scrollPosition($position)
             .scrollTargetBehavior(QuarterHourSnap(step: perMinute * 15))
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.x } action: { _, x in
