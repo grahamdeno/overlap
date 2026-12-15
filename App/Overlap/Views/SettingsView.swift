@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.myEnd) private var myEnd = 17 * 60
     @AppStorage(SettingsKey.myName) private var myName = ""
     @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system.rawValue
+    @AppStorage(SettingsKey.rulerHand) private var rulerHand = RulerHand.right.rawValue
     @Environment(AppModel.self) private var model
     @State private var reorderingTeams = false
     @State private var showPro = false
@@ -97,6 +98,15 @@ struct SettingsView: View {
                 Section("Clock") {
                     Toggle("24-hour time", isOn: $use24)
                     Toggle("Add UTC (Zulu) to copied times", isOn: $zulu)
+                }
+                Section {
+                    Picker("Thumb on the ruler", selection: $rulerHand) {
+                        ForEach(RulerHand.allCases) { Text($0.label).tag($0.rawValue) }
+                    }
+                } header: {
+                    Text("Ruler")
+                } footer: {
+                    Text("The needle sits on the other side, so your thumb doesn't cover it.")
                 }
                 Section("Appearance") {
                     Picker("Appearance", selection: $appearance) {

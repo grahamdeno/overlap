@@ -318,6 +318,17 @@ enum SettingsKey {
     static let appearance = "appearance"
     static let rulerHintShown = "rulerHintShown"
     static let proCached = "proCached"
+    static let rulerHand = "rulerHand"
+}
+
+/// Which thumb slides the ruler. The needle sits a quarter of the way in from the other side, so the thumb
+/// never covers it.
+enum RulerHand: String, CaseIterable, Identifiable {
+    case right, left
+    var id: String { rawValue }
+    var label: String { self == .right ? "Right" : "Left" }
+    /// Where the needle sits, as a share of the ruler's width from the left.
+    var needleFraction: CGFloat { self == .right ? 0.25 : 0.75 }
 }
 
 /// Light or dark, chosen in Settings. Match iPhone follows the system setting.

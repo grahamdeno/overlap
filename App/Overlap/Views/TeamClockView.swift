@@ -10,6 +10,8 @@ struct TeamClockView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SettingsKey.use24) private var use24 = false
     @AppStorage(SettingsKey.zulu) private var zulu = false
+    @AppStorage(SettingsKey.rulerHand) private var rulerHandRaw = RulerHand.right.rawValue
+    private var rulerHand: RulerHand { RulerHand(rawValue: rulerHandRaw) ?? .right }
     @AppStorage(SettingsKey.myStart) private var myStart = 9 * 60
     @AppStorage(SettingsKey.myEnd) private var myEnd = 17 * 60
     @AppStorage(SettingsKey.team) private var selectedTeamID = ""
@@ -134,7 +136,7 @@ struct TeamClockView: View {
                 isNow = false
                 copied = false
             }
-            .overlay(alignment: .bottomTrailing) { copyPreview(groups: groups, date: date) }
+            .overlay(alignment: rulerHand == .left ? .bottomLeading : .bottomTrailing) { copyPreview(groups: groups, date: date) }
             controls(groups: groups, date: date)
         }
         .background(Theme.ground)
@@ -571,10 +573,11 @@ struct TeamClockView: View {
                      : copiedText)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.ink)
-                    .lineLimit(6)
+                    .lineLimit(8)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(10)
-                    .frame(maxWidth: 300, alignment: .leading)
+                    // Narrow enough to stay clear of the needle, which sits a quarter in from one side.
+                    .frame(maxWidth: 250, alignment: .leading)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
                     .padding(.horizontal, 16)
@@ -1032,8 +1035,10 @@ struct ThumbRuler: View {
     @State private var position = ScrollPosition(edge: .leading)
     @State private var userScrolling = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(SettingsKey.rulerHand) private var handRaw = RulerHand.right.rawValue
+    private var hand: RulerHand { RulerHand(rawValue: handRaw) ?? .right }
 
-    static let perHour: CGFloat = 104
+    static let perHour: CGFloat = 120
     static let height: CGFloat = 86
     static let days = 366
     private var perMinute: CGFloat { Self.perHour / 60 }
@@ -1041,16 +1046,18 @@ struct ThumbRuler: View {
 
     var body: some View {
         GeometryReader { geo in
-            let half = geo.size.width / 2
+            // The needle sits away from the thumb; the content is padded so every minute can reach it.
+            let lead = (geo.size.width * hand.needleFraction).rounded()
+            let trail = geo.size.width - lead
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
-                    Color.clear.frame(width: half, height: Self.height)
+                    Color.clear.frame(width: lead, height: Self.height)
                     ForEach(0..<Self.days, id: \.self) { d in
                         RulerDay(tag: dayTag(d), use24: use24, isLast: d == Self.days - 1,
                                  shared: shared(d), nowMinute: d == 0 ? nowMinute : nil, labelOffset: labelOffset(d))
                             .frame(width: Self.perHour * 24, height: Self.height)
                     }
-                    Color.clear.frame(width: half, height: Self.height)
+                    Color.clear.frame(width: trail, height: Self.height)
                 }
             }
             .scrollPosition($position)
@@ -1068,18 +1075,20 @@ struct ThumbRuler: View {
                 userScrolling = phase == .interacting || phase == .decelerating
             }
             .onAppear { scroll(animated: false) }
+            .onChange(of: handRaw) { scroll(animated: false) }
             .onChange(of: scrollToken) { scroll(animated: true) }
             .onChange(of: nudgeToken) { nudge() }
-            .overlay(alignment: .top) {
+            .overlay(alignment: .topLeading) {
                 // The needle, with a round cap so it reads as a handle. It ends above the hour labels.
                 VStack(spacing: 0) {
                     Circle().fill(Theme.accent).frame(width: 12, height: 12)
                     Capsule().fill(Theme.accent).frame(width: 4, height: 38).padding(.top, -4)
                 }
+                .offset(x: lead - 6)
                 .allowsHitTesting(false)
             }
             .overlay(alignment: .topLeading) {
-                pinnedSharedLabel(width: geo.size.width)
+                pinnedSharedLabel(needleX: lead)
             }
             .overlay(alignment: .bottomLeading) {
                 let day = Int(minutes) / 1440
@@ -1118,11 +1127,10 @@ struct ThumbRuler: View {
     /// "Shared hours" at the ruler's left edge while the needle's shared stretch began off screen, so the word
     /// is never cut in half. When the stretch's start is on screen, the day's drawing shows the word there instead.
     @ViewBuilder
-    private func pinnedSharedLabel(width: CGFloat) -> some View {
+    private func pinnedSharedLabel(needleX: CGFloat) -> some View {
         let d = Int(minutes) / 1440
         let m0 = minutes - Double(d * 1440)
-        let half = Double(width / 2)
-        let left = m0 - half / Double(perMinute)
+        let left = m0 - Double(needleX) / Double(perMinute)
         if let r = shared(d).first(where: { Double($0.lowerBound) < left + 5 / Double(perMinute) && Double($0.upperBound) > left }),
            Double(r.upperBound) - left > 110 / Double(perMinute) {
             Text("Shared hours")
