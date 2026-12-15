@@ -600,8 +600,6 @@ enum MarkStyle {
         default: return Theme.quietSun
         }
     }
-
-    }
 }
 
 // MARK: - Pieces
