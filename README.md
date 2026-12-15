@@ -3,7 +3,7 @@
 Your team's local times next to yours, on one screen.
 
 - **One clock for the team:** each time zone's time, grouped, with the hour difference from you and a word and symbol
-  for in hours, before hours and after hours.
+  for in hours, before hours, after hours and night.
 - **One ruler:** slide it and every time moves together, today or any day in the next year. Shared hours (when you
   and everyone on the team are working) are tinted on the ruler.
 - **Both ways:** tap a teammate's time to set times in their zone.
