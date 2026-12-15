@@ -1033,7 +1033,7 @@ struct ThumbRuler: View {
     @State private var userScrolling = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let perHour: CGFloat = 80
+    static let perHour: CGFloat = 104
     static let height: CGFloat = 86
     static let days = 366
     private var perMinute: CGFloat { Self.perHour / 60 }
