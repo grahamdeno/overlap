@@ -219,6 +219,10 @@ struct ClockMark: Hashable {
     let symbol: String
 
     var isOff: Bool { status != .working }
+
+    /// The word under a time. The small hours (moon) say "Night" rather than "After hours".
+    var word: String { symbol == "moon.fill" ? "Night" : status.word }
+    var spoken: String { symbol == "moon.fill" ? "night" : status.spoken }
 }
 
 /// People in one time zone with the same working hours, shown as one row.

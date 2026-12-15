@@ -161,6 +161,11 @@ final class TeamClockTests: XCTestCase {
 
         let night = TeamClock.mark(minutes: 22 * 60, workStart: 540, workEnd: 1020)
         XCTAssertEqual(night.status.word, "After hours")
+        XCTAssertEqual(night.word, "Night")
+        XCTAssertEqual(night.spoken, "night")
+        XCTAssertEqual(evening.word, "After hours")
+        XCTAssertEqual(early.word, "Before hours")
+        XCTAssertEqual(working.word, "In hours")
         XCTAssertEqual(night.symbol, "moon.fill")
 
         let small = TeamClock.mark(minutes: 3 * 60, workStart: 540, workEnd: 1020)

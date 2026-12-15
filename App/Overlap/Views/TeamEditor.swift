@@ -16,6 +16,8 @@ struct TeamEditor: View {
     @State private var addAfterMeeting = false
     @State private var confirmDelete = false
     @State private var reorderingTeams = false
+    /// The last person taken off, with where they were, for Undo.
+    @State private var removed: Removal?
     private let onDone: (Team) -> Void
 
     init(team: Team, onDone: @escaping (Team) -> Void = { _ in }) {
@@ -37,6 +39,12 @@ struct TeamEditor: View {
         let label: String
         let sortName: String
         let count: Int
+    }
+
+    struct Removal: Equatable {
+        let person: Person
+        let index: Int
+        let token = UUID()
     }
 
     private var query: String { search.trimmingCharacters(in: .whitespaces).lowercased() }
@@ -173,11 +181,15 @@ struct TeamEditor: View {
                     Text("Everyone else")
                 } footer: {
                     if query.isEmpty {
-                        Text("Press and hold anyone to edit or hide them. People come from your saved list and your calendar invites, read on this iPhone.")
+                        Text("Tap a person to edit them, or the circle to add or remove. Press and hold someone from an invite to hide them. People come from your saved list and your calendar invites, read on this iPhone.")
                     }
                 }
 
             }
+            .safeAreaInset(edge: .bottom) {
+                if let r = removed { undoBar(r) }
+            }
+            .animation(.easeInOut(duration: 0.2), value: removed)
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Search name, email or team")
             .navigationTitle("Edit team")
@@ -260,6 +272,13 @@ struct TeamEditor: View {
         if let p = e.person {
             if let i = team.memberIDs.firstIndex(of: p.id) {
                 team.memberIDs.remove(at: i)
+                let r = Removal(person: p, index: i)
+                removed = r
+                AccessibilityNotification.Announcement("Removed \(p.shownName) from \(team.name). Undo available.").post()
+                Task {
+                    try? await Task.sleep(for: .seconds(6))
+                    if removed?.token == r.token { removed = nil }
+                }
             } else {
                 team.memberIDs.append(p.id)
             }
@@ -287,50 +306,91 @@ struct TeamEditor: View {
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
+    /// Takes back the last removal, putting the person where they were.
+    private func undo(_ r: Removal) {
+        if !team.memberIDs.contains(r.person.id) {
+            team.memberIDs.insert(r.person.id, at: min(r.index, team.memberIDs.count))
+        }
+        removed = nil
+        AccessibilityNotification.Announcement("\(r.person.shownName) is back on \(team.name)").post()
+    }
+
+    private func undoBar(_ r: Removal) -> some View {
+        HStack(spacing: 12) {
+            Text("Removed \(r.person.shownName) from \(team.name)")
+                .font(.subheadline)
+                .foregroundStyle(Color(uiColor: .systemBackground))
+                .lineLimit(2)
+            Spacer(minLength: 8)
+            Button("Undo") { undo(r) }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Color(uiColor: .systemBackground))
+                .underline()
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 8)
+        .background(Color(uiColor: .label), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+
+    /// The row opens the person to edit (someone only seen in invites is added instead).
+    /// The circle on the right is the only thing that adds or removes.
     private func row(_ e: Entry) -> some View {
         let on = isOn(e)
         let sub = subtitle(e)
-        return Button {
-            toggle(e)
-        } label: {
-            HStack(spacing: 12) {
-                if let p = e.person {
-                    Avatar(person: p, size: 36)
-                } else {
-                    Initials(text: Self.initials(e.label), size: 36)
-                        .clipShape(Circle())
-                        .accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(e.label)
-                            .font(.body.weight(on ? .semibold : .regular))
-                            .foregroundStyle(Theme.ink)
-                        if let nick = e.person?.goesBy, !nick.isEmpty {
-                            Text(nick)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(Theme.muted)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 1)
-                                .background(Theme.chip, in: Capsule())
+        return HStack(spacing: 8) {
+            Button {
+                if let p = e.person { placing = p } else { toggle(e) }
+            } label: {
+                HStack(spacing: 12) {
+                    if let p = e.person {
+                        Avatar(person: p, size: 36)
+                    } else {
+                        Initials(text: Self.initials(e.label), size: 36)
+                            .clipShape(Circle())
+                            .accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(e.label)
+                                .font(.body.weight(on ? .semibold : .regular))
+                                .foregroundStyle(Theme.ink)
+                            if let nick = e.person?.goesBy, !nick.isEmpty {
+                                Text(nick)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Theme.muted)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 1)
+                                    .background(Theme.chip, in: Capsule())
+                            }
+                        }
+                        if !sub.isEmpty {
+                            Text(sub).font(.footnote).foregroundStyle(Theme.muted)
                         }
                     }
-                    if !sub.isEmpty {
-                        Text(sub).font(.footnote).foregroundStyle(Theme.muted)
-                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 8)
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityHint(e.person == nil ? "Adds them to this team" : "Opens to edit")
+
+            Button {
+                toggle(e)
+            } label: {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
                     .foregroundStyle(on ? Theme.accent : Theme.control)
-                    .accessibilityHidden(true)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
-            .frame(minHeight: 48)
-            .contentShape(Rectangle())
+            .buttonStyle(.borderless)
+            .accessibilityLabel(on ? "Remove \(e.label) from \(team.name)" : "Add \(e.label) to \(team.name)")
         }
-        .buttonStyle(.plain)
-        .accessibilityValue(on ? "On \(team.name)" : "Not on \(team.name)")
-        .accessibilityHint(on ? "Takes them off this team" : "Adds them to this team")
         .contextMenu {
             if let p = e.person {
                 Button("Edit \(p.shownName)", systemImage: "pencil") { placing = p }
