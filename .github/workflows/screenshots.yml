@@ -74,10 +74,10 @@ jobs:
             sleep 1
             # Launch, wait until the app is showing, then record. The tour waits 6 seconds after launch.
             SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -OverlapDemoTour -rulerHintShown YES
-            sleep 3
+            sleep 6
             xcrun simctl io "$UDID" recordVideo --codec h264 --force shots/tour-$look-raw.mov &
             REC=$!
-            sleep 16
+            sleep 22
             kill -INT $REC; wait $REC || true
           done
           # Last, because it asks the App Store for the price: the Overlap Pro sheet (the purchase's review screenshot).
@@ -92,8 +92,8 @@ jobs:
           brew install ffmpeg >/dev/null
           # Skip the launch, keep about 9 seconds, 540 wide, no sound, small file.
           for look in light dark; do
-            ffmpeg -y -ss 1 -i shots/tour-$look-raw.mov -t 12 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour-$look.mp4
-            ffmpeg -y -ss 9 -i shots/tour-$look.mp4 -frames:v 1 shots/tour-$look-frame.png
+            ffmpeg -y -ss 2 -i shots/tour-$look-raw.mov -t 8.82 -an -vf "scale=540:-2,fps=30" -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart shots/tour-$look.mp4
+            ffmpeg -y -ss 6 -i shots/tour-$look.mp4 -frames:v 1 shots/tour-$look-frame.png
             rm shots/tour-$look-raw.mov
           done
           ls -la shots

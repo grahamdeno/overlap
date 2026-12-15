@@ -190,20 +190,27 @@ struct TeamClockView: View {
                 }
                 return
             }
-            // Website clip only (-OverlapDemo -OverlapDemoTour): slide three hours ahead, set a time in Pacific, back.
+            // Website clip only (-OverlapDemo -OverlapDemoTour): slide three hours ahead, set a time in Pacific, back,
+            // then start over, so any stretch of the recording holds one full pass.
             guard AppModel.isDemoTour else { return }
-            try? await Task.sleep(for: .seconds(6))
-            minutes = (minutes / 15).rounded() * 15
+            try? await Task.sleep(for: .seconds(4))
+            let start = (minutes / 15).rounded() * 15
             isNow = false
-            for _ in 0..<12 {
-                minutes += 15
+            while !Task.isCancelled {
+                minutes = start
                 scrollToken += 1
-                try? await Task.sleep(for: .milliseconds(260))
+                try? await Task.sleep(for: .seconds(1))
+                for _ in 0..<12 {
+                    minutes += 15
+                    scrollToken += 1
+                    try? await Task.sleep(for: .milliseconds(260))
+                }
+                try? await Task.sleep(for: .seconds(1))
+                setReference("America/Los_Angeles")
+                try? await Task.sleep(for: .seconds(2.5))
+                setReference(nil)
+                try? await Task.sleep(for: .seconds(1.2))
             }
-            try? await Task.sleep(for: .seconds(1.2))
-            setReference("America/Los_Angeles")
-            try? await Task.sleep(for: .seconds(2.5))
-            setReference(nil)
         }
         .task(id: copied) {
             guard copied, AppModel.demoShot != "copy" else { return }
