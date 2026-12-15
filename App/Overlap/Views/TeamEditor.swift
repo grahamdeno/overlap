@@ -7,6 +7,7 @@ import UIKit
 struct TeamEditor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var team: Team
     @State private var search = ""
@@ -189,7 +190,7 @@ struct TeamEditor: View {
             .safeAreaInset(edge: .bottom) {
                 if let r = removed { undoBar(r) }
             }
-            .animation(.easeInOut(duration: 0.2), value: removed)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: removed)
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Search name, email or team")
             .navigationTitle("Edit team")
@@ -275,11 +276,15 @@ struct TeamEditor: View {
                 let r = Removal(person: p, index: i)
                 removed = r
                 AccessibilityNotification.Announcement("Removed \(p.shownName) from \(team.name). Undo available.").post()
-                Task {
-                    try? await Task.sleep(for: .seconds(6))
-                    if removed?.token == r.token { removed = nil }
+                // With VoiceOver or Switch Control the bar stays until the next removal or Done.
+                if !UIAccessibility.isVoiceOverRunning && !UIAccessibility.isSwitchControlRunning {
+                    Task {
+                        try? await Task.sleep(for: .seconds(6))
+                        if removed?.token == r.token { removed = nil }
+                    }
                 }
             } else {
+                if removed?.person.id == p.id { removed = nil }
                 team.memberIDs.append(p.id)
             }
         } else if let invite = e.invite {
@@ -322,18 +327,21 @@ struct TeamEditor: View {
                 .foregroundStyle(Color(uiColor: .systemBackground))
                 .lineLimit(2)
             Spacer(minLength: 8)
-            Button("Undo") { undo(r) }
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(Color(uiColor: .systemBackground))
-                .underline()
-                .frame(minWidth: 44, minHeight: 44)
+            Button { undo(r) } label: {
+                Text("Undo")
+                    .font(.subheadline.weight(.bold))
+                    .underline()
+                    .foregroundStyle(Color(uiColor: .systemBackground))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
         }
         .padding(.leading, 16)
         .padding(.trailing, 8)
         .background(Color(uiColor: .label), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
     }
 
     /// The row opens the person to edit (someone only seen in invites is added instead).
@@ -378,6 +386,12 @@ struct TeamEditor: View {
             }
             .buttonStyle(.borderless)
             .accessibilityHint(e.person == nil ? "Adds them to this team" : "Opens to edit")
+            .accessibilityValue(on ? "On \(team.name)" : "Not on \(team.name)")
+            .accessibilityActions {
+                if let invite = e.invite, !on {
+                    Button("Hide from this list") { model.hide(invite) }
+                }
+            }
 
             Button {
                 toggle(e)
@@ -402,14 +416,6 @@ struct TeamEditor: View {
         .swipeActions {
             if let invite = e.invite, !on {
                 Button("Hide") { model.hide(invite) }.tint(Theme.muted)
-            }
-        }
-        .accessibilityActions {
-            if let p = e.person {
-                Button("Edit \(p.shownName)") { placing = p }
-            }
-            if let invite = e.invite, !on {
-                Button("Hide from this list") { model.hide(invite) }
             }
         }
     }

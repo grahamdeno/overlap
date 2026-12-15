@@ -601,14 +601,6 @@ enum MarkStyle {
         }
     }
 
-    /// Text color for the status word: 4.5:1 or better on the card in both looks.
-    static func wordColor(_ m: ClockMark) -> Color {
-        switch m.symbol {
-        case "sunrise.fill": return Color(light: 0x8F4E12, dark: 0xF0A860)
-        case "sunset.fill": return Color(light: 0x56459A, dark: 0xC2B4F0)
-        case "moon.fill": return Color(light: 0x34416B, dark: 0xB4C0EC)
-        default: return Theme.muted
-        }
     }
 }
 
@@ -647,7 +639,7 @@ struct TimePill: View {
     }
 }
 
-/// The symbol and word under every time: "In hours", "Before hours", "After hours", and the day when it differs.
+/// The symbol and word under every time: "In hours", "Before hours", "After hours" or "Night", and the day when it differs.
 struct StatusLine: View {
     let mark: ClockMark
     var day: String? = nil
