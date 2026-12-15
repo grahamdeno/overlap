@@ -110,7 +110,7 @@ struct TeamTimesView: View {
                     }
                     .font(.caption)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(l.zone), \(l.time), \(l.mark.status.spoken)")
+                    .accessibilityLabel("\(l.zone), \(l.time), \(l.mark.spoken)")
                 }
             }
         default:
@@ -140,12 +140,12 @@ struct TeamTimesView: View {
             Spacer(minLength: 4)
             if family != .systemSmall {
                 // The word as well as the symbol, where there's room.
-                Text(mark.status.word).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                Text(mark.word).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
             Text(time).font(.caption.weight(.semibold)).monospacedDigit().lineLimit(1)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name), \(time), \(mark.status.spoken)")
+        .accessibilityLabel("\(name), \(time), \(mark.spoken)")
     }
 
     private func message(_ text: String) -> some View {

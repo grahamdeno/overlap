@@ -16,7 +16,7 @@ Overlap puts your team's local times next to yours on one screen, so you can tal
 
 Start from a meeting you already have, like a daily sync. Everyone invited comes in, and you set each person's time zone in a few taps. Or add people yourself.
 
-Slide the ruler at the bottom and every clock moves together. Shared hours, when you and everyone on the team are working, are marked on the ruler. Every time has a word and a symbol: before hours, in hours, after hours.
+Slide the ruler at the bottom and every clock moves together. Shared hours, when you and everyone on the team are working, are marked on the ruler. Every time has a word and a symbol: before hours, in hours, after hours or night.
 
 When someone says "2:30 my time", tap their time and set it in their zone. Tap your own card to switch back.
 
@@ -73,7 +73,7 @@ To test without a work calendar (no permission needed):
 1. On first launch, tap "Add someone new".
 2. Type a name, for example Alex. In "City or zone", type London and pick London. Tap Save.
 3. Repeat with a second person in Tokyo and a third in Los Angeles.
-4. The main screen shows each time zone above your own time. Each time has a word and a symbol for before hours, in hours or after hours.
+4. The main screen shows each time zone above your own time. Each time has a word and a symbol for before hours, in hours, after hours or night.
 5. Slide the ruler at the bottom: every time moves together. The tint on the ruler marks shared hours. Tap "Now" to return.
 6. Tap a teammate's time to set times in their zone; tap your own card to switch back.
 7. Tap "Copy times" to copy the times as text.

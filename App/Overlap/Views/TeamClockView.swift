@@ -600,16 +600,6 @@ enum MarkStyle {
         default: return Theme.quietSun
         }
     }
-
-    /// Text color for the status word: 4.5:1 or better on the card in both looks.
-    static func wordColor(_ m: ClockMark) -> Color {
-        switch m.symbol {
-        case "sunrise.fill": return Color(light: 0x8F4E12, dark: 0xF0A860)
-        case "sunset.fill": return Color(light: 0x56459A, dark: 0xC2B4F0)
-        case "moon.fill": return Color(light: 0x34416B, dark: 0xB4C0EC)
-        default: return Theme.muted
-        }
-    }
 }
 
 // MARK: - Pieces
@@ -647,25 +637,25 @@ struct TimePill: View {
     }
 }
 
-/// The symbol and word under every time: "In hours", "Before hours", "After hours", and the day when it differs.
+/// The symbol and word under every time: "In hours", "Before hours", "After hours" or "Night", and the day when it differs.
 struct StatusLine: View {
     let mark: ClockMark
     var day: String? = nil
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: mark.symbol)
                 .font(.footnote)
                 .foregroundStyle(MarkStyle.symbolColor(mark))
-                .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
                 .accessibilityHidden(true)
-            Text([mark.status.word, day].compactMap { $0 }.joined(separator: " · "))
+            Text([mark.word, day].compactMap { $0 }.joined(separator: " · "))
                 .font(.footnote.weight(mark.isOff ? .semibold : .regular))
-                .foregroundStyle(MarkStyle.wordColor(mark))
+                .foregroundStyle(mark.isOff ? Theme.ink : Theme.muted)
                 .lineLimit(1)
         }
         .fixedSize()
+        // Symbol, word and color change in the same frame as the time, with no animation to fall behind.
+        .transaction { $0.animation = nil }
     }
 }
 
@@ -780,9 +770,9 @@ struct ZoneRowView: View {
                               day: day, emphasized: isReference)
         let timeButton = Button(action: onSetReference) { stack.contentShape(Rectangle()) }
             .buttonStyle(.plain)
-        let left = VStack(alignment: .leading, spacing: 6) {
+        let left = VStack(alignment: .leading, spacing: 2) {
+            if expanded { zoneTitle(zone: zone) } else { names }
             zoneLine(zone: zone)
-            if !expanded { names }
         }
 
         VStack(alignment: .leading, spacing: 0) {
@@ -796,7 +786,7 @@ struct ZoneRowView: View {
                     }
                 }
             }
-            .padding(.vertical, 11)
+            .padding(.vertical, 14)
             .contentShape(Rectangle())
             .onTapGesture(perform: onToggle)
             if expanded {
@@ -831,20 +821,15 @@ struct ZoneRowView: View {
         }
     }
 
+    /// "Pacific · −3h" under the names, quieter than the names.
     private func zoneLine(zone: String) -> some View {
         HStack(spacing: 7) {
-            Text(zone)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.ink)
-                .lineLimit(1)
-            Text(TimeMath.offsetLabel(group.offsetMinutes))
+            Text(expanded ? TimeMath.offsetLabel(group.offsetMinutes)
+                          : "\(zone) · \(TimeMath.offsetLabel(group.offsetMinutes))")
                 .font(.footnote)
                 .monospacedDigit()
                 .foregroundStyle(Theme.muted)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 1)
-                .background(Theme.chip, in: Capsule())
-                .fixedSize()
+                .lineLimit(1)
             if isReference {
                 Text("Setting")
                     .font(.caption.weight(.semibold))
@@ -855,6 +840,24 @@ struct ZoneRowView: View {
                     .fixedSize()
             }
         }
+    }
+
+    /// While the row is open the people are listed below, so the zone takes the top line.
+    private func zoneTitle(zone: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(zone)
+                .font(.headline)
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+            chevron
+        }
+    }
+
+    private var chevron: some View {
+        Image(systemName: expanded ? "chevron.up" : "chevron.down")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Theme.control)
+            .accessibilityHidden(true)
     }
 
     /// Names on up to two lines, with pictures only for people who have one.
@@ -870,9 +873,13 @@ struct ZoneRowView: View {
                     }
                 }
             }
-            Text(TeamClock.namesSummary(group.people.map(\.shownName)))
-                .font(.body.weight(.medium))
-                .foregroundStyle(Theme.ink)
+            (Text(TeamClock.namesSummary(group.people.map(\.shownName)))
+                .font(.headline)
+                .foregroundColor(Theme.ink)
+             + Text("  ")
+             + Text(Image(systemName: "chevron.down"))
+                .font(.caption.weight(.semibold))
+                .foregroundColor(Theme.control))
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -882,7 +889,7 @@ struct ZoneRowView: View {
         let people = group.people.map { "\($0.shownName), \($0.city)" }.joined(separator: ". ")
         let dayPart = day.map { " \($0)" } ?? ""
         let setting = isReference ? " Setting times in this zone." : ""
-        return "\(zone), \(TimeMath.offsetWords(group.offsetMinutes)). \(time)\(dayPart), \(mark.status.spoken).\(setting) \(people)."
+        return "\(people). \(zone), \(TimeMath.offsetWords(group.offsetMinutes)). \(time)\(dayPart), \(mark.spoken).\(setting)"
     }
 }
 
@@ -945,10 +952,10 @@ struct YourCardLine: View {
                     .minimumScaleFactor(0.8)
             } else if !mates.isEmpty {
                 (Text("Same time as you: ").foregroundColor(Theme.muted)
-                 + Text(mates.map(\.shownName).joined(separator: ", ")).foregroundColor(Theme.ink))
+                 + Text(TeamClock.namesSummary(mates.map(\.shownName))).foregroundColor(Theme.ink))
                     .font(.footnote)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         let right = TimeStack(mark: mark, time: time, widest: clock.time(YourCardLine.widestTime),
@@ -987,7 +994,7 @@ struct YourCardLine: View {
         let others = mates.map(\.shownName).joined(separator: ", ")
         let with = others.isEmpty ? "" : " Same time as you: \(others)."
         let shared = inShared ? " In shared hours." : ""
-        return "You. \(caption).\(shared) \(time) \(zone), \(mark.status.spoken).\(with)"
+        return "You. \(caption).\(shared) \(time) \(zone), \(mark.spoken).\(with)"
     }
 }
 
@@ -1026,7 +1033,7 @@ struct ThumbRuler: View {
     @State private var userScrolling = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let perHour: CGFloat = 64
+    static let perHour: CGFloat = 80
     static let height: CGFloat = 86
     static let days = 366
     private var perMinute: CGFloat { Self.perHour / 60 }
@@ -1248,7 +1255,7 @@ struct RulerDay: View {
                 let isHour = ((other % 60) + 60) % 60 == 0
                 let isHalf = ((other % 30) + 30) % 30 == 0
                 let isMidnight = q % 96 == 0
-                let h: CGFloat = isMidnight ? 38 : (isHour ? 24 : (isHalf ? 14 : 8))
+                let h: CGFloat = isMidnight ? 38 : (isHour ? 24 : (isHalf ? 14 : 6))
                 var path = Path()
                 path.move(to: CGPoint(x: x, y: Self.bandTop))
                 path.addLine(to: CGPoint(x: x, y: Self.bandTop + h))
