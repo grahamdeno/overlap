@@ -1,6 +1,6 @@
 # Overlap 1.0: App Store listing
 
-Status: **draft for Graham's approval** (Dec 14, 2026). Grok copies these fields exactly once approved.
+Status: **approved** for 1.0 at c52acf5 (build 1026), Dec 15, 2026. Grok copies these fields exactly.
 
 ## Name (22 of 30)
 Overlap: Coworker Time
@@ -28,6 +28,7 @@ WHAT YOU CAN DO
 • Copy the times as text for a chat or an invite, with UTC (Zulu) if you need it
 • Add a nickname for each person
 • 12 or 24-hour time; Light, Dark or match your iPhone
+• Set the ruler for your right or left thumb
 
 OVERLAP PRO
 Free for one team, with everything above. Overlap Pro adds more teams, Home Screen and Lock Screen widgets, and a picture for each person. One purchase, shared with your family. No subscription.
@@ -77,7 +78,7 @@ To test without a work calendar (no permission needed):
 5. Slide the ruler at the bottom: every time moves together. The tint on the ruler marks shared hours. Tap "Now" to return.
 6. Tap a teammate's time to set times in their zone; tap your own card to switch back.
 7. Tap "Copy times" to copy the times as text.
-8. Tap the gear for Settings: your name, 24-hour time, working hours, appearance, calendar access, and the privacy policy and support links.
+8. Tap the gear for Settings: your name, 24-hour time, which thumb slides the ruler, working hours, appearance, calendar access, and the privacy policy and support links.
 
 To test the calendar path: tap "Start from a meeting" and allow access when asked. Pick a repeating meeting with invitees. If there are none, the app lists people from recent meetings, and people can always be added by hand.
 
