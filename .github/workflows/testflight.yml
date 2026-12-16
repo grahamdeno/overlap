@@ -83,6 +83,10 @@ jobs:
             /usr/libexec/PlistBuddy -c "Print :$key" "$PLIST" >/dev/null || { echo "::error::$key missing from Info.plist"; exit 1; }
           done
           echo "::notice::Calendar usage descriptions present"
+          # iPhone only: UIDeviceFamily must be exactly [1]. An iPad entry makes App Store Connect require iPad screenshots.
+          FAM=$(/usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" "$PLIST" | tr -d ' \n')
+          [ "$FAM" = "Array{1}" ] || { echo "::error::UIDeviceFamily is $FAM, expected iPhone only"; exit 1; }
+          echo "::notice::iPhone only"
 
       - name: Export and upload
         env:
