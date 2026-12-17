@@ -57,7 +57,8 @@ jobs:
             else
               SIMCTL_CHILD_TZ=America/New_York xcrun simctl launch "$UDID" com.grahamdeno.overlap -OverlapDemo -rulerHintShown YES -OverlapDemoShot $2
             fi
-            sleep 7
+            # The simulator sometimes takes longer than 7 seconds to leave the launch screen.
+            sleep 12
             xcrun simctl io "$UDID" screenshot "shots/$3.png"
           }
           shot light main main-light
