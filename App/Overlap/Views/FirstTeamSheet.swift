@@ -131,7 +131,7 @@ struct FirstTeamSheet: View {
             Text("Read your calendar on this iPhone?")
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(Theme.ink)
-            Text("Overlap looks at who is invited to your meetings so you can pick your team. It reads names and emails only. Nothing is sent anywhere, and Overlap never changes your calendar.")
+            Text("Overlap looks at your meetings to find who is invited, so you can pick your team. Later, it shows which of your meetings your teammates are in. It reads meeting times, titles and invitees on this iPhone only. Nothing is sent anywhere, and Overlap never changes your calendar.")
                 .font(.body)
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)

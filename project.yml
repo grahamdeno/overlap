@@ -8,7 +8,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.1"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: 7MHDTK68M2
     CODE_SIGN_STYLE: Automatic
@@ -28,7 +28,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Overlap
-        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Overlap looks at who is invited to your meetings so you can pick your team. It reads names and emails on this iPhone only, never changes your calendar on its own, and sends nothing anywhere."
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Overlap reads your meetings on this iPhone to find who is invited, so you can pick your team, and to show which of your meetings include your teammates. It never changes your calendar and sends nothing anywhere."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO

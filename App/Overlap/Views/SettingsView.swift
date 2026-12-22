@@ -12,20 +12,48 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system.rawValue
     @AppStorage(SettingsKey.rulerHand) private var rulerHand = RulerHand.right.rawValue
     @Environment(AppModel.self) private var model
-    @State private var reorderingTeams = false
     @State private var showPro = false
 
     var body: some View {
         NavigationStack {
             Form {
+                // 1. Your day: drives every status word and the shared hours, so it comes first.
+                Section {
+                    DatePicker("Start", selection: binding($myStart), displayedComponents: .hourAndMinute)
+                    DatePicker("End", selection: binding($myEnd), displayedComponents: .hourAndMinute)
+                } header: {
+                    Text("Your day")
+                } footer: {
+                    Text("Sets your status and the shared hours.")
+                }
+                // 2. Display: how the screen looks.
+                Section("Display") {
+                    Toggle("24-hour time", isOn: $use24)
+                        .frame(minHeight: 44)
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(Appearance.allCases) { option in
+                            Text(option.label).tag(option.rawValue)
+                        }
+                    }
+                    .frame(minHeight: 44)
+                    Picker("Thumb on the ruler", selection: $rulerHand) {
+                        ForEach(RulerHand.allCases) { Text($0.label).tag($0.rawValue) }
+                    }
+                    .frame(minHeight: 44)
+                }
+                // 3. Copying times: both settings only change the copied text.
                 Section {
                     TextField("Your name", text: $myName)
                         .textInputAutocapitalization(.words)
+                        .frame(minHeight: 44)
+                    Toggle("Add UTC (Zulu)", isOn: $zulu)
+                        .frame(minHeight: 44)
                 } header: {
-                    Text("Your name")
+                    Text("Copying times")
                 } footer: {
-                    Text("Used in place of \u{201C}you\u{201D} when you copy times to send to someone.")
+                    Text("Your name replaces \u{201C}you\u{201D} in copied times.")
                 }
+                // 4. Overlap Pro.
                 Section {
                     if model.isPro {
                         Label("Overlap Pro is on", systemImage: "checkmark.seal.fill")
@@ -50,6 +78,7 @@ struct SettingsView: View {
                 } footer: {
                     Text(model.store.message ?? (model.isPro ? "More teams, widgets and pictures." : "More teams, widgets and pictures, for one purchase."))
                 }
+                // 5. Calendar: access, and people hidden from the invite list.
                 Section {
                     HStack {
                         Text("Calendar access")
@@ -67,60 +96,21 @@ struct SettingsView: View {
                         }
                         .frame(minHeight: 44)
                     }
+                    if !model.hiddenInvites.isEmpty {
+                        NavigationLink {
+                            HiddenPeopleView()
+                        } label: {
+                            LabeledContent("Hidden from invites", value: "\(model.hiddenInvites.count)")
+                                .frame(minHeight: 44)
+                        }
+                        .accessibilityIdentifier("hiddenInvitesRow")
+                    }
                 } header: {
                     Text("Calendar")
                 } footer: {
-                    Text("Used to suggest people from your meetings. Read on this iPhone only; never changed, never sent anywhere.")
+                    Text("Used to find your team and show your meetings with them. Read on this iPhone only, never changed.")
                 }
-                if model.teams.count > 1 {
-                    Section("Teams") {
-                        Button("Reorder teams") { reorderingTeams = true }
-                            .frame(minHeight: 44)
-                    }
-                }
-                if !model.hiddenInvites.isEmpty {
-                    Section {
-                        ForEach(model.hiddenInvites) { a in
-                            HStack {
-                                Text(a.label)
-                                Spacer()
-                                Button("Show") { model.unhide(a) }
-                                    .buttonStyle(.borderless)
-                            }
-                            .frame(minHeight: 44)
-                        }
-                    } header: {
-                        Text("Hidden people")
-                    } footer: {
-                        Text("People you hid from the list of invitees when picking team members.")
-                    }
-                }
-                Section("Clock") {
-                    Toggle("24-hour time", isOn: $use24)
-                    Toggle("Add UTC (Zulu) to copied times", isOn: $zulu)
-                }
-                Section {
-                    Picker("Thumb on the ruler", selection: $rulerHand) {
-                        ForEach(RulerHand.allCases) { Text($0.label).tag($0.rawValue) }
-                    }
-                } header: {
-                    Text("Ruler")
-                } footer: {
-                    Text("The needle sits on the other side, so your thumb doesn't cover it.")
-                }
-                Section("Appearance") {
-                    Picker("Appearance", selection: $appearance) {
-                        ForEach(Appearance.allCases) { option in
-                            Label(option.label, systemImage: option.symbol).tag(option.rawValue)
-                        }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                }
-                Section("Your working hours") {
-                    DatePicker("Start", selection: binding($myStart), displayedComponents: .hourAndMinute)
-                    DatePicker("End", selection: binding($myEnd), displayedComponents: .hourAndMinute)
-                }
+                // 6. Privacy and support.
                 Section {
                     Text("Overlap keeps your people and settings on this iPhone. It reads your calendar here, and it never sends anything anywhere.")
                         .font(.footnote)
@@ -131,14 +121,11 @@ struct SettingsView: View {
                     Link(destination: AppLinks.support) {
                         Label("Support", systemImage: "questionmark.circle").frame(minHeight: 44)
                     }
+                    LabeledContent("Version", value: version)
                 } header: {
                     Text("Privacy and support")
                 }
-                Section {
-                    LabeledContent("Version", value: version)
-                }
             }
-            .sheet(isPresented: $reorderingTeams) { TeamOrderSheet() }
             .sheet(isPresented: $showPro) { ProSheet() }
             .onDisappear { model.store.message = nil }
             .navigationTitle("Settings")
@@ -148,6 +135,9 @@ struct SettingsView: View {
             }
         }
     }
+
+    /// The settings sections, top to bottom. Tests check this order.
+    static let sectionTitles = ["Your day", "Display", "Copying times", "Overlap Pro", "Calendar", "Privacy and support"]
 
     private var version: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
@@ -163,5 +153,32 @@ struct SettingsView: View {
                 value.wrappedValue = (c.hour ?? 0) * 60 + (c.minute ?? 0)
             }
         )
+    }
+}
+
+
+/// People hidden from the invite list while picking team members, with a way to show each again.
+struct HiddenPeopleView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(model.hiddenInvites) { a in
+                    HStack {
+                        Text(a.label)
+                        Spacer()
+                        Button("Show") { model.unhide(a) }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel("Show \(a.label)")
+                    }
+                    .frame(minHeight: 44)
+                }
+            } footer: {
+                Text("People you hid from the list of invitees when picking team members.")
+            }
+        }
+        .navigationTitle("Hidden from invites")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

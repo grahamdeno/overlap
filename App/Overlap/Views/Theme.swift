@@ -46,6 +46,9 @@ enum Theme {
     static let sharedFill = Color(light: 0x2F5BD3, dark: 0x6F94FF).opacity(0.10)
     static let sharedEdge = Color(light: 0x2F5BD3, dark: 0x6F94FF).opacity(0.6)
     static let sharedInk = Color(light: 0x1F3F9A, dark: 0x9DB7FF)
+    /// Your meetings with the team, on the ruler: violet, distinct from the blue shared hours.
+    static let meetingFill = Color(light: 0x6A55B0, dark: 0xA898F0).opacity(0.6)
+    static let meetingInk = Color(light: 0x4A3A8C, dark: 0xC3B8F5)
 }
 
 /// Wraps chips onto as many lines as they need.

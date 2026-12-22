@@ -18,6 +18,9 @@ final class AppModel {
     /// The last 30 days and next 30, used only to suggest people and their zones.
     private(set) var wideMeetings: [Meeting] = []
     private(set) var calendarStatus: EKAuthorizationStatus = .notDetermined
+    /// Your meetings by day (local midnight), read when a day first shows on the ruler. Cleared on calendar changes.
+    private(set) var dayMeetings: [Date: [Meeting]] = [:]
+    @ObservationIgnored private var dayLoads: Set<Date> = []
 
     let calendar = CalendarService()
     /// Overlap Pro (more teams, widgets, pictures).
@@ -80,6 +83,8 @@ final class AppModel {
             if !loadFailed { updateWidget() }
         }
         calendarStatus = calendar.status
+        dayMeetings = [:]
+        dayLoads = []
         guard isCalendarAuthorized else {
             meetings = []
             wideMeetings = []
@@ -109,6 +114,29 @@ final class AppModel {
             snapshot.save()
             WidgetCenter.shared.reloadAllTimelines()
         }
+    }
+
+    /// Your meetings on one day (local midnight to midnight). Read once per day and kept until the calendar changes;
+    /// the first call for a day returns nothing and reads it just after, so drawing never waits on the calendar.
+    func meetings(onDay day: Date) -> [Meeting] {
+        let key = Calendar.current.startOfDay(for: day)
+        if Self.isDemo { return DemoData.meetings(onDay: key) }
+        guard isCalendarAuthorized else { return [] }
+        if let cached = dayMeetings[key] { return cached }
+        if !dayLoads.contains(key) {
+            dayLoads.insert(key)
+            Task { @MainActor [weak self] in
+                guard let self, self.isCalendarAuthorized else { return }
+                let next = Calendar.current.date(byAdding: .day, value: 1, to: key) ?? key.addingTimeInterval(86400)
+                self.dayMeetings[key] = self.calendar.meetings(from: key, to: next)
+            }
+        }
+        return []
+    }
+
+    /// Your meetings on a day that include anyone in `members`.
+    func sharedMeetings(onDay day: Date, members: [Person]) -> [SharedMeeting] {
+        SharedMeetings.find(in: meetings(onDay: day), members: members)
     }
 
     func refreshAsync() async {

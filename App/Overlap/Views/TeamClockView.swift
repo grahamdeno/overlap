@@ -38,6 +38,8 @@ struct TeamClockView: View {
     @State private var showSettings = false
     @State private var proReason: String?
     @State private var placing: Person?
+    /// A meeting tapped on the ruler (or picked with VoiceOver), shown in a sheet.
+    @State private var meetingDetail: SharedMeeting?
     /// Starts true only for the App Store screenshot of the copied-times preview.
     @State private var copied = AppModel.demoShot == "copy"
     @State private var copiedText = ""
@@ -77,6 +79,9 @@ struct TeamClockView: View {
         let inShared = todayShared.contains { $0.contains(minuteOfShownDay) }
         let refGroupID = referenceGroupID(groups, at: date)
         let refName = referenceZone.map { TeamClock.zoneName($0, at: date) }
+        // Your meetings today (the shown day) that include people on this team. Empty without calendar access.
+        let dayShared = model.sharedMeetings(onDay: shownDay, members: members)
+        let meetingNow = SharedMeetings.at(date, in: dayShared).first
 
         VStack(spacing: 0) {
             topBar(date: date)
@@ -92,7 +97,7 @@ struct TeamClockView: View {
                     ScrollView {
                         VStack(spacing: 0) {
                             Spacer(minLength: 0)
-                            rowsCard(groups, date: date, referenceID: refGroupID)
+                            rowsCard(groups, date: date, referenceID: refGroupID, meetings: dayShared)
                         }
                         .frame(minHeight: geo.size.height, alignment: .bottom)
                     }
@@ -101,7 +106,8 @@ struct TeamClockView: View {
                 }
             }
             YourCardLine(date: date, now: now, isNow: isNow, mates: mates, clock: clock,
-                         myStart: myStart, myEnd: myEnd, inShared: inShared, reference: refName)
+                         myStart: myStart, myEnd: myEnd, inShared: inShared, reference: refName,
+                         meeting: meetingNow)
                 .contentShape(Rectangle())
                 .onTapGesture { if referenceZoneID != nil { setReference(nil) } }
                 .contextMenu {
@@ -124,7 +130,7 @@ struct TeamClockView: View {
                                               minuteOfDay: minuteOfShownDay, clock: clock, anyonePlaced: anyonePlaced),
                        strong: inShared || showHint)
             ThumbRuler(minutes: $minutes, scrollToken: scrollToken, nudgeToken: nudgeToken, use24: use24,
-                       valueText: rulerValue(date: date, refName: refName),
+                       valueText: rulerValue(date: date, refName: refName, meeting: meetingNow),
                        nowMinute: isNow ? nil : Int(Self.nowMinutes()),
                        dayTag: { d in d == 0 ? "TODAY" : clock.dayTag(day(d)) },
                        shared: { d in
@@ -132,7 +138,18 @@ struct TeamClockView: View {
                        },
                        labelOffset: { d in
                            referenceZone.map { TeamClock.offset(of: $0, from: .current, on: day(d)) } ?? 0
-                       }) {
+                       },
+                       meetings: { d in
+                           let start = day(d)
+                           return model.sharedMeetings(onDay: start, members: members)
+                               .compactMap { SharedMeetings.span(of: $0, onDayStarting: start) }
+                       },
+                       onTapMinute: { m in
+                           let tapped = Calendar.current.date(byAdding: .minute, value: Int(m), to: baseDay) ?? baseDay
+                           meetingDetail = model.sharedMeetings(onDay: tapped, members: members)
+                               .first { $0.contains(tapped) }
+                       },
+                       meetingAction: meetingNow.map { m -> () -> Void in { meetingDetail = m } }) {
                 isNow = false
                 copied = false
             }
@@ -259,6 +276,7 @@ struct TeamClockView: View {
             .presentationDetents([.medium, .large])
         }
         .sheet(item: $placing) { p in PersonEditor(person: p) }
+        .sheet(item: $meetingDetail) { m in MeetingDetailSheet(meeting: m, clock: clock) }
     }
 
     private func returnToNow() {
@@ -301,11 +319,12 @@ struct TeamClockView: View {
         return groups.first { $0.offsetMinutes == off }?.id
     }
 
-    private func rulerValue(date: Date, refName: String?) -> String {
+    private func rulerValue(date: Date, refName: String?, meeting: SharedMeeting?) -> String {
+        let inMeeting = meeting.map { ", in your meeting \($0.title)" } ?? ""
         if let ref = referenceZone, let refName {
-            return "\(clock.shortDay(date)), \(clock.time(date, in: ref)) \(refName), \(clock.time(date)) your time"
+            return "\(clock.shortDay(date)), \(clock.time(date, in: ref)) \(refName), \(clock.time(date)) your time\(inMeeting)"
         }
-        return "\(clock.shortDay(date)), \(clock.time(date))"
+        return "\(clock.shortDay(date)), \(clock.time(date))\(inMeeting)"
     }
 
     // MARK: Parts
@@ -477,7 +496,7 @@ struct TeamClockView: View {
         .padding(.horizontal, 16)
     }
 
-    private func rowsCard(_ groups: [ZoneGroup], date: Date, referenceID: String?) -> some View {
+    private func rowsCard(_ groups: [ZoneGroup], date: Date, referenceID: String?, meetings: [SharedMeeting]) -> some View {
         VStack(spacing: 0) {
             if groups.isEmpty {
                 Text("Everyone on this team is at your time.")
@@ -490,6 +509,7 @@ struct TeamClockView: View {
                 let open = expandedRows.contains(g.id)
                 let isRef = g.id == referenceID
                 ZoneRowView(group: g, date: date, clock: clock, expanded: open, isReference: isRef,
+                            meeting: SharedMeetings.meeting(at: date, with: g.people.map(\.id), in: meetings),
                             onToggle: { toggle(g.id) },
                             onSetReference: { setReference(isRef ? nil : g.timeZone.identifier) },
                             onEdit: { placing = $0 })
@@ -755,6 +775,8 @@ struct ZoneRowView: View {
     let clock: Clock
     let expanded: Bool
     let isReference: Bool
+    /// One of your meetings, going on at `date`, that someone in this row is in.
+    var meeting: SharedMeeting? = nil
     let onToggle: () -> Void
     let onSetReference: () -> Void
     let onEdit: (Person) -> Void
@@ -776,6 +798,7 @@ struct ZoneRowView: View {
         let left = VStack(alignment: .leading, spacing: 2) {
             if expanded { zoneTitle(zone: zone) } else { names }
             zoneLine(zone: zone)
+            if let meeting { MeetingLine(text: "In your meeting: \(meeting.title)") }
         }
 
         VStack(alignment: .leading, spacing: 0) {
@@ -892,7 +915,65 @@ struct ZoneRowView: View {
         let people = group.people.map { "\($0.shownName), \($0.city)" }.joined(separator: ". ")
         let dayPart = day.map { " \($0)" } ?? ""
         let setting = isReference ? " Setting times in this zone." : ""
-        return "\(people). \(zone), \(TimeMath.offsetWords(group.offsetMinutes)). \(time)\(dayPart), \(mark.spoken).\(setting)"
+        let inMeeting = meeting.map { " In your meeting: \($0.title)." } ?? ""
+        return "\(people). \(zone), \(TimeMath.offsetWords(group.offsetMinutes)). \(time)\(dayPart), \(mark.spoken).\(setting)\(inMeeting)"
+    }
+}
+
+/// "In your meeting: Daily sync": a symbol and words, never color alone. Calendar text is shown as plain text.
+struct MeetingLine: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Image(systemName: "person.2.fill")
+                .font(.caption2)
+                .accessibilityHidden(true)
+            Text(verbatim: text)
+                .font(.footnote.weight(.medium))
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .foregroundStyle(Theme.meetingInk)
+        .padding(.top, 2)
+    }
+}
+
+/// A meeting's details, from a tap on its block: title, time and the team members in it.
+struct MeetingDetailSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let meeting: SharedMeeting
+    let clock: Clock
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(verbatim: meeting.title)
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                    LabeledContent("Time", value: "\(clock.time(meeting.start)) to \(clock.time(meeting.end))")
+                }
+                Section {
+                    ForEach(meeting.memberIDs, id: \.self) { id in
+                        if let p = model.person(id) {
+                            LabeledContent(p.shownName, value: clock.time(meeting.start, in: p.timeZone))
+                        }
+                    }
+                } header: {
+                    Text("From this team")
+                } footer: {
+                    Text("Overlap only sees meetings you're invited to.")
+                }
+            }
+            .navigationTitle("Your meeting")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }
 
@@ -908,6 +989,8 @@ struct YourCardLine: View {
     let inShared: Bool
     /// The zone you're setting times in, when it isn't yours.
     var reference: String? = nil
+    /// One of your meetings with the team, going on at `date`.
+    var meeting: SharedMeeting? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 34
     @ScaledMetric(relativeTo: .title2) private var badgeSize: CGFloat = 24
@@ -947,6 +1030,9 @@ struct YourCardLine: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.opacity)
+            if let meeting {
+                MeetingLine(text: YourCardLine.meetingText(meeting))
+            }
             if reference != nil {
                 Text("Tap here to set your own time")
                     .font(.footnote)
@@ -993,10 +1079,15 @@ struct YourCardLine: View {
         return isNow ? "Now" : TeamClock.whenLabel(date, now: now, clock: clock)
     }
 
+    /// "In Daily sync with 4".
+    static func meetingText(_ m: SharedMeeting) -> String {
+        "In \(m.title) with \(m.memberIDs.count)"
+    }
+
     private func spoken(mark: ClockMark, time: String, caption: String, zone: String) -> String {
         let others = mates.map(\.shownName).joined(separator: ", ")
         let with = others.isEmpty ? "" : " Same time as you: \(others)."
-        let shared = inShared ? " In shared hours." : ""
+        let shared = (inShared ? " In shared hours." : "") + (meeting.map { " \(YourCardLine.meetingText($0))." } ?? "")
         return "You. \(caption).\(shared) \(time) \(zone), \(mark.spoken).\(with)"
     }
 }
@@ -1030,6 +1121,12 @@ struct ThumbRuler: View {
     let shared: (Int) -> [Range<Int>]
     /// Minutes the hour labels are ahead of your time on a day (0 for your own zone).
     let labelOffset: (Int) -> Int
+    /// Your meetings with the team on a day, counted from today, as minutes from that midnight.
+    var meetings: (Int) -> [Range<Int>] = { _ in [] }
+    /// A tap on the ruler, at this many minutes from midnight today.
+    var onTapMinute: (Double) -> Void = { _ in }
+    /// VoiceOver: opens the meeting at the needle, when there is one.
+    var meetingAction: (() -> Void)? = nil
     let onUserMove: () -> Void
 
     @State private var position = ScrollPosition(edge: .leading)
@@ -1054,8 +1151,13 @@ struct ThumbRuler: View {
                     Color.clear.frame(width: lead, height: Self.height)
                     ForEach(0..<Self.days, id: \.self) { d in
                         RulerDay(tag: dayTag(d), use24: use24, isLast: d == Self.days - 1,
-                                 shared: shared(d), nowMinute: d == 0 ? nowMinute : nil, labelOffset: labelOffset(d))
+                                 shared: shared(d), nowMinute: d == 0 ? nowMinute : nil, labelOffset: labelOffset(d),
+                                 meetings: meetings(d))
                             .frame(width: Self.perHour * 24, height: Self.height)
+                            .contentShape(Rectangle())
+                            .onTapGesture { point in
+                                onTapMinute(Double(d * 1440) + Double(point.x / perMinute))
+                            }
                     }
                     Color.clear.frame(width: trail, height: Self.height)
                 }
@@ -1113,6 +1215,11 @@ struct ThumbRuler: View {
             }
             .accessibilityAction(named: "Later") { step(15) }
             .accessibilityAction(named: "Earlier") { step(-15) }
+            .accessibilityActions {
+                if let meetingAction {
+                    Button("Meeting details", action: meetingAction)
+                }
+            }
         }
         .frame(height: Self.height)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -1231,6 +1338,8 @@ struct RulerDay: View {
     let shared: [Range<Int>]
     let nowMinute: Int?
     var labelOffset: Int = 0
+    /// Your meetings with the team, as minutes from this day's midnight: a violet strip above the ticks.
+    var meetings: [Range<Int>] = []
 
     static let bandTop: CGFloat = 14
     static let bandBottom: CGFloat = 52
@@ -1255,6 +1364,12 @@ struct RulerDay: View {
                     let label = Text(word).font(.caption2.weight(.semibold)).foregroundStyle(Theme.sharedInk)
                     ctx.draw(label, at: CGPoint(x: rect.minX + 5, y: Self.bandBottom - 7), anchor: .leading)
                 }
+            }
+            // Your meetings with the team: rounded strips just above the band. Touching meetings stay separate.
+            for r in meetings {
+                let rect = CGRect(x: CGFloat(r.lowerBound) * perMinute + 1, y: 3,
+                                  width: max(3, CGFloat(r.count) * perMinute - 2), height: 9)
+                ctx.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(Theme.meetingFill))
             }
             let end = isLast ? 96 : 95
             for q in 0...end {
