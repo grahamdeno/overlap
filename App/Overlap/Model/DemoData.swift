@@ -33,4 +33,20 @@ enum DemoData {
             Team(name: "Design", memberIDs: ["Dev Patel", "Ava Vance"].map(id)),
         ]
     }
+
+    /// Made-up meetings for screenshots, today only: a daily sync, a design review and a data check-in.
+    static func meetings(onDay day: Date) -> [Meeting] {
+        let cal = Calendar.current
+        guard cal.isDateInToday(day) else { return [] }
+        func at(_ h: Int, _ m: Int) -> Date { cal.date(byAdding: .minute, value: h * 60 + m, to: day) ?? day }
+        func who(_ names: [String]) -> [Attendee] { names.map { Attendee(name: $0, email: nil) } }
+        return [
+            Meeting(id: "demo-sync", title: "Daily sync", start: at(10, 0), end: at(10, 30),
+                    attendees: who(["Mei Tanaka", "Dev Patel", "Ana Ruiz", "Joe Diaz"]), organizer: nil, eventTimeZoneID: nil),
+            Meeting(id: "demo-design", title: "Design review", start: at(13, 0), end: at(14, 0),
+                    attendees: who(["Ana Ruiz"]), organizer: nil, eventTimeZoneID: nil),
+            Meeting(id: "demo-data", title: "Data check-in", start: at(15, 0), end: at(15, 30),
+                    attendees: who(["Dev Patel", "Joe Diaz"]), organizer: nil, eventTimeZoneID: nil),
+        ]
+    }
 }

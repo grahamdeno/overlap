@@ -34,7 +34,7 @@ OVERLAP PRO
 Free for one team, with everything above. Overlap Pro adds more teams, Home Screen and Lock Screen widgets, and a picture for each person. One purchase, shared with your family. No subscription.
 
 PRIVATE BY DESIGN
-Overlap reads your calendar only to find who is invited to your meetings, and only if you allow it. It never changes your calendar. The names, emails and pictures you add stay on this iPhone. There is no account, no analytics and no network code.
+Overlap reads your calendar only if you allow it: to find who is invited to your meetings, and to show which of your meetings include your teammates. It never changes your calendar. The names, emails and pictures you add stay on this iPhone. There is no account, no analytics and no network code.
 
 ## Keywords (99 of 100)
 timezone,zone,team,meeting,scheduler,remote,world clock,converter,colleague,hours,zulu,utc,calendar
@@ -68,7 +68,7 @@ In-app purchase review screenshot: the Overlap Pro sheet (`pro-light`).
 ## Review notes
 Overlap shows coworkers' local times next to your own. No account or sign-in. The app has no network code and collects no data; everything stays on the device.
 
-Calendar access is optional. The app asks only after you tap "Start from a meeting", with a short explanation first. It reads repeating meetings from the last 30 days and the next 30 to list who is invited, so a team can be built from a meeting. It never creates, changes or deletes events.
+Calendar access is optional. The app asks only after you tap "Start from a meeting", with a short explanation first. It reads repeating meetings from the last 30 days and the next 30 to list who is invited, so a team can be built from a meeting. With access on, meetings that include team members also appear as blocks on the ruler for the day shown. It never creates, changes or deletes events.
 
 To test without a work calendar (no permission needed):
 1. On first launch, tap "Add someone new".
