@@ -132,3 +132,22 @@ final class SettingsOrderTests: XCTestCase {
                        ["Your day", "Display", "Copying times", "Overlap Pro", "Calendar", "Privacy and support"])
     }
 }
+
+/// After a clock change the ruler's columns start an hour off local midnight; blocks must still sit under the needle.
+final class SharedMeetingsColumnTests: XCTestCase {
+    func testBlockMatchesNeedleOnADayAfterAClockChange() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "America/New_York")!
+        let base = cal.date(from: DateComponents(year: 2027, month: 3, day: 10))!    // before the Mar 14, 2027 change
+        let d = 6                                                                        // Mar 16 column
+        let from = cal.date(byAdding: .minute, value: d * 1440, to: base)!
+        let to = cal.date(byAdding: .minute, value: (d + 1) * 1440, to: base)!
+        let start = cal.date(from: DateComponents(year: 2027, month: 3, day: 16, hour: 10))!
+        let m = SharedMeeting(id: "1", title: "Sync", start: start, end: start.addingTimeInterval(1800), memberIDs: [UUID()])
+        let span = SharedMeetings.span(of: m, from: from, to: to)!
+        // The needle at the block's first minute reads the meeting's start.
+        let needle = cal.date(byAdding: .minute, value: d * 1440 + span.lowerBound, to: base)!
+        XCTAssertEqual(needle, start)
+        XCTAssertEqual(span.count, 30)
+    }
+}

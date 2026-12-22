@@ -22,12 +22,12 @@ struct SettingsView: View {
                     DatePicker("Start", selection: binding($myStart), displayedComponents: .hourAndMinute)
                     DatePicker("End", selection: binding($myEnd), displayedComponents: .hourAndMinute)
                 } header: {
-                    Text("Your day")
+                    Text(Self.sectionTitles[0])
                 } footer: {
                     Text("Sets your status and the shared hours.")
                 }
                 // 2. Display: how the screen looks.
-                Section("Display") {
+                Section(Self.sectionTitles[1]) {
                     Toggle("24-hour time", isOn: $use24)
                         .frame(minHeight: 44)
                     Picker("Appearance", selection: $appearance) {
@@ -49,7 +49,7 @@ struct SettingsView: View {
                     Toggle("Add UTC (Zulu)", isOn: $zulu)
                         .frame(minHeight: 44)
                 } header: {
-                    Text("Copying times")
+                    Text(Self.sectionTitles[2])
                 } footer: {
                     Text("Your name replaces \u{201C}you\u{201D} in copied times.")
                 }
@@ -74,7 +74,7 @@ struct SettingsView: View {
                             .frame(minHeight: 44)
                     }
                 } header: {
-                    Text("Overlap Pro")
+                    Text(Self.sectionTitles[3])
                 } footer: {
                     Text(model.store.message ?? (model.isPro ? "More teams, widgets and pictures." : "More teams, widgets and pictures, for one purchase."))
                 }
@@ -106,7 +106,7 @@ struct SettingsView: View {
                         .accessibilityIdentifier("hiddenInvitesRow")
                     }
                 } header: {
-                    Text("Calendar")
+                    Text(Self.sectionTitles[4])
                 } footer: {
                     Text("Used to find your team and show your meetings with them. Read on this iPhone only, never changed.")
                 }
@@ -123,7 +123,7 @@ struct SettingsView: View {
                     }
                     LabeledContent("Version", value: version)
                 } header: {
-                    Text("Privacy and support")
+                    Text(Self.sectionTitles[5])
                 }
             }
             .sheet(isPresented: $showPro) { ProSheet() }
@@ -170,7 +170,7 @@ struct HiddenPeopleView: View {
                         Spacer()
                         Button("Show") { model.unhide(a) }
                             .buttonStyle(.borderless)
-                            .accessibilityLabel("Show \(a.label)")
+                            .accessibilityLabel(Text(verbatim: "Show \(a.label)"))
                     }
                     .frame(minHeight: 44)
                 }

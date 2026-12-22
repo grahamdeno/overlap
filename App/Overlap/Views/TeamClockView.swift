@@ -66,6 +66,22 @@ struct TeamClockView: View {
         Calendar.current.date(byAdding: .day, value: index, to: baseDay) ?? baseDay
     }
 
+    /// Where ruler column `index` starts: today's midnight plus index × 1440 elapsed minutes (as the needle counts).
+    private func column(_ index: Int) -> Date {
+        Calendar.current.date(byAdding: .minute, value: index * 1440, to: baseDay) ?? baseDay
+    }
+
+    /// Your meetings with the team that touch `from ..< to`, from the one or two calendar days it covers.
+    private func columnMeetings(from: Date, to: Date, members: [Person]) -> [SharedMeeting] {
+        let cal = Calendar.current
+        var days = [cal.startOfDay(for: from)]
+        let last = cal.startOfDay(for: to.addingTimeInterval(-1))
+        if last != days[0] { days.append(last) }
+        var seen = Set<String>()
+        return days.flatMap { model.sharedMeetings(onDay: $0, members: members) }
+            .filter { $0.start < to && $0.end > from && seen.insert($0.id).inserted }
+    }
+
     var body: some View {
         let date = shownDate
         let members = currentTeam.map { model.members(of: $0) } ?? []
@@ -140,14 +156,18 @@ struct TeamClockView: View {
                            referenceZone.map { TeamClock.offset(of: $0, from: .current, on: day(d)) } ?? 0
                        },
                        meetings: { d in
-                           let start = day(d)
-                           return model.sharedMeetings(onDay: start, members: members)
-                               .compactMap { SharedMeetings.span(of: $0, onDayStarting: start) }
+                           // Column d covers today's midnight + d × 1440 elapsed minutes, the same count the needle uses.
+                           let from = column(d), to = column(d + 1)
+                           return columnMeetings(from: from, to: to, members: members)
+                               .compactMap { SharedMeetings.span(of: $0, from: from, to: to) }
                        },
                        onTapMinute: { m in
                            let tapped = Calendar.current.date(byAdding: .minute, value: Int(m), to: baseDay) ?? baseDay
-                           meetingDetail = model.sharedMeetings(onDay: tapped, members: members)
-                               .first { $0.contains(tapped) }
+                           let near = columnMeetings(from: tapped.addingTimeInterval(-600), to: tapped.addingTimeInterval(600),
+                                                     members: members)
+                           // A short meeting is a thin strip: take the nearest within 10 minutes.
+                           meetingDetail = near.first { $0.contains(tapped) }
+                               ?? near.min { abs($0.start.timeIntervalSince(tapped)) < abs($1.start.timeIntervalSince(tapped)) }
                        },
                        meetingAction: meetingNow.map { m -> () -> Void in { meetingDetail = m } }) {
                 isNow = false
@@ -1398,7 +1418,12 @@ struct RulerDay: View {
                 ctx.fill(Path(ellipseIn: ring), with: .color(Theme.ground))
                 ctx.stroke(Path(ellipseIn: ring), with: .color(Theme.accent), lineWidth: 2)
                 let word = Text("now").font(.caption2.weight(.semibold)).foregroundStyle(Theme.accentDeep)
-                ctx.draw(word, at: CGPoint(x: cx + 8, y: 6), anchor: .leading)
+                // A ground-colored plate so "now" stays readable on top of a meeting strip.
+                let resolved = ctx.resolve(word)
+                let sz = resolved.measure(in: CGSize(width: 60, height: 20))
+                ctx.fill(Path(roundedRect: CGRect(x: cx + 6, y: 6 - sz.height / 2 - 1, width: sz.width + 4, height: sz.height + 2),
+                              cornerRadius: 3), with: .color(Theme.ground))
+                ctx.draw(resolved, at: CGPoint(x: cx + 8, y: 6), anchor: .leading)
             }
         }
         .overlay(alignment: .bottomLeading) {

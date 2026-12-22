@@ -45,10 +45,18 @@ enum SharedMeetings {
     /// A meeting's span on one day's ruler, in minutes from that day's local midnight, clipped to the day.
     static func span(of m: SharedMeeting, onDayStarting dayStart: Date, calendar: Calendar = .current) -> Range<Int>? {
         guard let next = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return nil }
-        let s = max(m.start, dayStart), e = min(m.end, next)
+        return span(of: m, from: dayStart, to: next)
+    }
+
+    /// A meeting's span within a stretch of the ruler, in elapsed minutes from `from`, clipped to it.
+    /// The ruler counts elapsed minutes from today's midnight, so each column starts at today + d × 1440 minutes,
+    /// which drifts from local midnight by an hour after a clock change. Placing by elapsed minutes keeps blocks
+    /// under the needle.
+    static func span(of m: SharedMeeting, from: Date, to: Date) -> Range<Int>? {
+        let s = max(m.start, from), e = min(m.end, to)
         guard s < e else { return nil }
-        let a = Int((s.timeIntervalSince(dayStart) / 60).rounded(.down))
-        let b = Int((e.timeIntervalSince(dayStart) / 60).rounded(.up))
+        let a = Int((s.timeIntervalSince(from) / 60).rounded(.down))
+        let b = Int((e.timeIntervalSince(from) / 60).rounded(.up))
         return a..<max(a + 1, b)
     }
 

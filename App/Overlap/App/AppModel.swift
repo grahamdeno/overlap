@@ -21,6 +21,10 @@ final class AppModel {
     /// Your meetings by day (local midnight), read when a day first shows on the ruler. Cleared on calendar changes.
     private(set) var dayMeetings: [Date: [Meeting]] = [:]
     @ObservationIgnored private var dayLoads: Set<Date> = []
+    /// Bumped on every refresh, so a day read that started before it is dropped.
+    @ObservationIgnored private var dayGeneration = 0
+    /// Matching results per day, reused while the day's meetings and the members are unchanged.
+    @ObservationIgnored private var sharedMemo: [Date: (raw: [Meeting], members: [UUID], result: [SharedMeeting])] = [:]
 
     let calendar = CalendarService()
     /// Overlap Pro (more teams, widgets, pictures).
@@ -85,6 +89,8 @@ final class AppModel {
         calendarStatus = calendar.status
         dayMeetings = [:]
         dayLoads = []
+        sharedMemo = [:]
+        dayGeneration += 1
         guard isCalendarAuthorized else {
             meetings = []
             wideMeetings = []
@@ -125,18 +131,30 @@ final class AppModel {
         if let cached = dayMeetings[key] { return cached }
         if !dayLoads.contains(key) {
             dayLoads.insert(key)
-            Task { @MainActor [weak self] in
-                guard let self, self.isCalendarAuthorized else { return }
-                let next = Calendar.current.date(byAdding: .day, value: 1, to: key) ?? key.addingTimeInterval(86400)
-                self.dayMeetings[key] = self.calendar.meetings(from: key, to: next)
+            let generation = dayGeneration
+            let service = calendar
+            let next = Calendar.current.date(byAdding: .day, value: 1, to: key) ?? key.addingTimeInterval(86400)
+            // Read off the main thread so sliding never waits; drop the result if the calendar changed meanwhile.
+            Task.detached(priority: .userInitiated) { [weak self] in
+                let read = service.meetings(from: key, to: next)
+                await MainActor.run {
+                    guard let self, self.dayGeneration == generation, self.isCalendarAuthorized else { return }
+                    self.dayMeetings[key] = read
+                }
             }
         }
         return []
     }
 
-    /// Your meetings on a day that include anyone in `members`.
+    /// Your meetings on a day that include anyone in `members`. Matching is reused until the day or the members change.
     func sharedMeetings(onDay day: Date, members: [Person]) -> [SharedMeeting] {
-        SharedMeetings.find(in: meetings(onDay: day), members: members)
+        let key = Calendar.current.startOfDay(for: day)
+        let raw = meetings(onDay: key)
+        let ids = members.map(\.id)
+        if let memo = sharedMemo[key], memo.members == ids, memo.raw == raw { return memo.result }
+        let result = SharedMeetings.find(in: raw, members: members)
+        sharedMemo[key] = (raw, ids, result)
+        return result
     }
 
     func refreshAsync() async {
