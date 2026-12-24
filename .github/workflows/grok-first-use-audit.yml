@@ -1,0 +1,168 @@
+name: grok-first-use-audit
+
+on:
+  push:
+    branches: [audit/grok-first-use]
+
+jobs:
+  audit:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XC" ]; then echo '::error::Xcode 26 is unavailable'; exit 1; fi
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Pick standard and small iPhone simulators
+        id: sims
+        run: |
+          xcrun simctl list devices available iPhone
+          python3 - <<'PY'
+          import json, subprocess, os
+          out = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]).decode()
+          data = json.loads(out)
+          iphones = []
+          for runtime, devs in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for d in devs:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      iphones.append((runtime, d["name"], d["udid"]))
+          print("Available iPhones:", iphones)
+          # Prefer standard non-Pro-Max iPhone (e.g. iPhone 16 / 17)
+          std = next((d for d in iphones if any(k in d[1] for k in ["iPhone 17", "iPhone 16", "iPhone 15"]) and "Pro Max" not in d[1] and "Plus" not in d[1] and "e" not in d[1]), iphones[0])
+          # Prefer iPhone SE (3rd generation), else iPhone 16e / mini / smallest available
+          small = next((d for d in iphones if "SE" in d[1]), None)
+          if not small:
+              small = next((d for d in iphones if "mini" in d[1] or "16e" in d[1] or "17e" in d[1]), None)
+          if not small:
+              small = std
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"std_udid={std[2]}\n")
+              f.write(f"std_name={std[1]}\n")
+              f.write(f"small_udid={small[2]}\n")
+              f.write(f"small_name={small[1]}\n")
+          print("Selected standard:", std)
+          print("Selected small:", small)
+          PY
+
+      - name: Build for testing (standard simulator)
+        run: |
+          mkdir -p ci-artifacts/shots
+          set -o pipefail
+          xcodebuild build-for-testing             -project Overlap.xcodeproj             -scheme OverlapAudit             -destination "id=${{ steps.sims.outputs.std_udid }}"             -derivedDataPath build/dd             CODE_SIGNING_ALLOWED=NO             > ci-artifacts/build.log 2>&1             || { tail -n 80 ci-artifacts/build.log; exit 1; }
+          echo "Build for testing succeeded."
+
+      - name: Run Journeys 1-7 on standard iPhone (fresh install per journey)
+        env:
+          UDID: ${{ steps.sims.outputs.std_udid }}
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100
+
+          run_journey() {
+            local test_name="$1"
+            local cal_mode="$2"
+            echo "=== Running $test_name (calendar: $cal_mode) ==="
+            xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
+            xcrun simctl uninstall "$UDID" com.grahamdeno.overlap || true
+            xcrun simctl privacy "$UDID" reset all com.grahamdeno.overlap || true
+            if [ "$cal_mode" = "grant" ]; then
+              xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/Overlap.app
+              xcrun simctl privacy "$UDID" grant calendar com.grahamdeno.overlap
+            fi
+            rm -rf "ci-artifacts/${test_name}.xcresult"
+            TEST_RUNNER_AUDIT_PREFIX="std" SIMCTL_CHILD_TZ=America/New_York               xcodebuild test-without-building               -project Overlap.xcodeproj               -scheme OverlapAudit               -destination "id=$UDID"               -derivedDataPath build/dd               -only-testing:"OverlapUITests/FirstUseAuditTests/${test_name}"               -resultBundlePath "ci-artifacts/${test_name}.xcresult"               CODE_SIGNING_ALLOWED=NO               > "ci-artifacts/${test_name}.log" 2>&1 || true
+            grep -E "Test Case|Executed|Assertion Failure|error:" "ci-artifacts/${test_name}.log" | tail -n 30 || true
+          }
+
+          run_journey testJourney1_FirstScreen reset
+          run_journey testJourney2_AddCoworkersByHand reset
+          run_journey testJourney3a_CalendarRefused reset
+          run_journey testJourney3b_CalendarAllowedEmpty grant
+          run_journey testJourney4_FindTimeAndSend reset
+          run_journey testJourney5_CoworkerZoneAndBack reset
+          run_journey testJourney6_EditRemovePersonAndTeam reset
+          run_journey testJourney7_FreeLimitAndPro reset
+
+      - name: Run Journey 8 on small iPhone with AX3 very large text
+        env:
+          UDID: ${{ steps.sims.outputs.small_udid }}
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl ui "$UDID" content_size accessibility-extra-extra-extra-large || true
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100
+          xcrun simctl terminate "$UDID" com.grahamdeno.overlap || true
+          xcrun simctl uninstall "$UDID" com.grahamdeno.overlap || true
+          xcrun simctl privacy "$UDID" reset all com.grahamdeno.overlap || true
+          rm -rf ci-artifacts/testJourney8_SmallPhoneAndLargeText.xcresult
+          TEST_RUNNER_AUDIT_PREFIX="small_ax3"           TEST_RUNNER_AUDIT_CONTENT_SIZE="UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge"           SIMCTL_CHILD_TZ=America/New_York             xcodebuild test-without-building             -project Overlap.xcodeproj             -scheme OverlapAudit             -destination "id=$UDID"             -derivedDataPath build/dd             -only-testing:OverlapUITests/FirstUseAuditTests/testJourney8_SmallPhoneAndLargeText             -resultBundlePath ci-artifacts/testJourney8_SmallPhoneAndLargeText.xcresult             CODE_SIGNING_ALLOWED=NO             > ci-artifacts/testJourney8_SmallPhoneAndLargeText.log 2>&1 || true
+          grep -E "Test Case|Executed|Assertion Failure|error:" ci-artifacts/testJourney8_SmallPhoneAndLargeText.log | tail -n 30 || true
+
+      - name: Export screenshots from xcresult bundles
+        if: always()
+        run: |
+          mkdir -p ci-artifacts/exported-shots
+          python3 - <<'PY'
+          import glob, json, os, shutil, subprocess
+
+          out_dir = "ci-artifacts/exported-shots"
+          for xc in sorted(glob.glob("ci-artifacts/*.xcresult")):
+              base = os.path.splitext(os.path.basename(xc))[0]
+              tmp = f"ci-artifacts/raw-{base}"
+              os.makedirs(tmp, exist_ok=True)
+              r = subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", xc, "--output-path", tmp],
+                                 capture_output=True, text=True)
+              if r.returncode != 0:
+                  print(f"export failed for {xc}: {r.stderr}")
+                  continue
+              manifest = os.path.join(tmp, "manifest.json")
+              if not os.path.exists(manifest):
+                  continue
+              data = json.load(open(manifest))
+              for entry in data:
+                  for att in entry.get("attachments", []):
+                      src = os.path.join(tmp, att.get("exportedFileName", ""))
+                      suggested = att.get("suggestedHumanReadableName", "") or att.get("exportedFileName", "")
+                      if not os.path.exists(src):
+                          continue
+                      # Clean name: strip trailing _0_<UUID>.png from Xcode attachment naming if present
+                      clean = suggested
+                      if "_0_" in clean and clean.endswith(".png"):
+                          clean = clean.split("_0_")[0] + ".png"
+                      elif not clean.endswith(".png"):
+                          clean = clean + ".png"
+                      if not (clean.startswith("std_") or clean.startswith("small_ax3_")):
+                          continue
+                      dst = os.path.join(out_dir, clean)
+                      shutil.copy2(src, dst)
+          shots = sorted(os.listdir(out_dir))
+          print(f"Exported {len(shots)} screenshots:")
+          for s in shots:
+              print(" ", s)
+          PY
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grok-first-use-audit-${{ github.run_id }}
+          path: |
+            ci-artifacts/exported-shots/
+            ci-artifacts/*.log
+          retention-days: 7
