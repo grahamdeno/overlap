@@ -55,10 +55,23 @@ final class AuditWalk: XCTestCase {
 
     var cityField: XCUIElement { app.textFields["City or zone, like Stuttgart or CET"].firstMatch }
 
+    /// Scrolls the form in small steps until the city field is clear of the keyboard.
+    func reachCity() {
+        for _ in 0..<6 {
+            let kb = app.keyboards.firstMatch
+            let bottom = kb.exists ? kb.frame.minY : app.windows.firstMatch.frame.maxY
+            if cityField.exists, cityField.frame.maxY < bottom - 10, cityField.frame.minY > 110 { return }
+            let a = app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.42))
+            a.press(forDuration: 0.05, thenDragTo: a.withOffset(.init(dx: 0, dy: -110)))
+            usleep(600_000)
+        }
+        note("city field not reached")
+    }
+
     func fillPerson(_ name: String, _ city: String, pick: String? = nil, shots: String? = nil) {
         type(app.textFields["Name"].firstMatch, name, "Name field")
         if let shots { shot(shots + "-name") }
-        if !cityField.waitForExistence(timeout: 2) || !cityField.isHittable { app.swipeUp(velocity: .slow) }
+        reachCity()
         type(cityField, city, "city field")
         if let shots { shot(shots + "-city") }
         let choice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", pick ?? city)).firstMatch
@@ -130,13 +143,14 @@ final class AuditWalk: XCTestCase {
         start("B")
         tap(button("Add someone new"), "Add someone new")
         type(app.textFields["Name"].firstMatch, "Rosa Marti", "Name field")
+        reachCity()
+        let f = cityField
+        guard tap(f, "city field") else { return }
+        var typed = ""
         for city in ["Barcelona", "Milwaukee", "Chennai", "India", "Germany", "Texas", "Toronto"] {
-            guard tap(cityField.exists ? cityField : app.textFields.element(boundBy: 2), "city field") else { continue }
-            let f = cityField.exists ? cityField : app.textFields.element(boundBy: 2)
-            if let v = f.value as? String, !v.hasPrefix("City or zone") {
-                f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: v.count))
-            }
-            f.typeText(city)
+            // Typing goes to the focused field; its placeholder is gone once it holds text.
+            app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count) + city)
+            typed = city
             shot("search-\(city)")
             note("\(city): Save enabled \(button("Save").isEnabled)")
         }
@@ -171,7 +185,7 @@ final class AuditWalk: XCTestCase {
         tap(button("Continue"), "Continue"); sleep(2)
         tap(springboard.buttons["Allow Full Access"].firstMatch, "Allow Full Access"); sleep(2); shot("pick-meeting")
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Platform Weekly'")).firstMatch, "Platform Weekly Sync"); sleep(1); shot("who")
-        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add '")).firstMatch, "Add n people"); sleep(1); shot("zones")
+        tap(app.buttons.matching(NSPredicate(format: "label MATCHES 'Add [0-9]+ .*'")).firstMatch, "Add n people"); sleep(1); shot("zones")
         // Priya's own invites say Asia/Kolkata. Does Other start there?
         app.swipeUp(); sleep(1); shot("zones-lower")
         tap(app.buttons.matching(identifier: "Other").element(boundBy: max(0, app.buttons.matching(identifier: "Other").count - 1)), "last Other"); sleep(1); shot("zones-other")
@@ -208,5 +222,28 @@ final class AuditWalk: XCTestCase {
         tap(button("Add someone new"), "Add someone new in editor")
         fillPerson("Yuki Sato", "Tokyo")
         tap(button("Done"), "Done"); sleep(1); shot("two-people")
+    }
+
+    // Change someone's city by typing, and press Save without tapping the match.
+    func testH_EditCityTypedOnly() {
+        start("H")
+        tap(button("Add someone new"), "Add someone new")
+        fillPerson("Alex Reed", "London")
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alex'")).firstMatch
+        tap(row, "Alex row")
+        sleep(1)
+        shot("row-open")
+        // The person's line inside the open row, just above your card.
+        row.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.83)).tap()
+        sleep(2)
+        shot("edit-open")
+        let field = app.textFields.matching(NSPredicate(format: "value == 'London'")).firstMatch
+        guard tap(field, "city field with London") else { return }
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "Tokyo")
+        shot("typed-tokyo")
+        note("Save enabled: \(button("Save").isEnabled)")
+        tap(button("Save"), "Save"); sleep(2)
+        shot("after-save")
+        note("Rows: " + app.buttons.allElementsBoundByIndex.map(\.label).joined(separator: " | "))
     }
 }

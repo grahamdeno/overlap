@@ -4,7 +4,7 @@ on:
   push:
     branches: [audit/first-use-walk]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: audit-walk
   cancel-in-progress: true
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15-intel]
+        os: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     steps:
@@ -59,13 +59,9 @@ jobs:
               -only-testing:"OverlapUITests/AuditWalk/$2" > "out/$3/$2.log" 2>&1 || echo "::warning::$2 in $3 reported a failure"
             if [ -n "$REC" ]; then kill -INT $REC; wait $REC || true; fi
           }
-          walk "$UDID" testA_ByHand main "" rec
           walk "$UDID" testB_CityNotFound main "" ""
-          walk "$UDID" testC_CalendarDenied main "" ""
-          walk "$UDID" testD_CalendarEmpty main "" ""
-          walk "$UDID" testE_FromMeeting main "" rec
-          walk "$UDID" testF_SameZone main "" ""
-          walk "$UDID" testG_Core bigtext UICTContentSizeCategoryAccessibilityXL ""
+          walk "$UDID" testE_FromMeeting main "" ""
+          walk "$UDID" testH_EditCityTypedOnly main "" ""
           xcrun simctl shutdown "$UDID" || true
           if [ -n "$SE" ]; then walk "$SE" testG_Core small "" ""; fi
           cat out/*/notes.txt
@@ -75,3 +71,13 @@ jobs:
           name: audit-walk-${{ matrix.os }}
           path: out
           retention-days: 30
+      - name: Save the pictures (made-up people) to a branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan pics
+          git rm -rq --cached .
+          git add -f out
+          git commit -qm "First-use audit pictures from ${GITHUB_SHA::7}"
+          git push -f origin HEAD:audit/pictures-${{ matrix.os }}
