@@ -1,5 +1,5 @@
 name: audit-collect
-# Audit only: copies one audit-walk run's pictures (made-up people) to the audit/first-use-pictures branch, the same
+# Audit only: copies one audit-walk run's pictures (made-up people) to the audit/first-use-pictures-2 branch, the same
 # way screenshots.yml saves its pictures. Uploads and deploys nothing else.
 on:
   push:
@@ -14,15 +14,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          run-id: 51491619274
+          run-id: 51508680030
           github-token: ${{ github.token }}
           path: pictures
       - run: |
           find pictures -size +60M -delete
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan audit/first-use-pictures
+          git checkout --orphan audit/first-use-pictures-2
           git rm -rq --cached .
           git add -f pictures
-          git commit -qm "First-use audit pictures, run 51491619274 (made-up people)"
-          git push -f origin HEAD:audit/first-use-pictures
+          git commit -qm "First-use audit pictures, run 51508680030 (made-up people)"
+          git push -f origin HEAD:audit/first-use-pictures-2
