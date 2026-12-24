@@ -1,0 +1,176 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Overlap.xcodeproj -scheme AuditWalk -destination id=84580152-07FE-46A4-9F6A-F9B165C1FE69 -derivedDataPath build/dd "-only-testing:OverlapUITests/AuditWalk/testE_FromMeeting"
+
+2026-12-24 05:19:34.894964+0000 OverlapUITests-Runner[44921:117056] [Default] Running tests...
+2026-12-24 05:19:48.202262+0000 OverlapUITests-Runner[44921:119230] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 05:19:52.896.
+Test Suite 'OverlapUITests.xctest' started at 2026-12-24 05:19:52.909.
+Test Suite 'AuditWalk' started at 2026-12-24 05:19:52.915.
+Test Case '-[OverlapUITests.AuditWalk testE_FromMeeting]' started.
+    t =     0.07s Start Test at 2026-12-24 05:19:52.989
+    t =     0.16s Set Up
+    t =     0.16s Open com.grahamdeno.overlap
+    t =     0.16s     Launch com.grahamdeno.overlap
+2026-12-24 05:19:53.166415+0000 OverlapUITests-Runner[44921:119245] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =    16.16s         Setting up automation session
+    t =    22.15s         Wait for com.grahamdeno.overlap to idle
+    t =    29.99s Waiting 5.0s for "Start from a meeting" Button to exist
+    t =    31.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Start from a meeting" Button`
+    t =    31.01s         Checking existence of `"Start from a meeting" Button`
+    t =    31.11s Find the "Start from a meeting" Button
+    t =    31.41s Tap "Start from a meeting" Button
+    t =    31.41s     Wait for com.grahamdeno.overlap to idle
+    t =    31.42s     Find the "Start from a meeting" Button
+    t =    31.59s     Check for interrupting elements affecting "Start from a meeting" Button
+    t =    31.77s     Synthesize event
+    t =    32.11s     Wait for com.grahamdeno.overlap to idle
+    t =    32.84s Waiting 5.0s for "Continue" Button to exist
+    t =    33.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    33.89s         Checking existence of `"Continue" Button`
+    t =    34.81s Find the "Continue" Button
+    t =    35.47s Tap "Continue" Button
+    t =    35.47s     Wait for com.grahamdeno.overlap to idle
+    t =    35.48s     Find the "Continue" Button
+    t =    36.50s     Check for interrupting elements affecting "Continue" Button
+    t =    36.83s     Synthesize event
+    t =    37.20s     Wait for com.grahamdeno.overlap to idle
+    t =    39.22s Waiting 5.0s for "Allow Full Access" Button to exist
+    t =    40.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow Full Access" Button`
+    t =    40.22s         Checking existence of `"Allow Full Access" Button`
+    t =    40.83s         Capturing element debug description
+    t =    41.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow Full Access" Button`
+    t =    41.22s         Checking existence of `"Allow Full Access" Button`
+    t =    41.41s         Capturing element debug description
+    t =    42.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow Full Access" Button`
+    t =    42.23s         Checking existence of `"Allow Full Access" Button`
+    t =    42.54s         Capturing element debug description
+    t =    43.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow Full Access" Button`
+    t =    43.25s         Checking existence of `"Allow Full Access" Button`
+    t =    43.45s         Capturing element debug description
+    t =    44.23s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow Full Access" Button`
+    t =    44.23s         Checking existence of `"Allow Full Access" Button`
+    t =    44.53s         Capturing element debug description
+    t =    44.53s     Checking existence of `"Allow Full Access" Button`
+    t =    45.35s Find the "Allow Full Access" Button
+    t =    45.88s Tap "Allow Full Access" Button
+    t =    45.88s     Wait for com.apple.springboard to idle
+    t =    45.89s     Find the "Allow Full Access" Button
+    t =    46.16s     Check for interrupting elements affecting "Allow Full Access" Button
+    t =    46.47s     Synthesize event
+    t =    46.80s     Wait for com.apple.springboard to idle
+    t =    50.21s Waiting 5.0s for Button (First Match) to exist
+    t =    51.23s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    51.23s         Checking existence of `Button (First Match)`
+    t =    51.86s Find the Button (First Match)
+    t =    52.55s Tap "Platform Weekly Sync, Next: Thu, Dec 24 · 6 people" Button
+    t =    52.55s     Wait for com.grahamdeno.overlap to idle
+    t =    52.56s     Find the "Platform Weekly Sync, Next: Thu, Dec 24 · 6 people" Button
+    t =    53.02s     Check for interrupting elements affecting "Platform Weekly Sync, Next: Thu, Dec 24 · 6 people" Button
+    t =    53.20s     Synthesize event
+    t =    53.55s     Wait for com.grahamdeno.overlap to idle
+    t =    55.57s Waiting 5.0s for Button (First Match) to exist
+    t =    56.63s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    56.63s         Checking existence of `Button (First Match)`
+    t =    56.82s Find the Button (First Match)
+    t =    57.18s Tap "Add 6 people" Button
+    t =    57.18s     Wait for com.grahamdeno.overlap to idle
+    t =    57.19s     Find the "Add 6 people" Button
+    t =    57.58s     Check for interrupting elements affecting "Add 6 people" Button
+    t =    57.83s     Synthesize event
+    t =    58.15s     Wait for com.grahamdeno.overlap to idle
+    t =    61.43s Swipe up Target Application 'com.grahamdeno.overlap'
+    t =    61.43s     Wait for com.grahamdeno.overlap to idle
+    t =    61.44s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    65.45s     Check for interrupting elements affecting "Overlap" Application
+    t =    65.97s     Synthesize event
+    t =    66.59s     Wait for com.grahamdeno.overlap to idle
+    t =    69.82s Get number of matches for: Elements matching predicate '"Other" IN identifiers'
+    t =    70.05s Waiting 5.0s for "Other" Button to exist
+    t =    71.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Other" Button`
+    t =    71.06s         Checking existence of `"Other" Button`
+    t =    71.27s Find the "Other" Button
+    t =    71.75s Tap "Other" Button
+    t =    71.75s     Wait for com.grahamdeno.overlap to idle
+    t =    71.76s     Find the "Other" Button
+    t =    72.02s     Check for interrupting elements affecting "Other" Button
+    t =    72.25s     Synthesize event
+    t =    72.59s     Wait for com.grahamdeno.overlap to idle
+    t =    78.96s Waiting 5.0s for "Cancel" Button to exist
+    t =    79.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Cancel" Button`
+    t =    79.98s         Checking existence of `"Cancel" Button`
+    t =    80.32s Find the "Cancel" Button
+    t =    80.88s Tap "Cancel" Button
+    t =    80.88s     Wait for com.grahamdeno.overlap to idle
+    t =    80.89s     Find the "Cancel" Button
+    t =    81.22s     Check for interrupting elements affecting "Cancel" Button
+    t =    81.75s     Synthesize event
+    t =    82.14s     Wait for com.grahamdeno.overlap to idle
+    t =    84.41s Waiting 5.0s for "Done" Button to exist
+    t =    85.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    85.41s         Checking existence of `"Done" Button`
+    t =    85.83s Find the "Done" Button
+    t =    86.24s Tap "Done" Button
+    t =    86.24s     Wait for com.grahamdeno.overlap to idle
+    t =    86.26s     Find the "Done" Button
+    t =    86.68s     Check for interrupting elements affecting "Done" Button
+    t =    86.95s     Synthesize event
+    t =    87.29s     Wait for com.grahamdeno.overlap to idle
+    t =    97.06s Get all elements bound by index for: Descendants matching type Button
+    t =    97.30s Find the Button (Element at index 0)
+    t =    97.39s Find the Button (Element at index 1)
+    t =    97.47s Find the Button (Element at index 2)
+    t =    97.56s Find the Button (Element at index 3)
+    t =    97.64s Find the Button (Element at index 4)
+    t =    97.73s Find the Button (Element at index 5)
+    t =    97.81s Find the Button (Element at index 6)
+    t =    97.90s Find the Button (Element at index 7)
+    t =    97.98s Find the Button (Element at index 8)
+    t =    98.07s Waiting 5.0s for Button (First Match) to exist
+    t =    99.08s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    99.08s         Checking existence of `Button (First Match)`
+    t =    99.13s Find the Button (First Match)
+    t =    99.23s Tap "5 people need a time zone, Set time zones" Button
+    t =    99.23s     Wait for com.grahamdeno.overlap to idle
+    t =    99.24s     Find the "5 people need a time zone, Set time zones" Button
+    t =    99.34s     Check for interrupting elements affecting "5 people need a time zone, Set time zones" Button
+    t =    99.45s     Synthesize event
+    t =    99.81s     Wait for com.grahamdeno.overlap to idle
+    t =   101.47s Waiting 5.0s for Button (First Match) to exist
+    t =   102.49s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   102.49s         Checking existence of `Button (First Match)`
+    t =   103.13s Find the Button (First Match)
+    t =   103.94s Tap "Set all to Central" Button
+    t =   103.94s     Wait for com.grahamdeno.overlap to idle
+    t =   103.95s     Find the "Set all to Central" Button
+    t =   104.54s     Check for interrupting elements affecting "Set all to Central" Button
+    t =   104.88s     Synthesize event
+    t =   105.23s     Wait for com.grahamdeno.overlap to idle
+    t =   108.41s Waiting 5.0s for "Done" Button to exist
+    t =   109.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =   109.41s         Checking existence of `"Done" Button`
+    t =   109.98s Find the "Done" Button
+    t =   110.59s Tap "Done" Button
+    t =   110.59s     Wait for com.grahamdeno.overlap to idle
+    t =   110.60s     Find the "Done" Button
+    t =   111.19s     Check for interrupting elements affecting "Done" Button
+    t =   111.57s     Synthesize event
+    t =   111.96s     Wait for com.grahamdeno.overlap to idle
+    t =   115.05s Tear Down
+Test Case '-[OverlapUITests.AuditWalk testE_FromMeeting]' passed (115.783 seconds).
+Test Suite 'AuditWalk' passed at 2026-12-24 05:21:48.763.
+	 Executed 1 test, with 0 failures (0 unexpected) in 115.783 (115.847) seconds
+Test Suite 'OverlapUITests.xctest' passed at 2026-12-24 05:21:48.764.
+	 Executed 1 test, with 0 failures (0 unexpected) in 115.783 (115.856) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 05:21:48.766.
+	 Executed 1 test, with 0 failures (0 unexpected) in 115.783 (115.870) seconds
+2026-12-24 05:21:49.435 xcodebuild[44263:115391] [MT] IDETestOperationsObserverDebug: 147.797 elapsed -- Testing started completed.
+2026-12-24 05:21:49.435 xcodebuild[44263:115391] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 05:21:49.435 xcodebuild[44263:115391] [MT] IDETestOperationsObserverDebug: 147.797 sec, +147.797 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-AuditWalk-2026.12.24_05-19-18-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

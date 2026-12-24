@@ -1,0 +1,10 @@
+G 1: shot first-screen
+G 2: shot alex-name
+G 3: shot alex-city
+G 4: shot alex-picked
+G 4: Save enabled: true
+G 5: shot one-person
+G 6: shot teams-menu
+G 7: shot team-editor
+G 7: Save enabled: true
+G 8: shot two-people

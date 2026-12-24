@@ -1,0 +1,19 @@
+B 1: shot search-Barcelona
+B 1: Barcelona: Save enabled false
+E 1: shot pick-meeting
+E 2: shot who
+E 3: shot zones
+E 4: shot zones-lower
+E 5: shot zones-other
+E 6: shot clock-after-setup
+E 7: shot clock-settled
+E 7: Visible buttons: Day: Thursday, Dec 24 | Teams | Settings | 5 people need a time zone, Set time zones | Copy times |  | Platform, 6 people | Mei T., Pacific time. Pacific, 3 hours behind. 9:21 pm Wed, night. | 9:21, pm, Night · Wed
+E 8: shot set-all
+E 9: shot everyone-placed
+H 0: Save enabled: true
+H 1: shot row-open
+H 2: shot edit-open
+H 3: shot typed-tokyo
+H 3: Save enabled: true
+H 4: shot after-save
+H 4: Rows: Day: Thursday, Dec 24 | Teams | Settings | Copy times |  | My team, 1 people | Alex R., London. United Kingdom, 5 hours ahead. 5:24 am, night. | 5:24, am, Night | Alex R., London

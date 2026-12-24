@@ -1,0 +1,973 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Overlap.xcodeproj -scheme AuditWalk -destination id=84580152-07FE-46A4-9F6A-F9B165C1FE69 -derivedDataPath build/dd "-only-testing:OverlapUITests/AuditWalk/testB_CityNotFound"
+
+2026-12-24 05:12:56.773024+0000 OverlapUITests-Runner[28979:78481] [Default] Running tests...
+2026-12-24 05:12:57.256467+0000 OverlapUITests-Runner[28979:84392] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-24 05:12:57.297906+0000 OverlapUITests-Runner[28979:84398] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 05:13:43.213.
+Test Suite 'OverlapUITests.xctest' started at 2026-12-24 05:13:43.215.
+Test Suite 'AuditWalk' started at 2026-12-24 05:13:43.216.
+Test Case '-[OverlapUITests.AuditWalk testB_CityNotFound]' started.
+    t =     0.01s Start Test at 2026-12-24 05:13:43.223
+    t =     4.01s Set Up
+    t =     4.01s Open com.grahamdeno.overlap
+    t =     4.01s     Launch com.grahamdeno.overlap
+    t =    59.72s         Setting up automation session
+    t =    67.53s         Wait for com.grahamdeno.overlap to idle
+    t =    76.65s Waiting 5.0s for "Add someone new" Button to exist
+    t =    77.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Add someone new" Button`
+    t =    77.66s         Checking existence of `"Add someone new" Button`
+    t =    77.85s Find the "Add someone new" Button
+    t =    78.30s Tap "Add someone new" Button
+    t =    78.30s     Wait for com.grahamdeno.overlap to idle
+    t =    78.31s     Find the "Add someone new" Button
+    t =    78.40s     Check for interrupting elements affecting "Add someone new" Button
+    t =    78.71s     Synthesize event
+    t =    79.25s     Wait for com.grahamdeno.overlap to idle
+    t =    82.55s Waiting 5.0s for "Name" TextField to exist
+    t =    83.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Name" TextField`
+    t =    83.58s         Checking existence of `"Name" TextField`
+    t =    87.80s     Checking existence of `"Name" TextField`
+    t =    89.68s Find the "Name" TextField
+    t =    91.36s Tap "Name" TextField
+    t =    91.36s     Wait for com.grahamdeno.overlap to idle
+    t =    91.37s     Find the "Name" TextField
+    t =    93.44s     Check for interrupting elements affecting "Name" TextField
+    t =    93.97s     Synthesize event
+    t =    94.32s     Wait for com.grahamdeno.overlap to idle
+    t =   101.63s Type 'Rosa Marti' into "Name" TextField
+    t =   101.63s     Wait for com.grahamdeno.overlap to idle
+    t =   101.92s     Find the "Name" TextField
+    t =   108.66s     Check for interrupting elements affecting "Name" TextField
+    t =   109.53s     Synthesize event
+    t =   110.09s     Wait for com.grahamdeno.overlap to idle
+    t =   113.25s Checking existence of `Keyboard (First Match)`
+    t =   114.70s Find the Keyboard (First Match)
+    t =   115.06s Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =   117.97s Find the "City or zone, like Stuttgart or CET" TextField
+    t =   119.78s Press Target Application 'com.grahamdeno.overlap'[0.50, 0.42] for 0.1 seconds, then drag to Target Application 'com.grahamdeno.overlap'[0.50, 0.42] -> (0.0, -110.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   119.78s     Wait for com.grahamdeno.overlap to idle
+    t =   119.80s     Find the Target Application 'com.grahamdeno.overlap'
+    t =   120.29s     Check for interrupting elements affecting "Overlap" Application
+    t =   120.71s     Synthesize event
+    t =   120.72s         Find the Target Application 'com.grahamdeno.overlap'
+    t =   121.17s         Find the Target Application 'com.grahamdeno.overlap'
+    t =   121.60s         Find the Target Application 'com.grahamdeno.overlap'
+    t =   122.18s         Find the Target Application 'com.grahamdeno.overlap'
+    t =   122.59s         Find the Target Application 'com.grahamdeno.overlap'
+    t =   123.79s     Wait for com.grahamdeno.overlap to idle
+    t =   126.40s Checking existence of `Keyboard (First Match)`
+    t =   126.54s Find the Keyboard (First Match)
+    t =   126.64s Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =   128.25s Find the "City or zone, like Stuttgart or CET" TextField
+    t =   129.39s Find the "City or zone, like Stuttgart or CET" TextField
+    t =   130.53s Waiting 5.0s for "City or zone, like Stuttgart or CET" TextField to exist
+    t =   131.55s     Checking `Expect predicate `existsNoRetry == 1` for object "City or zone, like Stuttgart or CET" TextField`
+    t =   131.55s         Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =   132.96s Find the "City or zone, like Stuttgart or CET" TextField
+    t =   134.02s Tap "City or zone, like Stuttgart or CET" TextField
+    t =   134.02s     Wait for com.grahamdeno.overlap to idle
+    t =   134.03s     Find the "City or zone, like Stuttgart or CET" TextField
+    t =   135.02s     Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =   135.57s     Synthesize event
+    t =   135.96s     Wait for com.grahamdeno.overlap to idle
+    t =   146.48s Type 'Barcelona' into Target Application 'com.grahamdeno.overlap'
+    t =   146.48s     Wait for com.grahamdeno.overlap to idle
+    t =   146.87s     Find the Target Application 'com.grahamdeno.overlap'
+    t =   147.32s     Check for interrupting elements affecting "Overlap" Application
+    t =   147.83s     Synthesize event
+    t =   147.84s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   148.79s     Wait for com.grahamdeno.overlap to idle
+    t =   159.29s Find the "Save" Button
+    t =   159.63s Type 'Milwaukee' into Target Application 'com.grahamdeno.overlap'
+    t =   159.63s     Wait for com.grahamdeno.overlap to idle
+    t =   159.64s     Find the Target Application 'com.grahamdeno.overlap'
+    t =   159.95s     Check for interrupting elements affecting "Overlap" Application
+    t =   160.42s     Synthesize event
+    t =   160.43s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   160.82s         Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   164.46s         Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   165.27s         Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   168.29s         Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   168.86s         Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: Application, pid: 33919, label: 'Overlap'
+Element debug description:
+Attributes: Application, 0x10e35e770, pid: 33919, label: 'Overlap'
+Element subtree:
+ →Application, 0x10e35e770, pid: 33919, label: 'Overlap'
+    Window (Main), 0x10e361ee0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10e3606d0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e361130, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10e35f900, {{-402.0, -874.0}, {1206.0, 2622.0}}
+          Other, 0x10e360a40, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10e360dc0, {{0.0, 0.0}, {402.0, 874.0}}
+              Button, 0x10e363690, {{16.0, 66.0}, {152.7, 44.0}}, label: 'Day: Thursday, Dec 24'
+                Image, 0x10e363da0, {{30.0, 81.0}, {15.3, 14.0}}, identifier: 'calendar', label: 'Calendar'
+                StaticText, 0x10e364100, {{52.3, 79.0}, {86.7, 18.0}}, label: 'Thu, Dec 24'
+                Image, 0x10e364480, {{145.3, 85.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: 'Go Down'
+              Button, 0x10e363a00, {{263.7, 66.0}, {70.3, 44.0}}, label: 'Teams'
+                Button, 0x10e362230, {{263.7, 66.0}, {70.3, 44.0}}
+                  Image, 0x10e364810, {{278.7, 79.7}, {24.7, 17.0}}, identifier: 'person.2', label: 'person.2'
+                  Image, 0x10e364bb0, {{309.7, 85.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: 'Go Down'
+              Button, 0x10e364f30, {{342.0, 66.0}, {44.0, 44.0}}, identifier: 'gearshape', label: 'Settings'
+              ScrollView, 0x10e3652d0, {{0.0, 112.0}, {402.0, 44.0}}
+                Other, 0x10e365630, {{0.0, 112.0}, {121.7, 44.0}}
+                  Button, 0x10e3659b0, {{16.0, 112.0}, {89.7, 44.0}}, label: 'My team, 0 people', Selected
+              Image, 0x10e365d30, {{181.0, 230.7}, {40.0, 40.0}}, identifier: 'clock', label: 'Clock'
+              StaticText, 0x10e3660a0, {{43.2, 285.2}, {315.7, 24.0}}, label: 'See your team's time next to yours'
+              StaticText, 0x10e366440, {{40.5, 321.2}, {321.0, 58.0}}, label: 'Start from a meeting you already have, like a daily sync. Everyone invited comes in, and you set their time zones in a few taps.'
+              Button, 0x10e3667c0, {{36.0, 395.3}, {330.0, 64.0}}, label: 'Start from a meeting'
+              Button, 0x10e366b20, {{36.0, 471.3}, {330.0, 43.7}}, label: 'Add someone new'
+              Other, 0x10e366e70, {{16.0, 593.0}, {370.0, 83.3}}, label: 'You. Now. 12:16 am Eastern, night.'
+                Image, 0x10e367980, {{32.0, 613.3}, {24.0, 24.0}}, identifier: 'person.fill', label: 'person.fill'
+                StaticText, 0x10e367cd0, {{64.0, 615.2}, {29.7, 20.3}}, label: 'You'
+                StaticText, 0x10e368040, {{101.7, 617.5}, {46.0, 15.7}}, label: 'Eastern'
+                StaticText, 0x10e368380, {{32.0, 640.3}, {27.7, 15.7}}, label: 'Now'
+                StaticText, 0x10e3686d0, {{247.3, 605.0}, {95.7, 40.7}}, label: '12:16'
+                StaticText, 0x10e368a40, {{346.0, 621.0}, {24.0, 20.3}}, label: 'am'
+                Image, 0x10e368db0, {{317.3, 650.0}, {13.0, 13.0}}, identifier: 'moon.fill', label: 'Do Not Disturb'
+                StaticText, 0x10e369100, {{335.3, 648.7}, {34.7, 15.7}}, label: 'Night'
+              StaticText, 0x10e369460, {{18.0, 686.3}, {3.7, 15.7}}, label: ' '
+              Other, 0x10e3697c0, {{0.0, 706.0}, {402.0, 86.0}}, label: 'Time', value: Thu, Dec 24, 12:16...
+                ScrollView, 0x10e369b20, {{0.0, 706.0}, {402.0, 86.0}}
+                  Other, 0x10e369e80, {{-30.0, 706.0}, {548504.0, 86.0}}
+              Button, 0x10e36a1e0, {{230.7, 792.0}, {155.3, 44.0}}, label: 'Copy times'
+                Image, 0x10e36a580, {{250.7, 803.3}, {17.7, 21.3}}, identifier: 'doc.on.doc', label: 'Copy'
+                StaticText, 0x10e36a920, {{250.7, 803.3}, {117.3, 21.3}}, label: 'Copy times'
+      Other, 0x10e36aca0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e36b020, {{-402.0, -874.0}, {1206.0, 2622.0}}
+        Other, 0x10e36b390, {{0.0, 62.0}, {402.0, 812.0}}
+          Other, 0x10e36b730, {{0.0, 62.0}, {402.0, 812.0}}
+            Other, 0x10e36baa0, {{0.0, 62.0}, {402.0, 812.0}}
+              Other, 0x10e36be00, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x10e36c160, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x10e36c4d0, {{0.0, 62.0}, {402.0, 812.0}}
+                    NavigationBar, 0x10e36c850, {{0.0, 78.0}, {402.0, 54.0}}, identifier: 'Add person'
+                      Other, 0x10e36cbe0, {{20.0, 82.0}, {76.7, 36.0}}, label: 'Cancel'
+                        Other, 0x10e36cf60, {{20.0, 82.0}, {76.7, 36.0}}
+                          Button, 0x10e36d2d0, {{20.0, 82.0}, {76.7, 36.0}}, label: 'Cancel'
+                      StaticText, 0x10e36d650, {{155.3, 89.7}, {91.3, 20.7}}, label: 'Add person'
+                      Other, 0x10e36d9d0, {{319.7, 82.0}, {62.3, 36.0}}, label: 'Save'
+                        Other, 0x10e36dd40, {{319.7, 82.0}, {62.3, 36.0}}
+                          Button, 0x10e36e0c0, {{319.7, 82.0}, {62.3, 36.0}}, label: 'Save', Disabled
+                    Other, 0x10e36e460, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10e36e7b0, {{0.0, 62.0}, {402.0, 812.0}}
+                        Other, 0x10e36eb10, {{0.0, 62.0}, {402.0, 812.0}}
+                          Other, 0x10e36ee90, {{0.0, 62.0}, {402.0, 812.0}}
+                            CollectionView, 0x10e36f200, {{0.0, 62.0}, {402.0, 812.0}}
+                              Other, 0x10e36f560, {{-16.0, -1664.3}, {434.0, 1806.7}}
+                              Cell, 0x10e36f8c0, {{16.0, -5.3}, {370.0, 102.0}}
+                                Other, 0x10e36fc10, {{16.0, -5.3}, {370.0, 102.0}}
+                                  Other, 0x10e36ff90, {{16.0, -5.3}, {370.0, 102.0}}
+                                Other, 0x10e3702f0, {{16.0, -5.3}, {370.0, 102.0}}
+                                  Other, 0x10e370650, {{16.0, -5.3}, {370.0, 102.0}}
+                                    Other, 0x10e3709b0, {{16.0, -5.3}, {370.0, 102.0}}
+                                      StaticText, 0x10e370d00, {{32.0, 13.7}, {64.0, 64.0}}, label: 'RM'
+                                      Button, 0x10e371800, {{16.0, -5.3}, {370.0, 102.0}}, label: 'Choose a picture'
+                              Other, 0x10e371b80, {{0.0, 62.0}, {402.0, 812.0}}
+                              Other, 0x10e371ed0, {{0.0, 62.0}, {402.0, 812.0}}
+                                Other, 0x10e372230, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Image, 0x10e3725a0, {{-120.0, -58.0}, {642.0, 240.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x10e372910, {{0.0, 62.0}, {402.0, 60.0}}
+                                  Other, 0x10e372c70, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e372fd0, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10e373ae0, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e373e60, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10e3741d0, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e374540, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e3748c0, {{0.0, 62.0}, {402.0, 124.8}}
+                              Cell, 0x10e374c60, {{16.0, 96.7}, {370.0, 45.7}}
+                                Other, 0x10e375000, {{16.0, 96.7}, {370.0, 45.7}}
+                                Other, 0x10e375380, {{16.0, 96.7}, {370.0, 45.7}}
+                                  Other, 0x10e3756d0, {{16.0, 96.7}, {370.0, 45.7}}
+                                    Other, 0x10e375a40, {{16.0, 96.7}, {370.0, 45.7}}
+                                      StaticText, 0x10e375dc0, {{16.0, 96.7}, {370.0, 45.7}}, label: 'Pictures are part of Overlap Pro. They come from your Photos and stay on this iPhone.'
+                              Other, 0x10e376140, {{-16.0, 142.3}, {434.0, 110.0}}
+                              Cell, 0x10e376490, {{16.0, 142.3}, {370.0, 40.3}}
+                                Other, 0x10e3767f0, {{16.0, 142.3}, {370.0, 40.3}}
+                                Other, 0x10e376b80, {{16.0, 142.3}, {370.0, 40.3}}
+                                  Other, 0x10e376ef0, {{16.0, 142.3}, {370.0, 40.3}}
+                                    Other, 0x10e377250, {{16.0, 142.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e377590, {{16.0, 142.3}, {370.0, 40.3}}, label: 'Name'
+                              Cell, 0x10e377900, {{16.0, 182.7}, {370.0, 52.0}}
+                                Other, 0x10e377c50, {{16.0, 182.7}, {370.0, 52.0}}
+                                  Other, 0x10e377fa0, {{16.0, 182.7}, {370.0, 52.0}}
+                                Other, 0x10e3782f0, {{16.0, 182.7}, {370.0, 52.0}}
+                                  Other, 0x10e378650, {{16.0, 182.7}, {370.0, 52.0}}
+                                    Other, 0x10e3789b0, {{16.0, 182.7}, {370.0, 52.0}}
+                                      TextField, 0x10e378d30, {{32.0, 197.7}, {338.0, 22.0}}, placeholderValue: 'Name', value: Rosa Marti
+                              Other, 0x10e3790c0, {{-16.0, 252.3}, {434.0, 138.0}}
+                              Cell, 0x10e379420, {{16.0, 252.3}, {370.0, 40.3}}
+                                Other, 0x10e3797c0, {{16.0, 252.3}, {370.0, 40.3}}
+                                Other, 0x10e379b10, {{16.0, 252.3}, {370.0, 40.3}}
+                                  Other, 0x10e379ea0, {{16.0, 252.3}, {370.0, 40.3}}
+                                    Other, 0x10e37a220, {{16.0, 252.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e37a570, {{16.0, 252.3}, {370.0, 40.3}}, label: 'Goes by'
+                              Cell, 0x10e37a910, {{16.0, 292.7}, {370.0, 52.0}}
+                                Other, 0x10e37ac90, {{16.0, 292.7}, {370.0, 52.0}}
+                                  Other, 0x10e37afe0, {{16.0, 292.7}, {370.0, 52.0}}
+                                Other, 0x10e37b340, {{16.0, 292.7}, {370.0, 52.0}}
+                                  Other, 0x10e37b6c0, {{16.0, 292.7}, {370.0, 52.0}}
+                                    Other, 0x10e37ba20, {{16.0, 292.7}, {370.0, 52.0}}
+                                      TextField, 0x10e37bd70, {{32.0, 307.7}, {338.0, 22.0}}, placeholderValue: 'Nickname'
+                              Cell, 0x10e37c0d0, {{16.0, 344.7}, {370.0, 45.7}}
+                                Other, 0x10e37c450, {{16.0, 344.7}, {370.0, 45.7}}
+                                Other, 0x10e37c7d0, {{16.0, 344.7}, {370.0, 45.7}}
+                                  Other, 0x10e37cb40, {{16.0, 344.7}, {370.0, 45.7}}
+                                    Other, 0x10e37ceb0, {{16.0, 344.7}, {370.0, 45.7}}
+                                      StaticText, 0x10e37d210, {{16.0, 344.7}, {370.0, 45.7}}, label: 'Shown in place of their first name. Their full name and emails still match calendar invites.'
+                              Other, 0x10e37d570, {{-16.0, 390.3}, {434.0, 122.0}}
+                              Cell, 0x10e37d8d0, {{16.0, 390.3}, {370.0, 40.3}}
+                                Other, 0x10e37dc50, {{16.0, 390.3}, {370.0, 40.3}}
+                                Other, 0x10e37dfd0, {{16.0, 390.3}, {370.0, 40.3}}
+                                  Other, 0x10e37e360, {{16.0, 390.3}, {370.0, 40.3}}
+                                    Other, 0x10e37e6b0, {{16.0, 390.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e37ea40, {{16.0, 390.3}, {370.0, 40.3}}, label: 'Where they work'
+                              Cell, 0x10e37edb0, {{16.0, 430.7}, {370.0, 52.0}}
+                                Other, 0x10e37f120, {{16.0, 430.7}, {370.0, 52.0}}
+                                  Other, 0x10e37f460, {{16.0, 430.7}, {370.0, 52.0}}
+                                Other, 0x10e37f7d0, {{16.0, 430.7}, {370.0, 52.0}}
+                                  Other, 0x10e37fb40, {{16.0, 430.7}, {370.0, 52.0}}
+                                    Other, 0x10e37feb0, {{16.0, 430.7}, {370.0, 52.0}}
+                                      TextField, 0x10e380210, {{32.0, 445.7}, {338.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: Barcelona
+                              Cell, 0x10e380560, {{16.0, 482.7}, {370.0, 29.7}}
+                                Other, 0x10e3808c0, {{16.0, 482.7}, {370.0, 29.7}}
+                                Other, 0x10e380c20, {{16.0, 482.7}, {370.0, 29.7}}
+                                  Other, 0x10e380fb0, {{16.0, 482.7}, {370.0, 29.7}}
+                                    Other, 0x10e381300, {{16.0, 482.7}, {370.0, 29.7}}
+                                      StaticText, 0x10e381680, {{16.0, 482.7}, {370.0, 29.7}}, label: 'Pick a city so Rosa can show on the clock.'
+                              Other, 0x10e381a00, {{-16.0, 512.3}, {434.0, 190.0}}
+                              Cell, 0x10e381d60, {{16.0, 512.3}, {370.0, 40.3}}
+                                Other, 0x10e3820b0, {{16.0, 512.3}, {370.0, 40.3}}
+                                Other, 0x10e382430, {{16.0, 512.3}, {370.0, 40.3}}
+                                  Other, 0x10e382780, {{16.0, 512.3}, {370.0, 40.3}}
+                                    Other, 0x10e382ad0, {{16.0, 512.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e382e40, {{16.0, 512.3}, {370.0, 40.3}}, label: 'Working hours, their time'
+                              Cell, 0x10e383190, {{16.0, 552.7}, {370.0, 66.0}}
+                                Other, 0x10e383510, {{16.0, 552.7}, {370.0, 66.0}}
+                                  Other, 0x10e3838a0, {{16.0, 552.7}, {370.0, 66.0}}
+                                Other, 0x10e383c10, {{16.0, 552.7}, {370.0, 66.0}}
+                                  Other, 0x10e383fb0, {{16.0, 552.7}, {370.0, 66.0}}
+                                    Other, 0x10e384300, {{16.0, 552.7}, {370.0, 66.0}}
+                                      StaticText, 0x10e384650, {{32.0, 575.5}, {45.7, 20.3}}, label: 'Starts'
+                                      DatePicker, 0x10e3849c0, {{283.0, 567.7}, {87.0, 36.0}}
+                                        Button, 0x10e384d50, {{283.0, 567.7}, {87.0, 36.0}}, label: 'Time Picker', value: 9:00 AM
+                              Cell, 0x10e3850f0, {{16.0, 618.7}, {370.0, 66.0}}
+                                Other, 0x10e385450, {{16.0, 618.7}, {370.0, 66.0}}
+                                  Other, 0x10e3857d0, {{16.0, 618.7}, {370.0, 66.0}}
+                                Other, 0x10e385b50, {{16.0, 618.7}, {370.0, 66.0}}
+                                  Other, 0x10e385eb0, {{16.0, 618.7}, {370.0, 66.0}}
+                                    Other, 0x10e386220, {{16.0, 618.7}, {370.0, 66.0}}
+                                      StaticText, 0x10e386580, {{32.0, 641.5}, {37.7, 20.3}}, label: 'Ends'
+                                      DatePicker, 0x10e3868f0, {{283.7, 633.7}, {86.3, 36.0}}
+                                        Button, 0x10e386c90, {{283.7, 633.7}, {86.3, 36.0}}, label: 'Time Picker', value: 5:00 PM
+                              Other, 0x10e386ff0, {{32.0, 617.7}, {338.0, 1.0}}
+                              Other, 0x10e387ad0, {{-16.0, 702.0}, {434.0, 1762.0}}
+                              Cell, 0x10e387e50, {{16.0, 702.0}, {370.0, 40.3}}
+                                Other, 0x10e3881a0, {{16.0, 702.0}, {370.0, 40.3}}
+                                Other, 0x10e388520, {{16.0, 702.0}, {370.0, 40.3}}
+                                  Other, 0x10e388870, {{16.0, 702.0}, {370.0, 40.3}}
+                                    Other, 0x10e388bd0, {{16.0, 702.0}, {370.0, 40.3}}
+                                      StaticText, 0x10e388f50, {{16.0, 702.0}, {370.0, 40.3}}, label: 'Email'
+                              Cell, 0x10e3892b0, {{16.0, 742.3}, {370.0, 52.0}}
+                                Other, 0x10e389600, {{16.0, 742.3}, {370.0, 52.0}}
+                                  Other, 0x10e389960, {{16.0, 742.3}, {370.0, 52.0}}
+                                Other, 0x10e389cd0, {{16.0, 742.3}, {370.0, 52.0}}
+                                  Other, 0x10e38a050, {{16.0, 742.3}, {370.0, 52.0}}
+                                    Other, 0x10e38a3b0, {{16.0, 742.3}, {370.0, 52.0}}
+                                      TextField, 0x10e38a720, {{32.0, 757.3}, {338.0, 22.0}}, placeholderValue: 'name@example.com'
+                              Cell, 0x10e38aa70, {{16.0, 794.3}, {370.0, 45.7}}
+                                Other, 0x10e38ade0, {{16.0, 794.3}, {370.0, 45.7}}
+                                Other, 0x10e38b140, {{16.0, 794.3}, {370.0, 45.7}}
+                                  Other, 0x10e38b4b0, {{16.0, 794.3}, {370.0, 45.7}}
+                                    Other, 0x10e38b810, {{16.0, 794.3}, {370.0, 45.7}}
+                                      StaticText, 0x10e38bbb0, {{16.0, 794.3}, {370.0, 45.7}}, label: 'Overlap matches this to meeting invites. Separate several with commas.'
+                              Other, 0x10e38bf20, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%
+                                Other, 0x10e38c2a0, {{396.0, 253.0}, {3.0, 556.0}}
+                              Other, 0x10e38c610, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%
+                                Other, 0x10e38c980, {{396.0, 253.0}, {3.0, 556.0}}
+                    Other, 0x10e38d070, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10e38d3e0, {{0.0, 62.0}, {402.0, 812.0}}
+    Window, 0x10e38d740, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10e38dab0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e38de20, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x10e35e770, pid: 33919, label: 'Overlap'
+Query chain:
+ →Find: Target Application 'com.grahamdeno.overlap'
+  Output: {
+    Application, 0x10e1577d0, pid: 33919, label: 'Overlap'
+  }
+
+    t =   168.88s         Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   169.59s     Wait for com.grahamdeno.overlap to idle
+    t =   170.61s     Retrying `Type 'Milwaukee' into Target Application 'com.grahamdeno.overlap'` (attempt #2)
+    t =   170.61s         Wait for com.grahamdeno.overlap to idle
+    t =   170.62s         Find the Target Application 'com.grahamdeno.overlap'
+    t =   171.17s         Check for interrupting elements affecting "Overlap" Application
+    t =   171.69s         Synthesize event
+    t =   171.70s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   171.96s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   175.22s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   175.79s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   178.71s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   179.35s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: Application, pid: 33919, label: 'Overlap'
+Element debug description:
+Attributes: Application, 0x10e1578c0, pid: 33919, label: 'Overlap'
+Element subtree:
+ →Application, 0x10e1578c0, pid: 33919, label: 'Overlap'
+    Window (Main), 0x10e151dd0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10e159dc0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e159ee0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10e158ac0, {{-402.0, -874.0}, {1206.0, 2622.0}}
+          Other, 0x10e1586a0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10e15a000, {{0.0, 0.0}, {402.0, 874.0}}
+              Button, 0x10e15a120, {{16.0, 66.0}, {152.7, 44.0}}, label: 'Day: Thursday, Dec 24'
+                Image, 0x10e15a240, {{30.0, 81.0}, {15.3, 14.0}}, identifier: 'calendar', label: 'Calendar'
+                StaticText, 0x10e15a360, {{52.3, 79.0}, {86.7, 18.0}}, label: 'Thu, Dec 24'
+                Image, 0x10e15a480, {{145.3, 85.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: 'Go Down'
+              Button, 0x10e15a5a0, {{263.7, 66.0}, {70.3, 44.0}}, label: 'Teams'
+                Button, 0x10e15a6c0, {{263.7, 66.0}, {70.3, 44.0}}
+                  Image, 0x10e15a7e0, {{278.7, 79.7}, {24.7, 17.0}}, identifier: 'person.2', label: 'person.2'
+                  Image, 0x10e15a900, {{309.7, 85.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: 'Go Down'
+              Button, 0x10e15aa20, {{342.0, 66.0}, {44.0, 44.0}}, identifier: 'gearshape', label: 'Settings'
+              ScrollView, 0x10e15ab40, {{0.0, 112.0}, {402.0, 44.0}}
+                Other, 0x10e15ac60, {{0.0, 112.0}, {121.7, 44.0}}
+                  Button, 0x10e15ad80, {{16.0, 112.0}, {89.7, 44.0}}, label: 'My team, 0 people', Selected
+              Image, 0x10e15aea0, {{181.0, 230.7}, {40.0, 40.0}}, identifier: 'clock', label: 'Clock'
+              StaticText, 0x10e15afc0, {{43.2, 285.2}, {315.7, 24.0}}, label: 'See your team's time next to yours'
+              StaticText, 0x10e15b0e0, {{40.5, 321.2}, {321.0, 58.0}}, label: 'Start from a meeting you already have, like a daily sync. Everyone invited comes in, and you set their time zones in a few taps.'
+              Button, 0x10e15b200, {{36.0, 395.3}, {330.0, 64.0}}, label: 'Start from a meeting'
+              Button, 0x10e15b320, {{36.0, 471.3}, {330.0, 43.7}}, label: 'Add someone new'
+              Other, 0x10e15b440, {{16.0, 593.0}, {370.0, 83.3}}, label: 'You. Now. 12:16 am Eastern, night.'
+                Image, 0x10e15b560, {{32.0, 613.3}, {24.0, 24.0}}, identifier: 'person.fill', label: 'person.fill'
+                StaticText, 0x10e15b680, {{64.0, 615.2}, {29.7, 20.3}}, label: 'You'
+                StaticText, 0x10e15b7a0, {{101.7, 617.5}, {46.0, 15.7}}, label: 'Eastern'
+                StaticText, 0x10e15b8c0, {{32.0, 640.3}, {27.7, 15.7}}, label: 'Now'
+                StaticText, 0x10e15b9e0, {{247.3, 605.0}, {95.7, 40.7}}, label: '12:16'
+                StaticText, 0x10e15bb00, {{346.0, 621.0}, {24.0, 20.3}}, label: 'am'
+                Image, 0x10e15bc20, {{317.3, 650.0}, {13.0, 13.0}}, identifier: 'moon.fill', label: 'Do Not Disturb'
+                StaticText, 0x10e15bd40, {{335.3, 648.7}, {34.7, 15.7}}, label: 'Night'
+              StaticText, 0x10e15be60, {{18.0, 686.3}, {3.7, 15.7}}, label: ' '
+              Other, 0x10e15bf80, {{0.0, 706.0}, {402.0, 86.0}}, label: 'Time', value: Thu, Dec 24, 12:16...
+                ScrollView, 0x10e15c0a0, {{0.0, 706.0}, {402.0, 86.0}}
+                  Other, 0x10e15c1c0, {{-30.0, 706.0}, {548504.0, 86.0}}
+              Button, 0x10e15c2e0, {{230.7, 792.0}, {155.3, 44.0}}, label: 'Copy times'
+                Image, 0x10e15c400, {{250.7, 803.3}, {17.7, 21.3}}, identifier: 'doc.on.doc', label: 'Copy'
+                StaticText, 0x10e15c520, {{250.7, 803.3}, {117.3, 21.3}}, label: 'Copy times'
+      Other, 0x10e15c640, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e15c760, {{-402.0, -874.0}, {1206.0, 2622.0}}
+        Other, 0x10e15c880, {{0.0, 62.0}, {402.0, 812.0}}
+          Other, 0x10e15c9a0, {{0.0, 62.0}, {402.0, 812.0}}
+            Other, 0x10e15cac0, {{0.0, 62.0}, {402.0, 812.0}}
+              Other, 0x10e15cbe0, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x10e15cd00, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x10e15ce20, {{0.0, 62.0}, {402.0, 812.0}}
+                    NavigationBar, 0x10e15cf40, {{0.0, 78.0}, {402.0, 54.0}}, identifier: 'Add person'
+                      Other, 0x10e15d060, {{20.0, 82.0}, {76.7, 36.0}}, label: 'Cancel'
+                        Other, 0x10e15d180, {{20.0, 82.0}, {76.7, 36.0}}
+                          Button, 0x10e15d2a0, {{20.0, 82.0}, {76.7, 36.0}}, label: 'Cancel'
+                      StaticText, 0x10e15d3c0, {{155.3, 89.7}, {91.3, 20.7}}, label: 'Add person'
+                      Other, 0x10e15d4e0, {{319.7, 82.0}, {62.3, 36.0}}, label: 'Save'
+                        Other, 0x10e15d600, {{319.7, 82.0}, {62.3, 36.0}}
+                          Button, 0x10e15d720, {{319.7, 82.0}, {62.3, 36.0}}, label: 'Save', Disabled
+                    Other, 0x10e15d840, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10e15d960, {{0.0, 62.0}, {402.0, 812.0}}
+                        Other, 0x10e15da80, {{0.0, 62.0}, {402.0, 812.0}}
+                          Other, 0x10e15dba0, {{0.0, 62.0}, {402.0, 812.0}}
+                            CollectionView, 0x10e15dcc0, {{0.0, 62.0}, {402.0, 812.0}}
+                              Other, 0x10e15dde0, {{-16.0, -1664.3}, {434.0, 1806.7}}
+                              Cell, 0x10e15df00, {{16.0, -5.3}, {370.0, 102.0}}
+                                Other, 0x10e15e020, {{16.0, -5.3}, {370.0, 102.0}}
+                                  Other, 0x10e15e140, {{16.0, -5.3}, {370.0, 102.0}}
+                                Other, 0x10e15e260, {{16.0, -5.3}, {370.0, 102.0}}
+                                  Other, 0x10e15e380, {{16.0, -5.3}, {370.0, 102.0}}
+                                    Other, 0x10e15e4a0, {{16.0, -5.3}, {370.0, 102.0}}
+                                      StaticText, 0x10e15e5c0, {{32.0, 13.7}, {64.0, 64.0}}, label: 'RM'
+                                      Button, 0x10e15e6e0, {{16.0, -5.3}, {370.0, 102.0}}, label: 'Choose a picture'
+                              Other, 0x10e15e800, {{0.0, 62.0}, {402.0, 812.0}}
+                              Other, 0x10e15e920, {{0.0, 62.0}, {402.0, 812.0}}
+                                Other, 0x10e15ea40, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Image, 0x10e15eb60, {{-120.0, -58.0}, {642.0, 240.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x10e15ec80, {{0.0, 62.0}, {402.0, 60.0}}
+                                  Other, 0x10e15eda0, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e15eec0, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10e15efe0, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e15f100, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10e15f220, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e15f340, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e15f460, {{0.0, 62.0}, {402.0, 124.8}}
+                              Cell, 0x10e15f580, {{16.0, 96.7}, {370.0, 45.7}}
+                                Other, 0x10e15f6a0, {{16.0, 96.7}, {370.0, 45.7}}
+                                Other, 0x10e15f7c0, {{16.0, 96.7}, {370.0, 45.7}}
+                                  Other, 0x10e15f8e0, {{16.0, 96.7}, {370.0, 45.7}}
+                                    Other, 0x10e15fa00, {{16.0, 96.7}, {370.0, 45.7}}
+                                      StaticText, 0x10e15fb20, {{16.0, 96.7}, {370.0, 45.7}}, label: 'Pictures are part of Overlap Pro. They come from your Photos and stay on this iPhone.'
+                              Other, 0x10e15fc40, {{-16.0, 142.3}, {434.0, 110.0}}
+                              Cell, 0x10e15fd60, {{16.0, 142.3}, {370.0, 40.3}}
+                                Other, 0x10e15fe80, {{16.0, 142.3}, {370.0, 40.3}}
+                                Other, 0x10e15ffa0, {{16.0, 142.3}, {370.0, 40.3}}
+                                  Other, 0x10e1600c0, {{16.0, 142.3}, {370.0, 40.3}}
+                                    Other, 0x10e1601e0, {{16.0, 142.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e160300, {{16.0, 142.3}, {370.0, 40.3}}, label: 'Name'
+                              Cell, 0x10e160420, {{16.0, 182.7}, {370.0, 52.0}}
+                                Other, 0x10e160540, {{16.0, 182.7}, {370.0, 52.0}}
+                                  Other, 0x10e160660, {{16.0, 182.7}, {370.0, 52.0}}
+                                Other, 0x10e160780, {{16.0, 182.7}, {370.0, 52.0}}
+                                  Other, 0x10e1608a0, {{16.0, 182.7}, {370.0, 52.0}}
+                                    Other, 0x10e1609c0, {{16.0, 182.7}, {370.0, 52.0}}
+                                      TextField, 0x10e160ae0, {{32.0, 197.7}, {338.0, 22.0}}, placeholderValue: 'Name', value: Rosa Marti
+                              Other, 0x10e160c00, {{-16.0, 252.3}, {434.0, 138.0}}
+                              Cell, 0x10e160d20, {{16.0, 252.3}, {370.0, 40.3}}
+                                Other, 0x10e160e40, {{16.0, 252.3}, {370.0, 40.3}}
+                                Other, 0x10e160f60, {{16.0, 252.3}, {370.0, 40.3}}
+                                  Other, 0x10e161080, {{16.0, 252.3}, {370.0, 40.3}}
+                                    Other, 0x10e1611a0, {{16.0, 252.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e1612c0, {{16.0, 252.3}, {370.0, 40.3}}, label: 'Goes by'
+                              Cell, 0x10e1613e0, {{16.0, 292.7}, {370.0, 52.0}}
+                                Other, 0x10e161500, {{16.0, 292.7}, {370.0, 52.0}}
+                                  Other, 0x10e161620, {{16.0, 292.7}, {370.0, 52.0}}
+                                Other, 0x10e161740, {{16.0, 292.7}, {370.0, 52.0}}
+                                  Other, 0x10e161860, {{16.0, 292.7}, {370.0, 52.0}}
+                                    Other, 0x10e161980, {{16.0, 292.7}, {370.0, 52.0}}
+                                      TextField, 0x10e161aa0, {{32.0, 307.7}, {338.0, 22.0}}, placeholderValue: 'Nickname'
+                              Cell, 0x10e161bc0, {{16.0, 344.7}, {370.0, 45.7}}
+                                Other, 0x10e161ce0, {{16.0, 344.7}, {370.0, 45.7}}
+                                Other, 0x10e161e00, {{16.0, 344.7}, {370.0, 45.7}}
+                                  Other, 0x10e161f20, {{16.0, 344.7}, {370.0, 45.7}}
+                                    Other, 0x10e162040, {{16.0, 344.7}, {370.0, 45.7}}
+                                      StaticText, 0x10e162160, {{16.0, 344.7}, {370.0, 45.7}}, label: 'Shown in place of their first name. Their full name and emails still match calendar invites.'
+                              Other, 0x10e162280, {{-16.0, 390.3}, {434.0, 122.0}}
+                              Cell, 0x10e1623a0, {{16.0, 390.3}, {370.0, 40.3}}
+                                Other, 0x10e1624c0, {{16.0, 390.3}, {370.0, 40.3}}
+                                Other, 0x10e1625e0, {{16.0, 390.3}, {370.0, 40.3}}
+                                  Other, 0x10e162700, {{16.0, 390.3}, {370.0, 40.3}}
+                                    Other, 0x10e162820, {{16.0, 390.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e162940, {{16.0, 390.3}, {370.0, 40.3}}, label: 'Where they work'
+                              Cell, 0x10e162a60, {{16.0, 430.7}, {370.0, 52.0}}
+                                Other, 0x10e162b80, {{16.0, 430.7}, {370.0, 52.0}}
+                                  Other, 0x10e162ca0, {{16.0, 430.7}, {370.0, 52.0}}
+                                Other, 0x10e162dc0, {{16.0, 430.7}, {370.0, 52.0}}
+                                  Other, 0x10e162ee0, {{16.0, 430.7}, {370.0, 52.0}}
+                                    Other, 0x10e163000, {{16.0, 430.7}, {370.0, 52.0}}
+                                      TextField, 0x10e163120, {{32.0, 445.7}, {338.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: Barcelona
+                              Cell, 0x10e163240, {{16.0, 482.7}, {370.0, 29.7}}
+                                Other, 0x10e163360, {{16.0, 482.7}, {370.0, 29.7}}
+                                Other, 0x10e163480, {{16.0, 482.7}, {370.0, 29.7}}
+                                  Other, 0x10e1635a0, {{16.0, 482.7}, {370.0, 29.7}}
+                                    Other, 0x10e1636c0, {{16.0, 482.7}, {370.0, 29.7}}
+                                      StaticText, 0x10e1637e0, {{16.0, 482.7}, {370.0, 29.7}}, label: 'Pick a city so Rosa can show on the clock.'
+                              Other, 0x10e163900, {{-16.0, 512.3}, {434.0, 190.0}}
+                              Cell, 0x10e163a20, {{16.0, 512.3}, {370.0, 40.3}}
+                                Other, 0x10e163b40, {{16.0, 512.3}, {370.0, 40.3}}
+                                Other, 0x10e163c60, {{16.0, 512.3}, {370.0, 40.3}}
+                                  Other, 0x10e163d80, {{16.0, 512.3}, {370.0, 40.3}}
+                                    Other, 0x10e163ea0, {{16.0, 512.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e163fc0, {{16.0, 512.3}, {370.0, 40.3}}, label: 'Working hours, their time'
+                              Cell, 0x10e1640e0, {{16.0, 552.7}, {370.0, 66.0}}
+                                Other, 0x10e164200, {{16.0, 552.7}, {370.0, 66.0}}
+                                  Other, 0x10e164320, {{16.0, 552.7}, {370.0, 66.0}}
+                                Other, 0x10e164440, {{16.0, 552.7}, {370.0, 66.0}}
+                                  Other, 0x10e164560, {{16.0, 552.7}, {370.0, 66.0}}
+                                    Other, 0x10e164680, {{16.0, 552.7}, {370.0, 66.0}}
+                                      StaticText, 0x10e1647a0, {{32.0, 575.5}, {45.7, 20.3}}, label: 'Starts'
+                                      DatePicker, 0x10e1648c0, {{283.0, 567.7}, {87.0, 36.0}}
+                                        Button, 0x10e1649e0, {{283.0, 567.7}, {87.0, 36.0}}, label: 'Time Picker', value: 9:00 AM
+                              Cell, 0x10e164b00, {{16.0, 618.7}, {370.0, 66.0}}
+                                Other, 0x10e164c20, {{16.0, 618.7}, {370.0, 66.0}}
+                                  Other, 0x10e164d40, {{16.0, 618.7}, {370.0, 66.0}}
+                                Other, 0x10e164e60, {{16.0, 618.7}, {370.0, 66.0}}
+                                  Other, 0x10e164f80, {{16.0, 618.7}, {370.0, 66.0}}
+                                    Other, 0x10e1650a0, {{16.0, 618.7}, {370.0, 66.0}}
+                                      StaticText, 0x10e1651c0, {{32.0, 641.5}, {37.7, 20.3}}, label: 'Ends'
+                                      DatePicker, 0x10e1652e0, {{283.7, 633.7}, {86.3, 36.0}}
+                                        Button, 0x10e165400, {{283.7, 633.7}, {86.3, 36.0}}, label: 'Time Picker', value: 5:00 PM
+                              Other, 0x10e165520, {{32.0, 617.7}, {338.0, 1.0}}
+                              Other, 0x10e165640, {{-16.0, 702.0}, {434.0, 1762.0}}
+                              Cell, 0x10e165760, {{16.0, 702.0}, {370.0, 40.3}}
+                                Other, 0x10e165880, {{16.0, 702.0}, {370.0, 40.3}}
+                                Other, 0x10e1659a0, {{16.0, 702.0}, {370.0, 40.3}}
+                                  Other, 0x10e165ac0, {{16.0, 702.0}, {370.0, 40.3}}
+                                    Other, 0x10e165be0, {{16.0, 702.0}, {370.0, 40.3}}
+                                      StaticText, 0x10e165d00, {{16.0, 702.0}, {370.0, 40.3}}, label: 'Email'
+                              Cell, 0x10e165e20, {{16.0, 742.3}, {370.0, 52.0}}
+                                Other, 0x10e165f40, {{16.0, 742.3}, {370.0, 52.0}}
+                                  Other, 0x10e166060, {{16.0, 742.3}, {370.0, 52.0}}
+                                Other, 0x10e166180, {{16.0, 742.3}, {370.0, 52.0}}
+                                  Other, 0x10e1662a0, {{16.0, 742.3}, {370.0, 52.0}}
+                                    Other, 0x10e1663c0, {{16.0, 742.3}, {370.0, 52.0}}
+                                      TextField, 0x10e1664e0, {{32.0, 757.3}, {338.0, 22.0}}, placeholderValue: 'name@example.com'
+                              Cell, 0x10e166600, {{16.0, 794.3}, {370.0, 45.7}}
+                                Other, 0x10e166720, {{16.0, 794.3}, {370.0, 45.7}}
+                                Other, 0x10e166840, {{16.0, 794.3}, {370.0, 45.7}}
+                                  Other, 0x10e166960, {{16.0, 794.3}, {370.0, 45.7}}
+                                    Other, 0x10e166a80, {{16.0, 794.3}, {370.0, 45.7}}
+                                      StaticText, 0x10e166ba0, {{16.0, 794.3}, {370.0, 45.7}}, label: 'Overlap matches this to meeting invites. Separate several with commas.'
+                              Other, 0x10e166cc0, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%
+                                Other, 0x10e166de0, {{396.0, 253.0}, {3.0, 556.0}}
+                              Other, 0x10e166f00, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%
+                                Other, 0x10e167020, {{396.0, 253.0}, {3.0, 556.0}}
+                    Other, 0x10e167490, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10e1675b0, {{0.0, 62.0}, {402.0, 812.0}}
+    Window, 0x10e1676d0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10e1677f0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e167910, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x10e1578c0, pid: 33919, label: 'Overlap'
+Query chain:
+ →Find: Target Application 'com.grahamdeno.overlap'
+  Output: {
+    Application, 0x10e2592d0, pid: 33919, label: 'Overlap'
+  }
+
+    t =   179.36s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   180.05s         Wait for com.grahamdeno.overlap to idle
+    t =   181.08s     Retrying `Type 'Milwaukee' into Target Application 'com.grahamdeno.overlap'` (attempt #3)
+    t =   181.08s         Wait for com.grahamdeno.overlap to idle
+    t =   181.09s         Find the Target Application 'com.grahamdeno.overlap'
+    t =   181.36s         Check for interrupting elements affecting "Overlap" Application
+    t =   181.68s         Synthesize event
+    t =   181.70s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   182.12s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   185.05s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   185.64s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   188.36s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   189.02s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: Application, pid: 33919, label: 'Overlap'
+Element debug description:
+Attributes: Application, 0x10e249c80, pid: 33919, label: 'Overlap'
+Element subtree:
+ →Application, 0x10e249c80, pid: 33919, label: 'Overlap'
+    Window (Main), 0x10e257750, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10e258880, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e2569b0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10e257e10, {{-402.0, -874.0}, {1206.0, 2622.0}}
+          Other, 0x10e258bf0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10e259640, {{0.0, 0.0}, {402.0, 874.0}}
+              Button, 0x10e2495d0, {{16.0, 66.0}, {152.7, 44.0}}, label: 'Day: Thursday, Dec 24'
+                Image, 0x10e254e10, {{30.0, 81.0}, {15.3, 14.0}}, identifier: 'calendar', label: 'Calendar'
+                StaticText, 0x10e24c6b0, {{52.3, 79.0}, {86.7, 18.0}}, label: 'Thu, Dec 24'
+                Image, 0x10e24bfe0, {{145.3, 85.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: 'Go Down'
+              Button, 0x10e24a010, {{263.7, 66.0}, {70.3, 44.0}}, label: 'Teams'
+                Button, 0x10e254700, {{263.7, 66.0}, {70.3, 44.0}}
+                  Image, 0x10e257ac0, {{278.7, 79.7}, {24.7, 17.0}}, identifier: 'person.2', label: 'person.2'
+                  Image, 0x10e2592d0, {{309.7, 85.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: 'Go Down'
+              Button, 0x10e2573c0, {{342.0, 66.0}, {44.0, 44.0}}, identifier: 'gearshape', label: 'Settings'
+              ScrollView, 0x10e247a30, {{0.0, 112.0}, {402.0, 44.0}}
+                Other, 0x10e2538d0, {{0.0, 112.0}, {121.7, 44.0}}
+                  Button, 0x10e24a380, {{16.0, 112.0}, {89.7, 44.0}}, label: 'My team, 0 people', Selected
+              Image, 0x10e253c50, {{181.0, 230.7}, {40.0, 40.0}}, identifier: 'clock', label: 'Clock'
+              StaticText, 0x10e24ca10, {{43.2, 285.2}, {315.7, 24.0}}, label: 'See your team's time next to yours'
+              StaticText, 0x10e24bc60, {{40.5, 321.2}, {321.0, 58.0}}, label: 'Start from a meeting you already have, like a daily sync. Everyone invited comes in, and you set their time zones in a few taps.'
+              Button, 0x10e249260, {{36.0, 395.3}, {330.0, 64.0}}, label: 'Start from a meeting'
+              Button, 0x10e24aa40, {{36.0, 471.3}, {330.0, 43.7}}, label: 'Add someone new'
+              Other, 0x10e24dfb0, {{16.0, 593.0}, {370.0, 83.3}}, label: 'You. Now. 12:16 am Eastern, night.'
+                Image, 0x10e24add0, {{32.0, 613.3}, {24.0, 24.0}}, identifier: 'person.fill', label: 'person.fill'
+                StaticText, 0x10e24d570, {{64.0, 615.2}, {29.7, 20.3}}, label: 'You'
+                StaticText, 0x10e24dc50, {{101.7, 617.5}, {46.0, 15.7}}, label: 'Eastern'
+                StaticText, 0x10e252450, {{32.0, 640.3}, {27.7, 15.7}}, label: 'Now'
+                StaticText, 0x10e24a6e0, {{247.3, 605.0}, {95.7, 40.7}}, label: '12:16'
+                StaticText, 0x10e24d900, {{346.0, 621.0}, {24.0, 20.3}}, label: 'am'
+                Image, 0x10e255190, {{317.3, 650.0}, {13.0, 13.0}}, identifier: 'moon.fill', label: 'Do Not Disturb'
+                StaticText, 0x10e24c350, {{335.3, 648.7}, {34.7, 15.7}}, label: 'Night'
+              StaticText, 0x10e255f30, {{18.0, 686.3}, {3.7, 15.7}}, label: ' '
+              Other, 0x10e253ff0, {{0.0, 706.0}, {402.0, 86.0}}, label: 'Time', value: Thu, Dec 24, 12:16...
+                ScrollView, 0x10e254380, {{0.0, 706.0}, {402.0, 86.0}}
+                  Other, 0x10e2527c0, {{-30.0, 706.0}, {548504.0, 86.0}}
+              Button, 0x10e252b30, {{230.7, 792.0}, {155.3, 44.0}}, label: 'Copy times'
+                Image, 0x10e2562b0, {{250.7, 803.3}, {17.7, 21.3}}, identifier: 'doc.on.doc', label: 'Copy'
+                StaticText, 0x10e254a80, {{250.7, 803.3}, {117.3, 21.3}}, label: 'Copy times'
+      Other, 0x10e252e90, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e24b910, {{-402.0, -874.0}, {1206.0, 2622.0}}
+        Other, 0x10e255bc0, {{0.0, 62.0}, {402.0, 812.0}}
+          Other, 0x10e258f40, {{0.0, 62.0}, {402.0, 812.0}}
+            Other, 0x10e2584f0, {{0.0, 62.0}, {402.0, 812.0}}
+              Other, 0x10e256640, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x10e23d860, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x10e238da0, {{0.0, 62.0}, {402.0, 812.0}}
+                    NavigationBar, 0x10e25c7c0, {{0.0, 78.0}, {402.0, 54.0}}, identifier: 'Add person'
+                      Other, 0x10e232820, {{20.0, 82.0}, {76.7, 36.0}}, label: 'Cancel'
+                        Other, 0x10e264b50, {{20.0, 82.0}, {76.7, 36.0}}
+                          Button, 0x10e25f280, {{20.0, 82.0}, {76.7, 36.0}}, label: 'Cancel'
+                      StaticText, 0x10e25f920, {{155.3, 89.7}, {91.3, 20.7}}, label: 'Add person'
+                      Other, 0x10e260590, {{319.7, 82.0}, {62.3, 36.0}}, label: 'Save'
+                        Other, 0x10e267bc0, {{319.7, 82.0}, {62.3, 36.0}}
+                          Button, 0x10e261710, {{319.7, 82.0}, {62.3, 36.0}}, label: 'Save', Disabled
+                    Other, 0x10e25c350, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10e2727c0, {{0.0, 62.0}, {402.0, 812.0}}
+                        Other, 0x10e2728e0, {{0.0, 62.0}, {402.0, 812.0}}
+                          Other, 0x10e272a00, {{0.0, 62.0}, {402.0, 812.0}}
+                            CollectionView, 0x10e272b20, {{0.0, 62.0}, {402.0, 812.0}}
+                              Other, 0x10e272c40, {{-16.0, -1664.3}, {434.0, 1806.7}}
+                              Cell, 0x10e272d60, {{16.0, -5.3}, {370.0, 102.0}}
+                                Other, 0x10e272e80, {{16.0, -5.3}, {370.0, 102.0}}
+                                  Other, 0x10e272fa0, {{16.0, -5.3}, {370.0, 102.0}}
+                                Other, 0x10e2730c0, {{16.0, -5.3}, {370.0, 102.0}}
+                                  Other, 0x10e2731e0, {{16.0, -5.3}, {370.0, 102.0}}
+                                    Other, 0x10e273300, {{16.0, -5.3}, {370.0, 102.0}}
+                                      StaticText, 0x10e273420, {{32.0, 13.7}, {64.0, 64.0}}, label: 'RM'
+                                      Button, 0x10e273540, {{16.0, -5.3}, {370.0, 102.0}}, label: 'Choose a picture'
+                              Other, 0x10e273660, {{0.0, 62.0}, {402.0, 812.0}}
+                              Other, 0x10e273780, {{0.0, 62.0}, {402.0, 812.0}}
+                                Other, 0x10e2738a0, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Image, 0x10e2739c0, {{-120.0, -58.0}, {642.0, 240.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x10e273ae0, {{0.0, 62.0}, {402.0, 60.0}}
+                                  Other, 0x10e273c00, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e273d20, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10e273e40, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e273f60, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10e274080, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e2741a0, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e26dd80, {{0.0, 62.0}, {402.0, 124.8}}
+                              Cell, 0x10e26dea0, {{16.0, 96.7}, {370.0, 45.7}}
+                                Other, 0x10e26dfc0, {{16.0, 96.7}, {370.0, 45.7}}
+                                Other, 0x10e26e0e0, {{16.0, 96.7}, {370.0, 45.7}}
+                                  Other, 0x10e26e200, {{16.0, 96.7}, {370.0, 45.7}}
+                                    Other, 0x10e26e320, {{16.0, 96.7}, {370.0, 45.7}}
+                                      StaticText, 0x10e26e440, {{16.0, 96.7}, {370.0, 45.7}}, label: 'Pictures are part of Overlap Pro. They come from your Photos and stay on this iPhone.'
+                              Other, 0x10e26e560, {{-16.0, 142.3}, {434.0, 110.0}}
+                              Cell, 0x10e26e680, {{16.0, 142.3}, {370.0, 40.3}}
+                                Other, 0x10e26e7a0, {{16.0, 142.3}, {370.0, 40.3}}
+                                Other, 0x10e26e8c0, {{16.0, 142.3}, {370.0, 40.3}}
+                                  Other, 0x10e26e9e0, {{16.0, 142.3}, {370.0, 40.3}}
+                                    Other, 0x10e26eb00, {{16.0, 142.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e26ec20, {{16.0, 142.3}, {370.0, 40.3}}, label: 'Name'
+                              Cell, 0x10e26ed40, {{16.0, 182.7}, {370.0, 52.0}}
+                                Other, 0x10e26ee60, {{16.0, 182.7}, {370.0, 52.0}}
+                                  Other, 0x10e26ef80, {{16.0, 182.7}, {370.0, 52.0}}
+                                Other, 0x10e26f0a0, {{16.0, 182.7}, {370.0, 52.0}}
+                                  Other, 0x10e26f1c0, {{16.0, 182.7}, {370.0, 52.0}}
+                                    Other, 0x10e26f2e0, {{16.0, 182.7}, {370.0, 52.0}}
+                                      TextField, 0x10e26f400, {{32.0, 197.7}, {338.0, 22.0}}, placeholderValue: 'Name', value: Rosa Marti
+                              Other, 0x10e26f520, {{-16.0, 252.3}, {434.0, 138.0}}
+                              Cell, 0x10e26f640, {{16.0, 252.3}, {370.0, 40.3}}
+                                Other, 0x10e26f760, {{16.0, 252.3}, {370.0, 40.3}}
+                                Other, 0x10e26f880, {{16.0, 252.3}, {370.0, 40.3}}
+                                  Other, 0x10e26f9a0, {{16.0, 252.3}, {370.0, 40.3}}
+                                    Other, 0x10e26fac0, {{16.0, 252.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e26fbe0, {{16.0, 252.3}, {370.0, 40.3}}, label: 'Goes by'
+                              Cell, 0x10e26fd00, {{16.0, 292.7}, {370.0, 52.0}}
+                                Other, 0x10e26fe20, {{16.0, 292.7}, {370.0, 52.0}}
+                                  Other, 0x10e26ff40, {{16.0, 292.7}, {370.0, 52.0}}
+                                Other, 0x10e270060, {{16.0, 292.7}, {370.0, 52.0}}
+                                  Other, 0x10e270180, {{16.0, 292.7}, {370.0, 52.0}}
+                                    Other, 0x10e2702a0, {{16.0, 292.7}, {370.0, 52.0}}
+                                      TextField, 0x10e2703c0, {{32.0, 307.7}, {338.0, 22.0}}, placeholderValue: 'Nickname'
+                              Cell, 0x10e274650, {{16.0, 344.7}, {370.0, 45.7}}
+                                Other, 0x10e274770, {{16.0, 344.7}, {370.0, 45.7}}
+                                Other, 0x10e274890, {{16.0, 344.7}, {370.0, 45.7}}
+                                  Other, 0x10e2749b0, {{16.0, 344.7}, {370.0, 45.7}}
+                                    Other, 0x10e274ad0, {{16.0, 344.7}, {370.0, 45.7}}
+                                      StaticText, 0x10e274bf0, {{16.0, 344.7}, {370.0, 45.7}}, label: 'Shown in place of their first name. Their full name and emails still match calendar invites.'
+                              Other, 0x10e274d10, {{-16.0, 390.3}, {434.0, 122.0}}
+                              Cell, 0x10e274e30, {{16.0, 390.3}, {370.0, 40.3}}
+                                Other, 0x10e274f50, {{16.0, 390.3}, {370.0, 40.3}}
+                                Other, 0x10e275070, {{16.0, 390.3}, {370.0, 40.3}}
+                                  Other, 0x10e275190, {{16.0, 390.3}, {370.0, 40.3}}
+                                    Other, 0x10e2752b0, {{16.0, 390.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e2753d0, {{16.0, 390.3}, {370.0, 40.3}}, label: 'Where they work'
+                              Cell, 0x10e2754f0, {{16.0, 430.7}, {370.0, 52.0}}
+                                Other, 0x10e275610, {{16.0, 430.7}, {370.0, 52.0}}
+                                  Other, 0x10e275730, {{16.0, 430.7}, {370.0, 52.0}}
+                                Other, 0x10e275850, {{16.0, 430.7}, {370.0, 52.0}}
+                                  Other, 0x10e275970, {{16.0, 430.7}, {370.0, 52.0}}
+                                    Other, 0x10e275a90, {{16.0, 430.7}, {370.0, 52.0}}
+                                      TextField, 0x10e275bb0, {{32.0, 445.7}, {338.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: Barcelona
+                              Cell, 0x10e275cd0, {{16.0, 482.7}, {370.0, 29.7}}
+                                Other, 0x10e275df0, {{16.0, 482.7}, {370.0, 29.7}}
+                                Other, 0x10e275f10, {{16.0, 482.7}, {370.0, 29.7}}
+                                  Other, 0x10e276030, {{16.0, 482.7}, {370.0, 29.7}}
+                                    Other, 0x10e276150, {{16.0, 482.7}, {370.0, 29.7}}
+                                      StaticText, 0x10e276270, {{16.0, 482.7}, {370.0, 29.7}}, label: 'Pick a city so Rosa can show on the clock.'
+                              Other, 0x10e276390, {{-16.0, 512.3}, {434.0, 190.0}}
+                              Cell, 0x10e2764b0, {{16.0, 512.3}, {370.0, 40.3}}
+                                Other, 0x10e2765d0, {{16.0, 512.3}, {370.0, 40.3}}
+                                Other, 0x10e2766f0, {{16.0, 512.3}, {370.0, 40.3}}
+                                  Other, 0x10e276810, {{16.0, 512.3}, {370.0, 40.3}}
+                                    Other, 0x10e276930, {{16.0, 512.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e276a50, {{16.0, 512.3}, {370.0, 40.3}}, label: 'Working hours, their time'
+                              Cell, 0x10e276b70, {{16.0, 552.7}, {370.0, 66.0}}
+                                Other, 0x10e276c90, {{16.0, 552.7}, {370.0, 66.0}}
+                                  Other, 0x10e276db0, {{16.0, 552.7}, {370.0, 66.0}}
+                                Other, 0x10e276ed0, {{16.0, 552.7}, {370.0, 66.0}}
+                                  Other, 0x10e276ff0, {{16.0, 552.7}, {370.0, 66.0}}
+                                    Other, 0x10e277110, {{16.0, 552.7}, {370.0, 66.0}}
+                                      StaticText, 0x10e277230, {{32.0, 575.5}, {45.7, 20.3}}, label: 'Starts'
+                                      DatePicker, 0x10e277350, {{283.0, 567.7}, {87.0, 36.0}}
+                                        Button, 0x10e277470, {{283.0, 567.7}, {87.0, 36.0}}, label: 'Time Picker', value: 9:00 AM
+                              Cell, 0x10e277590, {{16.0, 618.7}, {370.0, 66.0}}
+                                Other, 0x10e2776b0, {{16.0, 618.7}, {370.0, 66.0}}
+                                  Other, 0x10e2777d0, {{16.0, 618.7}, {370.0, 66.0}}
+                                Other, 0x10e2778f0, {{16.0, 618.7}, {370.0, 66.0}}
+                                  Other, 0x10e277a10, {{16.0, 618.7}, {370.0, 66.0}}
+                                    Other, 0x10e277b30, {{16.0, 618.7}, {370.0, 66.0}}
+                                      StaticText, 0x10e277c50, {{32.0, 641.5}, {37.7, 20.3}}, label: 'Ends'
+                                      DatePicker, 0x10e277d70, {{283.7, 633.7}, {86.3, 36.0}}
+                                        Button, 0x10e277e90, {{283.7, 633.7}, {86.3, 36.0}}, label: 'Time Picker', value: 5:00 PM
+                              Other, 0x10e277fb0, {{32.0, 617.7}, {338.0, 1.0}}
+                              Other, 0x10e2780d0, {{-16.0, 702.0}, {434.0, 1762.0}}
+                              Cell, 0x10e2781f0, {{16.0, 702.0}, {370.0, 40.3}}
+                                Other, 0x10e278310, {{16.0, 702.0}, {370.0, 40.3}}
+                                Other, 0x10e278430, {{16.0, 702.0}, {370.0, 40.3}}
+                                  Other, 0x10e278550, {{16.0, 702.0}, {370.0, 40.3}}
+                                    Other, 0x10e278670, {{16.0, 702.0}, {370.0, 40.3}}
+                                      StaticText, 0x10e278790, {{16.0, 702.0}, {370.0, 40.3}}, label: 'Email'
+                              Cell, 0x10e2788b0, {{16.0, 742.3}, {370.0, 52.0}}
+                                Other, 0x10e2789d0, {{16.0, 742.3}, {370.0, 52.0}}
+                                  Other, 0x10e278af0, {{16.0, 742.3}, {370.0, 52.0}}
+                                Other, 0x10e278c10, {{16.0, 742.3}, {370.0, 52.0}}
+                                  Other, 0x10e278d30, {{16.0, 742.3}, {370.0, 52.0}}
+                                    Other, 0x10e278e50, {{16.0, 742.3}, {370.0, 52.0}}
+                                      TextField, 0x10e278f70, {{32.0, 757.3}, {338.0, 22.0}}, placeholderValue: 'name@example.com'
+                              Cell, 0x10e279090, {{16.0, 794.3}, {370.0, 45.7}}
+                                Other, 0x10e2791b0, {{16.0, 794.3}, {370.0, 45.7}}
+                                Other, 0x10e2792d0, {{16.0, 794.3}, {370.0, 45.7}}
+                                  Other, 0x10e2793f0, {{16.0, 794.3}, {370.0, 45.7}}
+                                    Other, 0x10e279510, {{16.0, 794.3}, {370.0, 45.7}}
+                                      StaticText, 0x10e279630, {{16.0, 794.3}, {370.0, 45.7}}, label: 'Overlap matches this to meeting invites. Separate several with commas.'
+                              Other, 0x10e279750, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%
+                                Other, 0x10e279870, {{396.0, 253.0}, {3.0, 556.0}}
+                              Other, 0x10e279990, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%
+                                Other, 0x10e279ab0, {{396.0, 253.0}, {3.0, 556.0}}
+                    Other, 0x10e279f20, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10e27a040, {{0.0, 62.0}, {402.0, 812.0}}
+    Window, 0x10e27a160, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10e27a280, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e27a3a0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x10e249c80, pid: 33919, label: 'Overlap'
+Query chain:
+ →Find: Target Application 'com.grahamdeno.overlap'
+  Output: {
+    Application, 0x10e158360, pid: 33919, label: 'Overlap'
+  }
+
+    t =   189.04s             Requesting snapshot of accessibility hierarchy for app with pid 33919
+    t =   189.78s         Wait for com.grahamdeno.overlap to idle
+    t =   189.79s     Requesting snapshot of accessibility hierarchy for app with pid 33919
+/Users/runner/work/overlap/overlap/audit/UITests/AuditWalk.swift:152: error: -[OverlapUITests.AuditWalk testB_CityNotFound] : Failed to synthesize event: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: Application, pid: 33919, label: 'Overlap'
+Element debug description:
+Attributes: Application, 0x10e249c80, pid: 33919, label: 'Overlap'
+Element subtree:
+ →Application, 0x10e249c80, pid: 33919, label: 'Overlap'
+    Window (Main), 0x10e257750, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10e258880, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e2569b0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10e257e10, {{-402.0, -874.0}, {1206.0, 2622.0}}
+          Other, 0x10e258bf0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10e259640, {{0.0, 0.0}, {402.0, 874.0}}
+              Button, 0x10e2495d0, {{16.0, 66.0}, {152.7, 44.0}}, label: 'Day: Thursday, Dec 24'
+                Image, 0x10e254e10, {{30.0, 81.0}, {15.3, 14.0}}, identifier: 'calendar', label: 'Calendar'
+                StaticText, 0x10e24c6b0, {{52.3, 79.0}, {86.7, 18.0}}, label: 'Thu, Dec 24'
+                Image, 0x10e24bfe0, {{145.3, 85.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: 'Go Down'
+              Button, 0x10e24a010, {{263.7, 66.0}, {70.3, 44.0}}, label: 'Teams'
+                Button, 0x10e254700, {{263.7, 66.0}, {70.3, 44.0}}
+                  Image, 0x10e257ac0, {{278.7, 79.7}, {24.7, 17.0}}, identifier: 'person.2', label: 'person.2'
+                  Image, 0x10e2592d0, {{309.7, 85.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: 'Go Down'
+              Button, 0x10e2573c0, {{342.0, 66.0}, {44.0, 44.0}}, identifier: 'gearshape', label: 'Settings'
+              ScrollView, 0x10e247a30, {{0.0, 112.0}, {402.0, 44.0}}
+                Other, 0x10e2538d0, {{0.0, 112.0}, {121.7, 44.0}}
+                  Button, 0x10e24a380, {{16.0, 112.0}, {89.7, 44.0}}, label: 'My team, 0 people', Selected
+              Image, 0x10e253c50, {{181.0, 230.7}, {40.0, 40.0}}, identifier: 'clock', label: 'Clock'
+              StaticText, 0x10e24ca10, {{43.2, 285.2}, {315.7, 24.0}}, label: 'See your team's time next to yours'
+              StaticText, 0x10e24bc60, {{40.5, 321.2}, {321.0, 58.0}}, label: 'Start from a meeting you already have, like a daily sync. Everyone invited comes in, and you set their time zones in a few taps.'
+              Button, 0x10e249260, {{36.0, 395.3}, {330.0, 64.0}}, label: 'Start from a meeting'
+              Button, 0x10e24aa40, {{36.0, 471.3}, {330.0, 43.7}}, label: 'Add someone new'
+              Other, 0x10e24dfb0, {{16.0, 593.0}, {370.0, 83.3}}, label: 'You. Now. 12:16 am Eastern, night.'
+                Image, 0x10e24add0, {{32.0, 613.3}, {24.0, 24.0}}, identifier: 'person.fill', label: 'person.fill'
+                StaticText, 0x10e24d570, {{64.0, 615.2}, {29.7, 20.3}}, label: 'You'
+                StaticText, 0x10e24dc50, {{101.7, 617.5}, {46.0, 15.7}}, label: 'Eastern'
+                StaticText, 0x10e252450, {{32.0, 640.3}, {27.7, 15.7}}, label: 'Now'
+                StaticText, 0x10e24a6e0, {{247.3, 605.0}, {95.7, 40.7}}, label: '12:16'
+                StaticText, 0x10e24d900, {{346.0, 621.0}, {24.0, 20.3}}, label: 'am'
+                Image, 0x10e255190, {{317.3, 650.0}, {13.0, 13.0}}, identifier: 'moon.fill', label: 'Do Not Disturb'
+                StaticText, 0x10e24c350, {{335.3, 648.7}, {34.7, 15.7}}, label: 'Night'
+              StaticText, 0x10e255f30, {{18.0, 686.3}, {3.7, 15.7}}, label: ' '
+              Other, 0x10e253ff0, {{0.0, 706.0}, {402.0, 86.0}}, label: 'Time', value: Thu, Dec 24, 12:16...
+                ScrollView, 0x10e254380, {{0.0, 706.0}, {402.0, 86.0}}
+                  Other, 0x10e2527c0, {{-30.0, 706.0}, {548504.0, 86.0}}
+              Button, 0x10e252b30, {{230.7, 792.0}, {155.3, 44.0}}, label: 'Copy times'
+                Image, 0x10e2562b0, {{250.7, 803.3}, {17.7, 21.3}}, identifier: 'doc.on.doc', label: 'Copy'
+                StaticText, 0x10e254a80, {{250.7, 803.3}, {117.3, 21.3}}, label: 'Copy times'
+      Other, 0x10e252e90, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e24b910, {{-402.0, -874.0}, {1206.0, 2622.0}}
+        Other, 0x10e255bc0, {{0.0, 62.0}, {402.0, 812.0}}
+          Other, 0x10e258f40, {{0.0, 62.0}, {402.0, 812.0}}
+            Other, 0x10e2584f0, {{0.0, 62.0}, {402.0, 812.0}}
+              Other, 0x10e256640, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x10e23d860, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x10e238da0, {{0.0, 62.0}, {402.0, 812.0}}
+                    NavigationBar, 0x10e25c7c0, {{0.0, 78.0}, {402.0, 54.0}}, identifier: 'Add person'
+                      Other, 0x10e232820, {{20.0, 82.0}, {76.7, 36.0}}, label: 'Cancel'
+                        Other, 0x10e264b50, {{20.0, 82.0}, {76.7, 36.0}}
+                          Button, 0x10e25f280, {{20.0, 82.0}, {76.7, 36.0}}, label: 'Cancel'
+                      StaticText, 0x10e25f920, {{155.3, 89.7}, {91.3, 20.7}}, label: 'Add person'
+                      Other, 0x10e260590, {{319.7, 82.0}, {62.3, 36.0}}, label: 'Save'
+                        Other, 0x10e267bc0, {{319.7, 82.0}, {62.3, 36.0}}
+                          Button, 0x10e261710, {{319.7, 82.0}, {62.3, 36.0}}, label: 'Save', Disabled
+                    Other, 0x10e25c350, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10e2727c0, {{0.0, 62.0}, {402.0, 812.0}}
+                        Other, 0x10e2728e0, {{0.0, 62.0}, {402.0, 812.0}}
+                          Other, 0x10e272a00, {{0.0, 62.0}, {402.0, 812.0}}
+                            CollectionView, 0x10e272b20, {{0.0, 62.0}, {402.0, 812.0}}
+                              Other, 0x10e272c40, {{-16.0, -1664.3}, {434.0, 1806.7}}
+                              Cell, 0x10e272d60, {{16.0, -5.3}, {370.0, 102.0}}
+                                Other, 0x10e272e80, {{16.0, -5.3}, {370.0, 102.0}}
+                                  Other, 0x10e272fa0, {{16.0, -5.3}, {370.0, 102.0}}
+                                Other, 0x10e2730c0, {{16.0, -5.3}, {370.0, 102.0}}
+                                  Other, 0x10e2731e0, {{16.0, -5.3}, {370.0, 102.0}}
+                                    Other, 0x10e273300, {{16.0, -5.3}, {370.0, 102.0}}
+                                      StaticText, 0x10e273420, {{32.0, 13.7}, {64.0, 64.0}}, label: 'RM'
+                                      Button, 0x10e273540, {{16.0, -5.3}, {370.0, 102.0}}, label: 'Choose a picture'
+                              Other, 0x10e273660, {{0.0, 62.0}, {402.0, 812.0}}
+                              Other, 0x10e273780, {{0.0, 62.0}, {402.0, 812.0}}
+                                Other, 0x10e2738a0, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Image, 0x10e2739c0, {{-120.0, -58.0}, {642.0, 240.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x10e273ae0, {{0.0, 62.0}, {402.0, 60.0}}
+                                  Other, 0x10e273c00, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e273d20, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10e273e40, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e273f60, {{0.0, 62.0}, {402.0, 124.8}}
+                                  Other, 0x10e274080, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e2741a0, {{0.0, 62.0}, {402.0, 124.8}}
+                                    Other, 0x10e26dd80, {{0.0, 62.0}, {402.0, 124.8}}
+                              Cell, 0x10e26dea0, {{16.0, 96.7}, {370.0, 45.7}}
+                                Other, 0x10e26dfc0, {{16.0, 96.7}, {370.0, 45.7}}
+                                Other, 0x10e26e0e0, {{16.0, 96.7}, {370.0, 45.7}}
+                                  Other, 0x10e26e200, {{16.0, 96.7}, {370.0, 45.7}}
+                                    Other, 0x10e26e320, {{16.0, 96.7}, {370.0, 45.7}}
+                                      StaticText, 0x10e26e440, {{16.0, 96.7}, {370.0, 45.7}}, label: 'Pictures are part of Overlap Pro. They come from your Photos and stay on this iPhone.'
+                              Other, 0x10e26e560, {{-16.0, 142.3}, {434.0, 110.0}}
+                              Cell, 0x10e26e680, {{16.0, 142.3}, {370.0, 40.3}}
+                                Other, 0x10e26e7a0, {{16.0, 142.3}, {370.0, 40.3}}
+                                Other, 0x10e26e8c0, {{16.0, 142.3}, {370.0, 40.3}}
+                                  Other, 0x10e26e9e0, {{16.0, 142.3}, {370.0, 40.3}}
+                                    Other, 0x10e26eb00, {{16.0, 142.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e26ec20, {{16.0, 142.3}, {370.0, 40.3}}, label: 'Name'
+                              Cell, 0x10e26ed40, {{16.0, 182.7}, {370.0, 52.0}}
+                                Other, 0x10e26ee60, {{16.0, 182.7}, {370.0, 52.0}}
+                                  Other, 0x10e26ef80, {{16.0, 182.7}, {370.0, 52.0}}
+                                Other, 0x10e26f0a0, {{16.0, 182.7}, {370.0, 52.0}}
+                                  Other, 0x10e26f1c0, {{16.0, 182.7}, {370.0, 52.0}}
+                                    Other, 0x10e26f2e0, {{16.0, 182.7}, {370.0, 52.0}}
+                                      TextField, 0x10e26f400, {{32.0, 197.7}, {338.0, 22.0}}, placeholderValue: 'Name', value: Rosa Marti
+                              Other, 0x10e26f520, {{-16.0, 252.3}, {434.0, 138.0}}
+                              Cell, 0x10e26f640, {{16.0, 252.3}, {370.0, 40.3}}
+                                Other, 0x10e26f760, {{16.0, 252.3}, {370.0, 40.3}}
+                                Other, 0x10e26f880, {{16.0, 252.3}, {370.0, 40.3}}
+                                  Other, 0x10e26f9a0, {{16.0, 252.3}, {370.0, 40.3}}
+                                    Other, 0x10e26fac0, {{16.0, 252.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e26fbe0, {{16.0, 252.3}, {370.0, 40.3}}, label: 'Goes by'
+                              Cell, 0x10e26fd00, {{16.0, 292.7}, {370.0, 52.0}}
+                                Other, 0x10e26fe20, {{16.0, 292.7}, {370.0, 52.0}}
+                                  Other, 0x10e26ff40, {{16.0, 292.7}, {370.0, 52.0}}
+                                Other, 0x10e270060, {{16.0, 292.7}, {370.0, 52.0}}
+                                  Other, 0x10e270180, {{16.0, 292.7}, {370.0, 52.0}}
+                                    Other, 0x10e2702a0, {{16.0, 292.7}, {370.0, 52.0}}
+                                      TextField, 0x10e2703c0, {{32.0, 307.7}, {338.0, 22.0}}, placeholderValue: 'Nickname'
+                              Cell, 0x10e274650, {{16.0, 344.7}, {370.0, 45.7}}
+                                Other, 0x10e274770, {{16.0, 344.7}, {370.0, 45.7}}
+                                Other, 0x10e274890, {{16.0, 344.7}, {370.0, 45.7}}
+                                  Other, 0x10e2749b0, {{16.0, 344.7}, {370.0, 45.7}}
+                                    Other, 0x10e274ad0, {{16.0, 344.7}, {370.0, 45.7}}
+                                      StaticText, 0x10e274bf0, {{16.0, 344.7}, {370.0, 45.7}}, label: 'Shown in place of their first name. Their full name and emails still match calendar invites.'
+                              Other, 0x10e274d10, {{-16.0, 390.3}, {434.0, 122.0}}
+                              Cell, 0x10e274e30, {{16.0, 390.3}, {370.0, 40.3}}
+                                Other, 0x10e274f50, {{16.0, 390.3}, {370.0, 40.3}}
+                                Other, 0x10e275070, {{16.0, 390.3}, {370.0, 40.3}}
+                                  Other, 0x10e275190, {{16.0, 390.3}, {370.0, 40.3}}
+                                    Other, 0x10e2752b0, {{16.0, 390.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e2753d0, {{16.0, 390.3}, {370.0, 40.3}}, label: 'Where they work'
+                              Cell, 0x10e2754f0, {{16.0, 430.7}, {370.0, 52.0}}
+                                Other, 0x10e275610, {{16.0, 430.7}, {370.0, 52.0}}
+                                  Other, 0x10e275730, {{16.0, 430.7}, {370.0, 52.0}}
+                                Other, 0x10e275850, {{16.0, 430.7}, {370.0, 52.0}}
+                                  Other, 0x10e275970, {{16.0, 430.7}, {370.0, 52.0}}
+                                    Other, 0x10e275a90, {{16.0, 430.7}, {370.0, 52.0}}
+                                      TextField, 0x10e275bb0, {{32.0, 445.7}, {338.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: Barcelona
+                              Cell, 0x10e275cd0, {{16.0, 482.7}, {370.0, 29.7}}
+                                Other, 0x10e275df0, {{16.0, 482.7}, {370.0, 29.7}}
+                                Other, 0x10e275f10, {{16.0, 482.7}, {370.0, 29.7}}
+                                  Other, 0x10e276030, {{16.0, 482.7}, {370.0, 29.7}}
+                                    Other, 0x10e276150, {{16.0, 482.7}, {370.0, 29.7}}
+                                      StaticText, 0x10e276270, {{16.0, 482.7}, {370.0, 29.7}}, label: 'Pick a city so Rosa can show on the clock.'
+                              Other, 0x10e276390, {{-16.0, 512.3}, {434.0, 190.0}}
+                              Cell, 0x10e2764b0, {{16.0, 512.3}, {370.0, 40.3}}
+                                Other, 0x10e2765d0, {{16.0, 512.3}, {370.0, 40.3}}
+                                Other, 0x10e2766f0, {{16.0, 512.3}, {370.0, 40.3}}
+                                  Other, 0x10e276810, {{16.0, 512.3}, {370.0, 40.3}}
+                                    Other, 0x10e276930, {{16.0, 512.3}, {370.0, 40.3}}
+                                      StaticText, 0x10e276a50, {{16.0, 512.3}, {370.0, 40.3}}, label: 'Working hours, their time'
+                              Cell, 0x10e276b70, {{16.0, 552.7}, {370.0, 66.0}}
+                                Other, 0x10e276c90, {{16.0, 552.7}, {370.0, 66.0}}
+                                  Other, 0x10e276db0, {{16.0, 552.7}, {370.0, 66.0}}
+                                Other, 0x10e276ed0, {{16.0, 552.7}, {370.0, 66.0}}
+                                  Other, 0x10e276ff0, {{16.0, 552.7}, {370.0, 66.0}}
+                                    Other, 0x10e277110, {{16.0, 552.7}, {370.0, 66.0}}
+                                      StaticText, 0x10e277230, {{32.0, 575.5}, {45.7, 20.3}}, label: 'Starts'
+                                      DatePicker, 0x10e277350, {{283.0, 567.7}, {87.0, 36.0}}
+                                        Button, 0x10e277470, {{283.0, 567.7}, {87.0, 36.0}}, label: 'Time Picker', value: 9:00 AM
+                              Cell, 0x10e277590, {{16.0, 618.7}, {370.0, 66.0}}
+                                Other, 0x10e2776b0, {{16.0, 618.7}, {370.0, 66.0}}
+                                  Other, 0x10e2777d0, {{16.0, 618.7}, {370.0, 66.0}}
+                                Other, 0x10e2778f0, {{16.0, 618.7}, {370.0, 66.0}}
+                                  Other, 0x10e277a10, {{16.0, 618.7}, {370.0, 66.0}}
+                                    Other, 0x10e277b30, {{16.0, 618.7}, {370.0, 66.0}}
+                                      StaticText, 0x10e277c50, {{32.0, 641.5}, {37.7, 20.3}}, label: 'Ends'
+                                      DatePicker, 0x10e277d70, {{283.7, 633.7}, {86.3, 36.0}}
+                                        Button, 0x10e277e90, {{283.7, 633.7}, {86.3, 36.0}}, label: 'Time Picker', value: 5:00 PM
+                              Other, 0x10e277fb0, {{32.0, 617.7}, {338.0, 1.0}}
+                              Other, 0x10e2780d0, {{-16.0, 702.0}, {434.0, 1762.0}}
+                              Cell, 0x10e2781f0, {{16.0, 702.0}, {370.0, 40.3}}
+                                Other, 0x10e278310, {{16.0, 702.0}, {370.0, 40.3}}
+                                Other, 0x10e278430, {{16.0, 702.0}, {370.0, 40.3}}
+                                  Other, 0x10e278550, {{16.0, 702.0}, {370.0, 40.3}}
+                                    Other, 0x10e278670, {{16.0, 702.0}, {370.0, 40.3}}
+                                      StaticText, 0x10e278790, {{16.0, 702.0}, {370.0, 40.3}}, label: 'Email'
+                              Cell, 0x10e2788b0, {{16.0, 742.3}, {370.0, 52.0}}
+                                Other, 0x10e2789d0, {{16.0, 742.3}, {370.0, 52.0}}
+                                  Other, 0x10e278af0, {{16.0, 742.3}, {370.0, 52.0}}
+                                Other, 0x10e278c10, {{16.0, 742.3}, {370.0, 52.0}}
+                                  Other, 0x10e278d30, {{16.0, 742.3}, {370.0, 52.0}}
+                                    Other, 0x10e278e50, {{16.0, 742.3}, {370.0, 52.0}}
+                                      TextField, 0x10e278f70, {{32.0, 757.3}, {338.0, 22.0}}, placeholderValue: 'name@example.com'
+                              Cell, 0x10e279090, {{16.0, 794.3}, {370.0, 45.7}}
+                                Other, 0x10e2791b0, {{16.0, 794.3}, {370.0, 45.7}}
+                                Other, 0x10e2792d0, {{16.0, 794.3}, {370.0, 45.7}}
+                                  Other, 0x10e2793f0, {{16.0, 794.3}, {370.0, 45.7}}
+                                    Other, 0x10e279510, {{16.0, 794.3}, {370.0, 45.7}}
+                                      StaticText, 0x10e279630, {{16.0, 794.3}, {370.0, 45.7}}, label: 'Overlap matches this to meeting invites. Separate several with commas.'
+                              Other, 0x10e279750, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%
+                                Other, 0x10e279870, {{396.0, 253.0}, {3.0, 556.0}}
+                              Other, 0x10e279990, {{369.0, 132.0}, {30.0, 680.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%
+                                Other, 0x10e279ab0, {{396.0, 253.0}, {3.0, 556.0}}
+                    Other, 0x10e279f20, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x10e27a040, {{0.0, 62.0}, {402.0, 812.0}}
+    Window, 0x10e27a160, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10e27a280, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10e27a3a0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x10e249c80, pid: 33919, label: 'Overlap'
+Query chain:
+ →Find: Target Application 'com.grahamdeno.overlap'
+  Output: {
+    Application, 0x10e158360, pid: 33919, label: 'Overlap'
+  }
+
+    t =   198.03s Tear Down
+Test Case '-[OverlapUITests.AuditWalk testB_CityNotFound]' failed (198.838 seconds).
+Test Suite 'AuditWalk' failed at 2026-12-24 05:17:02.060.
+	 Executed 1 test, with 1 failure (0 unexpected) in 198.838 (198.844) seconds
+Test Suite 'OverlapUITests.xctest' failed at 2026-12-24 05:17:02.061.
+	 Executed 1 test, with 1 failure (0 unexpected) in 198.838 (198.846) seconds
+Test Suite 'Selected tests' failed at 2026-12-24 05:17:02.063.
+	 Executed 1 test, with 1 failure (0 unexpected) in 198.838 (198.849) seconds
+2026-12-24 05:18:45.473 xcodebuild[22538:60801] [MT] IDETestOperationsObserverDebug: 615.571 elapsed -- Testing started completed.
+2026-12-24 05:18:45.475 xcodebuild[22538:60801] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 05:18:45.475 xcodebuild[22538:60801] [MT] IDETestOperationsObserverDebug: 615.571 sec, +615.571 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-AuditWalk-2026.12.24_05-08-12-+0000.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
