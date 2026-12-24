@@ -1,0 +1,76 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Overlap.xcodeproj -scheme AuditWalk -destination id=84580152-07FE-46A4-9F6A-F9B165C1FE69 -derivedDataPath build/dd "-only-testing:OverlapUITests/AuditWalk/testD_CalendarEmpty"
+
+2026-12-24 02:54:49.415302+0000 OverlapUITests-Runner[50408:130578] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 02:54:55.147.
+Test Suite 'OverlapUITests.xctest' started at 2026-12-24 02:54:55.152.
+Test Suite 'AuditWalk' started at 2026-12-24 02:54:55.161.
+Test Case '-[OverlapUITests.AuditWalk testD_CalendarEmpty]' started.
+    t =     0.01s Start Test at 2026-12-24 02:54:55.172
+    t =     0.09s Set Up
+    t =     0.11s Open com.grahamdeno.overlap
+    t =     0.12s     Launch com.grahamdeno.overlap
+    t =     5.45s         Setting up automation session
+    t =     8.33s         Wait for com.grahamdeno.overlap to idle
+    t =    15.03s Waiting 5.0s for "Start from a meeting" Button to exist
+    t =    16.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Start from a meeting" Button`
+    t =    16.05s         Checking existence of `"Start from a meeting" Button`
+    t =    16.14s Find the "Start from a meeting" Button
+    t =    16.32s Tap "Start from a meeting" Button
+    t =    16.32s     Wait for com.grahamdeno.overlap to idle
+    t =    16.33s     Find the "Start from a meeting" Button
+    t =    16.38s     Check for interrupting elements affecting "Start from a meeting" Button
+    t =    16.47s     Synthesize event
+    t =    16.84s     Wait for com.grahamdeno.overlap to idle
+    t =    17.18s Waiting 5.0s for "Continue" Button to exist
+    t =    18.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    18.19s         Checking existence of `"Continue" Button`
+    t =    18.48s Find the "Continue" Button
+    t =    18.72s Tap "Continue" Button
+    t =    18.72s     Wait for com.grahamdeno.overlap to idle
+    t =    18.73s     Find the "Continue" Button
+    t =    18.94s     Check for interrupting elements affecting "Continue" Button
+    t =    19.05s     Synthesize event
+    t =    19.42s     Wait for com.grahamdeno.overlap to idle
+    t =    21.45s Waiting 5.0s for "Allow Full Access" Button to exist
+    t =    22.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow Full Access" Button`
+    t =    22.46s         Checking existence of `"Allow Full Access" Button`
+    t =    22.74s Find the "Allow Full Access" Button
+    t =    23.10s Tap "Allow Full Access" Button
+    t =    23.10s     Wait for com.apple.springboard to idle
+    t =    23.11s     Find the "Allow Full Access" Button
+    t =    23.40s     Check for interrupting elements affecting "Allow Full Access" Button
+    t =    23.61s     Synthesize event
+    t =    23.95s     Wait for com.apple.springboard to idle
+    t =    27.34s Waiting 5.0s for "Add someone new" Button to exist
+    t =    28.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Add someone new" Button`
+    t =    28.36s         Checking existence of `"Add someone new" Button`
+    t =    28.42s Find the "Add someone new" Button
+    t =    28.59s Tap "Add someone new" Button[0.50, 0.50]
+    t =    28.59s     Wait for com.grahamdeno.overlap to idle
+    t =    28.60s     Find the "Add someone new" Button
+    t =    28.69s     Check for interrupting elements affecting "Add someone new" Button
+    t =    28.84s     Synthesize event
+    t =    28.84s         Find the "Add someone new" Button
+    t =    28.95s         Find the "Add someone new" Button
+    t =    29.04s         Find the "Add someone new" Button
+    t =    29.45s     Wait for com.grahamdeno.overlap to idle
+    t =    32.39s Tear Down
+Test Case '-[OverlapUITests.AuditWalk testD_CalendarEmpty]' passed (32.961 seconds).
+Test Suite 'AuditWalk' passed at 2026-12-24 02:55:28.131.
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.961 (32.970) seconds
+Test Suite 'OverlapUITests.xctest' passed at 2026-12-24 02:55:28.132.
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.961 (32.980) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 02:55:28.133.
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.961 (32.986) seconds
+2026-12-24 02:55:28.534 xcodebuild[49328:127978] [MT] IDETestOperationsObserverDebug: 45.536 elapsed -- Testing started completed.
+2026-12-24 02:55:28.535 xcodebuild[49328:127978] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 02:55:28.535 xcodebuild[49328:127978] [MT] IDETestOperationsObserverDebug: 45.536 sec, +45.536 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-AuditWalk-2026.12.24_02-54-42-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

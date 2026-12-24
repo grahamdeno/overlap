@@ -1,0 +1,230 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Overlap.xcodeproj -scheme AuditWalk -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd "-only-testing:OverlapUITests/AuditWalk/testE_FromMeeting"
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-24 03:36:03.820501+0000 OverlapUITests-Runner[28828:84824] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 03:36:05.736.
+Test Suite 'OverlapUITests.xctest' started at 2026-12-24 03:36:05.736.
+Test Suite 'AuditWalk' started at 2026-12-24 03:36:05.737.
+Test Case '-[OverlapUITests.AuditWalk testE_FromMeeting]' started.
+    t =     0.00s Start Test at 2026-12-24 03:36:05.738
+    t =     0.09s Set Up
+    t =     0.09s Open com.grahamdeno.overlap
+    t =     0.09s     Launch com.grahamdeno.overlap
+2026-12-24 03:36:06.326 xcodebuild[28631:84022] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 03:36:06.326 xcodebuild[28631:84022] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[28828]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x105e70310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105f18398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     4.73s         Setting up automation session
+    t =     6.65s         Wait for com.grahamdeno.overlap to idle
+    t =    13.48s Waiting 5.0s for "Start from a meeting" Button to exist
+    t =    14.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Start from a meeting" Button`
+    t =    14.54s         Checking existence of `"Start from a meeting" Button`
+    t =    14.83s Find the "Start from a meeting" Button
+    t =    14.93s Tap "Start from a meeting" Button
+    t =    14.93s     Wait for com.grahamdeno.overlap to idle
+    t =    14.94s     Find the "Start from a meeting" Button
+    t =    14.97s     Check for interrupting elements affecting "Start from a meeting" Button
+    t =    15.12s     Synthesize event
+    t =    15.42s     Wait for com.grahamdeno.overlap to idle
+    t =    15.62s Waiting 5.0s for "Continue" Button to exist
+    t =    16.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    16.66s         Checking existence of `"Continue" Button`
+    t =    16.94s Find the "Continue" Button
+    t =    17.02s Tap "Continue" Button
+    t =    17.02s     Wait for com.grahamdeno.overlap to idle
+    t =    17.02s     Find the "Continue" Button
+    t =    17.10s     Check for interrupting elements affecting "Continue" Button
+    t =    17.14s     Synthesize event
+    t =    17.44s     Wait for com.grahamdeno.overlap to idle
+    t =    19.45s Waiting 5.0s for "Allow Full Access" Button to exist
+    t =    20.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow Full Access" Button`
+    t =    20.49s         Checking existence of `"Allow Full Access" Button`
+    t =    20.86s Find the "Allow Full Access" Button
+    t =    21.23s Tap "Allow Full Access" Button
+    t =    21.23s     Wait for com.apple.springboard to idle
+    t =    21.24s     Find the "Allow Full Access" Button
+    t =    21.28s     Check for interrupting elements affecting "Allow Full Access" Button
+    t =    21.34s     Synthesize event
+    t =    21.66s     Wait for com.apple.springboard to idle
+    t =    24.87s Waiting 5.0s for Button (First Match) to exist
+    t =    25.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    25.91s         Checking existence of `Button (First Match)`
+    t =    26.05s Find the Button (First Match)
+    t =    26.16s Tap "Platform Weekly Sync, Next: Thu, Dec 24 · 6 people" Button
+    t =    26.16s     Wait for com.grahamdeno.overlap to idle
+    t =    26.16s     Find the "Platform Weekly Sync, Next: Thu, Dec 24 · 6 people" Button
+    t =    26.25s     Check for interrupting elements affecting "Platform Weekly Sync, Next: Thu, Dec 24 · 6 people" Button
+    t =    26.31s     Synthesize event
+    t =    26.61s     Wait for com.grahamdeno.overlap to idle
+    t =    28.46s Waiting 5.0s for Button (First Match) to exist
+    t =    29.52s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    29.52s         Checking existence of `Button (First Match)`
+    t =    29.55s Find the Button (First Match)
+    t =    29.59s Tap "Add someone new" Button[0.50, 0.50]
+    t =    29.59s     Wait for com.grahamdeno.overlap to idle
+    t =    29.59s     Find the "Add someone new" Button
+    t =    29.70s     Check for interrupting elements affecting "Add someone new" Button
+    t =    29.79s     Synthesize event
+    t =    29.79s         Find the "Add someone new" Button
+    t =    29.84s         Find the "Add someone new" Button
+    t =    29.87s         Find the "Add someone new" Button
+    t =    30.18s     Wait for com.grahamdeno.overlap to idle
+    t =    32.12s Swipe up Target Application 'com.grahamdeno.overlap'
+    t =    32.12s     Wait for com.grahamdeno.overlap to idle
+    t =    32.12s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    32.19s     Check for interrupting elements affecting "Overlap" Application
+    t =    32.24s     Synthesize event
+    t =    32.67s     Wait for com.grahamdeno.overlap to idle
+    t =    35.09s Get number of matches for: Elements matching predicate '"Other" IN identifiers'
+    t =    35.93s Waiting 5.0s for "Other" Button to exist
+    t =    36.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Other" Button`
+    t =    36.99s         Checking existence of `"Other" Button`
+    t =    37.05s         Capturing element debug description
+    t =    37.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Other" Button`
+    t =    37.97s         Checking existence of `"Other" Button`
+    t =    38.03s         Capturing element debug description
+    t =    38.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Other" Button`
+    t =    38.95s         Checking existence of `"Other" Button`
+    t =    39.00s         Capturing element debug description
+    t =    39.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Other" Button`
+    t =    39.94s         Checking existence of `"Other" Button`
+    t =    39.99s         Capturing element debug description
+    t =    40.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Other" Button`
+    t =    40.94s         Checking existence of `"Other" Button`
+    t =    40.99s         Capturing element debug description
+    t =    40.99s     Checking existence of `"Other" Button`
+    t =    41.04s Collecting debug information to assist test failure triage
+    t =    41.04s     Requesting snapshot of accessibility hierarchy for app with pid 29560
+    t =    42.95s Waiting 5.0s for "Cancel" Button to exist
+    t =    44.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Cancel" Button`
+    t =    44.02s         Checking existence of `"Cancel" Button`
+    t =    44.27s         Capturing element debug description
+    t =    45.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Cancel" Button`
+    t =    45.02s         Checking existence of `"Cancel" Button`
+    t =    45.16s         Capturing element debug description
+    t =    45.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Cancel" Button`
+    t =    45.96s         Checking existence of `"Cancel" Button`
+    t =    46.12s         Capturing element debug description
+    t =    46.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Cancel" Button`
+    t =    46.96s         Checking existence of `"Cancel" Button`
+    t =    47.16s         Capturing element debug description
+    t =    47.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Cancel" Button`
+    t =    47.96s         Checking existence of `"Cancel" Button`
+    t =    48.10s         Capturing element debug description
+    t =    48.10s     Checking existence of `"Cancel" Button`
+    t =    48.24s Collecting debug information to assist test failure triage
+    t =    48.24s     Requesting snapshot of accessibility hierarchy for app with pid 29560
+    t =    49.33s Waiting 5.0s for "Done" Button to exist
+    t =    50.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    50.35s         Checking existence of `"Done" Button`
+    t =    50.60s         Capturing element debug description
+    t =    51.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    51.33s         Checking existence of `"Done" Button`
+    t =    51.50s         Capturing element debug description
+    t =    52.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    52.39s         Checking existence of `"Done" Button`
+    t =    52.54s         Capturing element debug description
+    t =    53.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    53.34s         Checking existence of `"Done" Button`
+    t =    53.46s         Capturing element debug description
+    t =    54.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    54.37s         Checking existence of `"Done" Button`
+    t =    54.59s         Capturing element debug description
+    t =    54.59s     Checking existence of `"Done" Button`
+    t =    54.78s Collecting debug information to assist test failure triage
+    t =    54.78s     Requesting snapshot of accessibility hierarchy for app with pid 29560
+    t =    63.68s Get all elements bound by index for: Descendants matching type Button
+    t =    63.76s Find the Button (Element at index 0)
+    t =    63.80s Find the Button (Element at index 1)
+    t =    63.84s Find the Button (Element at index 2)
+    t =    63.89s Find the Button (Element at index 3)
+    t =    63.95s Find the Button (Element at index 4)
+    t =    64.03s Find the Button (Element at index 5)
+    t =    64.09s Find the Button (Element at index 6)
+    t =    64.16s Find the Button (Element at index 7)
+    t =    64.22s Find the Button (Element at index 8)
+    t =    64.27s Find the Button (Element at index 9)
+    t =    64.37s Find the Button (Element at index 10)
+    t =    64.42s Find the Button (Element at index 11)
+    t =    64.47s Find the Button (Element at index 12)
+    t =    64.52s Find the Button (Element at index 13)
+    t =    64.57s Find the Button (Element at index 14)
+    t =    64.62s Find the Button (Element at index 15)
+    t =    64.68s Waiting 5.0s for Button (First Match) to exist
+    t =    65.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    65.72s         Checking existence of `Button (First Match)`
+    t =    65.91s         Capturing element debug description
+    t =    66.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    66.72s         Checking existence of `Button (First Match)`
+    t =    66.85s         Capturing element debug description
+    t =    67.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    67.68s         Checking existence of `Button (First Match)`
+    t =    67.80s         Capturing element debug description
+    t =    68.74s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    68.74s         Checking existence of `Button (First Match)`
+    t =    68.86s         Capturing element debug description
+    t =    69.69s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    69.69s         Checking existence of `Button (First Match)`
+    t =    69.93s         Capturing element debug description
+    t =    69.93s     Checking existence of `Button (First Match)`
+    t =    70.07s Collecting debug information to assist test failure triage
+    t =    70.07s     Requesting snapshot of accessibility hierarchy for app with pid 29560
+    t =    71.15s Waiting 5.0s for Button (First Match) to exist
+    t =    72.21s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    72.21s         Checking existence of `Button (First Match)`
+    t =    72.40s         Capturing element debug description
+    t =    73.22s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    73.22s         Checking existence of `Button (First Match)`
+    t =    73.38s         Capturing element debug description
+    t =    74.15s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    74.16s         Checking existence of `Button (First Match)`
+    t =    74.32s         Capturing element debug description
+    t =    75.16s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    75.16s         Checking existence of `Button (First Match)`
+    t =    75.27s         Capturing element debug description
+    t =    76.15s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    76.16s         Checking existence of `Button (First Match)`
+    t =    76.28s         Capturing element debug description
+    t =    76.28s     Checking existence of `Button (First Match)`
+    t =    76.41s Collecting debug information to assist test failure triage
+    t =    76.41s     Requesting snapshot of accessibility hierarchy for app with pid 29560
+    t =    78.36s Waiting 5.0s for "Done" Button to exist
+    t =    79.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    79.39s         Checking existence of `"Done" Button`
+    t =    79.58s         Capturing element debug description
+    t =    80.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    80.42s         Checking existence of `"Done" Button`
+    t =    80.62s         Capturing element debug description
+    t =    81.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    81.46s         Checking existence of `"Done" Button`
+    t =    81.59s         Capturing element debug description
+    t =    82.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    82.42s         Checking existence of `"Done" Button`
+    t =    82.56s         Capturing element debug description
+    t =    83.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    83.37s         Checking existence of `"Done" Button`
+    t =    83.51s         Capturing element debug description
+    t =    83.51s     Checking existence of `"Done" Button`
+    t =    83.63s Collecting debug information to assist test failure triage
+    t =    83.63s     Requesting snapshot of accessibility hierarchy for app with pid 29560
+    t =    85.61s Tear Down
+Test Case '-[OverlapUITests.AuditWalk testE_FromMeeting]' passed (87.673 seconds).
+Test Suite 'AuditWalk' passed at 2026-12-24 03:37:33.412.
+	 Executed 1 test, with 0 failures (0 unexpected) in 87.673 (87.675) seconds
+Test Suite 'OverlapUITests.xctest' passed at 2026-12-24 03:37:33.412.
+	 Executed 1 test, with 0 failures (0 unexpected) in 87.673 (87.676) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 03:37:33.413.
+	 Executed 1 test, with 0 failures (0 unexpected) in 87.673 (87.677) seconds
+2026-12-24 03:37:36.542 xcodebuild[28631:84022] [MT] IDETestOperationsObserverDebug: 109.387 elapsed -- Testing started completed.
+2026-12-24 03:37:36.542 xcodebuild[28631:84022] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 03:37:36.542 xcodebuild[28631:84022] [MT] IDETestOperationsObserverDebug: 109.387 sec, +109.387 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-AuditWalk-2026.12.24_03-35-44-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

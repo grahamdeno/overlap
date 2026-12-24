@@ -1,0 +1,56 @@
+A 1: shot first-screen
+A 2: shot add-person-empty
+A 3: shot alex-name
+A 4: shot alex-city
+A 5: shot alex-picked
+A 5: Save enabled: true
+A 6: shot one-person-right-after
+A 7: shot one-person-settled
+A 7: Visible buttons: Day: Wednesday, Dec 23 | Teams | Settings | Copy times |  | My team, 1 people | Alex R., London. United Kingdom, 5 hours ahead. 2:46 am Thu, night. | 2:46, am, Night · Thu
+A 8: shot teams-menu
+A 9: shot team-editor
+A 9: Save enabled: true
+A 9: Save enabled: true
+A 10: shot team-editor-three
+A 11: shot three-people
+A 12: shot ruler-dragged
+A 13: shot tapped-their-time
+A 14: shot set-in-their-zone
+A 15: shot tapped-their-name
+A 16: shot copied
+A 17: shot back-to-now
+A 18: shot settings
+A 19: shot settings-lower
+A 20: shot new-team-limit
+B 0: not hittable: city field
+C 1: shot why-calendar
+C 2: shot system-prompt
+C 2: Prompt buttons: Allow Full Access | Don’t Allow
+C 3: shot after-deny
+C 4: shot by-hand-after-deny
+D 1: shot no-meetings
+D 1: not hittable: Add someone new
+D 2: shot by-hand-from-empty
+E 1: shot pick-meeting
+E 2: shot who
+E 2: not hittable: Add n people
+E 3: shot zones
+E 4: shot zones-lower
+E 4: MISSING last Other
+E 5: shot zones-other
+E 5: MISSING Cancel
+E 5: MISSING Done with people unplaced
+E 6: shot clock-after-setup
+E 7: shot clock-settled
+E 7: Visible buttons: Day: Wednesday, Dec 23 | Teams | Settings | Start from a meeting | Add someone new | Copy times |  | My team, 0 people | Back | Add 5 people | Ana Ruiz | Dev Patel | Jonas Weber | Mei Tanaka | Priya Nair | Sam Kim
+E 7: MISSING need a time zone
+E 7: MISSING Set all
+E 8: shot set-all
+E 8: MISSING Done
+E 9: shot everyone-placed
+F 0: Save enabled: true
+F 1: shot same-zone-only
+F 2: shot teams-menu
+F 2: Save enabled: true
+F 3: shot no-shared-hours
+F 4: shot day-picker

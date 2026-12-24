@@ -1,0 +1,335 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Overlap.xcodeproj -scheme AuditWalk -destination id=B378EB7D-A666-4311-87E2-DA683E06B5BF -derivedDataPath build/dd "-only-testing:OverlapUITests/AuditWalk/testG_Core"
+
+2026-12-24 03:15:13.461772+0000 OverlapUITests-Runner[86719:223607] [Default] Running tests...
+2026-12-24 03:15:13.696992+0000 OverlapUITests-Runner[86719:224085] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-24 03:15:13.738879+0000 OverlapUITests-Runner[86719:224084] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 03:15:39.611.
+Test Suite 'OverlapUITests.xctest' started at 2026-12-24 03:15:39.613.
+Test Suite 'AuditWalk' started at 2026-12-24 03:15:39.613.
+Test Case '-[OverlapUITests.AuditWalk testG_Core]' started.
+    t =     0.00s Start Test at 2026-12-24 03:15:39.617
+    t =     0.66s Set Up
+    t =     0.67s Open com.grahamdeno.overlap
+    t =     0.67s     Launch com.grahamdeno.overlap
+    t =    29.66s         Setting up automation session
+    t =    38.49s         Wait for com.grahamdeno.overlap to idle
+    t =    51.10s Waiting 5.0s for "Add someone new" Button to exist
+    t =    52.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Add someone new" Button`
+    t =    52.13s         Checking existence of `"Add someone new" Button`
+    t =    52.47s Find the "Add someone new" Button
+    t =    52.88s Tap "Add someone new" Button
+    t =    52.88s     Wait for com.grahamdeno.overlap to idle
+    t =    52.89s     Find the "Add someone new" Button
+    t =    52.99s     Check for interrupting elements affecting "Add someone new" Button
+    t =    53.10s     Synthesize event
+    t =    53.54s     Wait for com.grahamdeno.overlap to idle
+    t =    56.03s Waiting 5.0s for "Name" TextField to exist
+    t =    57.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Name" TextField`
+    t =    57.06s         Checking existence of `"Name" TextField`
+    t =    57.68s Find the "Name" TextField
+    t =    58.37s Tap "Name" TextField
+    t =    58.37s     Wait for com.grahamdeno.overlap to idle
+    t =    58.38s     Find the "Name" TextField
+    t =    58.96s     Check for interrupting elements affecting "Name" TextField
+    t =    59.23s     Synthesize event
+    t =    59.58s     Wait for com.grahamdeno.overlap to idle
+    t =    64.92s Type 'Alex Reed' into "Name" TextField
+    t =    64.92s     Wait for com.grahamdeno.overlap to idle
+    t =    64.96s     Find the "Name" TextField
+    t =    69.57s     Check for interrupting elements affecting "Name" TextField
+    t =    70.06s     Synthesize event
+    t =    70.44s     Wait for com.grahamdeno.overlap to idle
+    t =    72.12s Waiting 2.0s for "City or zone, like Stuttgart or CET" TextField to exist
+    t =    73.13s     Checking `Expect predicate `existsNoRetry == 1` for object "City or zone, like Stuttgart or CET" TextField`
+    t =    73.13s         Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    74.22s     Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    75.06s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    75.91s Swipe up Target Application 'com.grahamdeno.overlap'
+    t =    75.91s     Wait for com.grahamdeno.overlap to idle
+    t =    75.92s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    76.25s     Check for interrupting elements affecting "Overlap" Application
+    t =    76.60s     Synthesize event
+    t =    77.15s     Wait for com.grahamdeno.overlap to idle
+    t =    77.16s Waiting 5.0s for "City or zone, like Stuttgart or CET" TextField to exist
+    t =    78.20s     Checking `Expect predicate `existsNoRetry == 1` for object "City or zone, like Stuttgart or CET" TextField`
+    t =    78.20s         Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    79.37s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    80.32s Tap "City or zone, like Stuttgart or CET" TextField[0.50, 0.50]
+    t =    80.32s     Wait for com.grahamdeno.overlap to idle
+    t =    80.34s     Find the "City or zone, like Stuttgart or CET" TextField
+    t =    81.23s     Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =    81.54s     Synthesize event
+    t =    81.56s         Find the "City or zone, like Stuttgart or CET" TextField
+    t =    82.26s         Find the "City or zone, like Stuttgart or CET" TextField
+    t =    83.01s         Find the "City or zone, like Stuttgart or CET" TextField
+    t =    84.32s     Wait for com.grahamdeno.overlap to idle
+    t =    84.33s Type 'London' into "City or zone, like Stuttgart or CET" TextField
+    t =    84.33s     Wait for com.grahamdeno.overlap to idle
+    t =    84.34s     Find the "City or zone, like Stuttgart or CET" TextField
+    t =    85.23s     Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =    85.53s     Synthesize event
+    t =    85.55s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    86.57s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =    92.05s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =    92.85s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =    93.62s         Find: Descendants matching type TextField
+    t =    93.62s         Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+    t =    93.64s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =    94.36s         Find: Descendants matching type TextField
+    t =    94.38s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =    95.25s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =    97.41s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =    98.19s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =    98.91s         Find: Descendants matching type TextField
+    t =    98.92s         Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+    t =    98.93s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =    99.73s         Find: Descendants matching type TextField
+    t =    99.75s         Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   100.56s         Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: TextField, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET'
+Element debug description:
+Attributes: TextField, 0x104770000, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Element subtree:
+ →TextField, 0x104770000, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Path to element:
+ →Application, 0x105249c30, pid: 87995, label: 'Overlap'
+  ↳Window (Main), 0x1052403c0, {{0.0, 0.0}, {375.0, 667.0}}
+   ↳Other, 0x1052537f0, {{0.0, 0.0}, {375.0, 667.0}}
+    ↳Other, 0x105253ee0, {{0.0, 30.0}, {375.0, 637.0}}
+     ↳Other, 0x105254240, {{0.0, 30.0}, {375.0, 637.0}}
+      ↳Other, 0x105254590, {{0.0, 30.0}, {375.0, 637.0}}
+       ↳Other, 0x105254910, {{0.0, 30.0}, {375.0, 637.0}}
+        ↳Other, 0x105254c90, {{0.0, 30.0}, {375.0, 637.0}}
+         ↳Other, 0x105254fe0, {{0.0, 30.0}, {375.0, 637.0}}
+          ↳Other, 0x105256eb0, {{0.0, 30.0}, {375.0, 637.0}}
+           ↳Other, 0x105257230, {{0.0, 30.0}, {375.0, 637.0}}
+            ↳Other, 0x1052575c0, {{0.0, 30.0}, {375.0, 637.0}}
+             ↳Other, 0x105257960, {{0.0, 30.0}, {375.0, 637.0}}
+              ↳CollectionView, 0x105257ce0, {{0.0, 30.0}, {375.0, 637.0}}
+               ↳Cell, 0x105264fe0, {{16.0, 572.0}, {343.0, 52.0}}
+                ↳Other, 0x105265a20, {{16.0, 572.0}, {343.0, 52.0}}
+                 ↳Other, 0x10476fdc0, {{16.0, 572.0}, {343.0, 52.0}}
+                  ↳Other, 0x10476fee0, {{16.0, 572.0}, {343.0, 52.0}}
+                   ↳TextField, 0x104770000, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Query chain:
+ →Find: Target Application 'com.grahamdeno.overlap'
+  Output: {
+    Application, 0x10527b620, pid: 87995, label: 'Overlap'
+  }
+  ↪︎Find: Descendants matching type TextField
+    Output: {
+      TextField, 0x10517f000, {{32.0, 338.5}, {311.0, 22.0}}, placeholderValue: 'Name', value: Alex Reedv, Keyboard Focused
+      TextField, 0x10517ffc0, {{32.0, 448.5}, {311.0, 22.0}}, placeholderValue: 'Nickname', value: Nickname
+      TextField, 0x105181640, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+    }
+    ↪︎Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+      Output: {
+        TextField, 0x10507b060, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+      }
+      ↪︎Find: First Match
+        Output: {
+          TextField, 0x10506b8e0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+        }
+
+    t =   100.58s     Wait for com.grahamdeno.overlap to idle
+    t =   101.59s     Retrying `Type 'London' into "City or zone, like Stuttgart or CET" TextField` (attempt #2)
+    t =   101.59s         Wait for com.grahamdeno.overlap to idle
+    t =   101.61s         Find the "City or zone, like Stuttgart or CET" TextField
+    t =   102.64s         Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =   105.02s         Synthesize event
+    t =   105.03s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   106.05s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   107.02s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   107.67s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   108.45s             Find: Descendants matching type TextField
+    t =   108.45s             Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+    t =   108.48s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   109.22s             Find: Descendants matching type TextField
+    t =   109.24s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   110.13s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   111.19s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   111.96s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   112.58s             Find: Descendants matching type TextField
+    t =   112.59s             Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+    t =   112.60s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   113.38s             Find: Descendants matching type TextField
+    t =   113.40s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   114.19s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: TextField, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET'
+Element debug description:
+Attributes: TextField, 0x1050782d0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Element subtree:
+ →TextField, 0x1050782d0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Path to element:
+ →Application, 0x10472fe10, pid: 87995, label: 'Overlap'
+  ↳Window (Main), 0x1047a87c0, {{0.0, 0.0}, {375.0, 667.0}}
+   ↳Other, 0x1047ac470, {{0.0, 0.0}, {375.0, 667.0}}
+    ↳Other, 0x1047ac6b0, {{0.0, 30.0}, {375.0, 637.0}}
+     ↳Other, 0x1047ac7d0, {{0.0, 30.0}, {375.0, 637.0}}
+      ↳Other, 0x1047ac8f0, {{0.0, 30.0}, {375.0, 637.0}}
+       ↳Other, 0x1047aca10, {{0.0, 30.0}, {375.0, 637.0}}
+        ↳Other, 0x1047acb30, {{0.0, 30.0}, {375.0, 637.0}}
+         ↳Other, 0x1047acc50, {{0.0, 30.0}, {375.0, 637.0}}
+          ↳Other, 0x1047ad670, {{0.0, 30.0}, {375.0, 637.0}}
+           ↳Other, 0x1047ad790, {{0.0, 30.0}, {375.0, 637.0}}
+            ↳Other, 0x1047ad8b0, {{0.0, 30.0}, {375.0, 637.0}}
+             ↳Other, 0x1047ad9d0, {{0.0, 30.0}, {375.0, 637.0}}
+              ↳CollectionView, 0x1047adaf0, {{0.0, 30.0}, {375.0, 637.0}}
+               ↳Cell, 0x105077c10, {{16.0, 572.0}, {343.0, 52.0}}
+                ↳Other, 0x105077f70, {{16.0, 572.0}, {343.0, 52.0}}
+                 ↳Other, 0x105078090, {{16.0, 572.0}, {343.0, 52.0}}
+                  ↳Other, 0x1050781b0, {{16.0, 572.0}, {343.0, 52.0}}
+                   ↳TextField, 0x1050782d0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Query chain:
+ →Find: Target Application 'com.grahamdeno.overlap'
+  Output: {
+    Application, 0x105189840, pid: 87995, label: 'Overlap'
+  }
+  ↪︎Find: Descendants matching type TextField
+    Output: {
+      TextField, 0x1047c9170, {{32.0, 338.5}, {311.0, 22.0}}, placeholderValue: 'Name', value: Alex Reedv, Keyboard Focused
+      TextField, 0x1047ca130, {{32.0, 448.5}, {311.0, 22.0}}, placeholderValue: 'Nickname', value: Nickname
+      TextField, 0x1047cb7b0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+    }
+    ↪︎Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+      Output: {
+        TextField, 0x104775ca0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+      }
+      ↪︎Find: First Match
+        Output: {
+          TextField, 0x105180bb0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+        }
+
+    t =   114.21s         Wait for com.grahamdeno.overlap to idle
+    t =   115.22s     Retrying `Type 'London' into "City or zone, like Stuttgart or CET" TextField` (attempt #3)
+    t =   115.23s         Wait for com.grahamdeno.overlap to idle
+    t =   115.24s         Find the "City or zone, like Stuttgart or CET" TextField
+    t =   116.25s         Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =   116.63s         Synthesize event
+    t =   116.64s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   117.78s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   118.81s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   119.44s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   120.12s             Find: Descendants matching type TextField
+    t =   120.13s             Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+    t =   120.15s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   120.77s             Find: Descendants matching type TextField
+    t =   120.79s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   121.62s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   122.90s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   123.59s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   124.32s             Find: Descendants matching type TextField
+    t =   124.32s             Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+    t =   124.34s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   125.01s             Find: Descendants matching type TextField
+    t =   125.05s             Requesting snapshot of accessibility hierarchy for app with pid 87995
+    t =   125.92s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: TextField, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET'
+Element debug description:
+Attributes: TextField, 0x1047b3d10, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Element subtree:
+ →TextField, 0x1047b3d10, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Path to element:
+ →Application, 0x1047ab010, pid: 87995, label: 'Overlap'
+  ↳Window (Main), 0x1047ab130, {{0.0, 0.0}, {375.0, 667.0}}
+   ↳Other, 0x1047add70, {{0.0, 0.0}, {375.0, 667.0}}
+    ↳Other, 0x1047adfb0, {{0.0, 30.0}, {375.0, 637.0}}
+     ↳Other, 0x1047ae0d0, {{0.0, 30.0}, {375.0, 637.0}}
+      ↳Other, 0x1047ae1f0, {{0.0, 30.0}, {375.0, 637.0}}
+       ↳Other, 0x1047ae310, {{0.0, 30.0}, {375.0, 637.0}}
+        ↳Other, 0x1047ae430, {{0.0, 30.0}, {375.0, 637.0}}
+         ↳Other, 0x1047ae550, {{0.0, 30.0}, {375.0, 637.0}}
+          ↳Other, 0x1047aef70, {{0.0, 30.0}, {375.0, 637.0}}
+           ↳Other, 0x1047af090, {{0.0, 30.0}, {375.0, 637.0}}
+            ↳Other, 0x1047af1b0, {{0.0, 30.0}, {375.0, 637.0}}
+             ↳Other, 0x1047af2d0, {{0.0, 30.0}, {375.0, 637.0}}
+              ↳CollectionView, 0x1047af3f0, {{0.0, 30.0}, {375.0, 637.0}}
+               ↳Cell, 0x1047b3650, {{16.0, 572.0}, {343.0, 52.0}}
+                ↳Other, 0x1047b39b0, {{16.0, 572.0}, {343.0, 52.0}}
+                 ↳Other, 0x1047b3ad0, {{16.0, 572.0}, {343.0, 52.0}}
+                  ↳Other, 0x1047b3bf0, {{16.0, 572.0}, {343.0, 52.0}}
+                   ↳TextField, 0x1047b3d10, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Query chain:
+ →Find: Target Application 'com.grahamdeno.overlap'
+  Output: {
+    Application, 0x1052ed1a0, pid: 87995, label: 'Overlap'
+  }
+  ↪︎Find: Descendants matching type TextField
+    Output: {
+      TextField, 0x105189f00, {{32.0, 338.5}, {311.0, 22.0}}, placeholderValue: 'Name', value: Alex Reedv, Keyboard Focused
+      TextField, 0x105087f50, {{32.0, 448.5}, {311.0, 22.0}}, placeholderValue: 'Nickname', value: Nickname
+      TextField, 0x1050895d0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+    }
+    ↪︎Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+      Output: {
+        TextField, 0x105185e90, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+      }
+      ↪︎Find: First Match
+        Output: {
+          TextField, 0x1051798a0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+        }
+
+    t =   125.93s         Wait for com.grahamdeno.overlap to idle
+    t =   125.95s     Requesting snapshot of accessibility hierarchy for app with pid 87995
+/Users/runner/work/overlap/overlap/audit/UITests/AuditWalk.swift:53: error: -[OverlapUITests.AuditWalk testG_Core] : Failed to synthesize event: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: TextField, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET'
+Element debug description:
+Attributes: TextField, 0x1047b3d10, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Element subtree:
+ →TextField, 0x1047b3d10, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Path to element:
+ →Application, 0x1047ab010, pid: 87995, label: 'Overlap'
+  ↳Window (Main), 0x1047ab130, {{0.0, 0.0}, {375.0, 667.0}}
+   ↳Other, 0x1047add70, {{0.0, 0.0}, {375.0, 667.0}}
+    ↳Other, 0x1047adfb0, {{0.0, 30.0}, {375.0, 637.0}}
+     ↳Other, 0x1047ae0d0, {{0.0, 30.0}, {375.0, 637.0}}
+      ↳Other, 0x1047ae1f0, {{0.0, 30.0}, {375.0, 637.0}}
+       ↳Other, 0x1047ae310, {{0.0, 30.0}, {375.0, 637.0}}
+        ↳Other, 0x1047ae430, {{0.0, 30.0}, {375.0, 637.0}}
+         ↳Other, 0x1047ae550, {{0.0, 30.0}, {375.0, 637.0}}
+          ↳Other, 0x1047aef70, {{0.0, 30.0}, {375.0, 637.0}}
+           ↳Other, 0x1047af090, {{0.0, 30.0}, {375.0, 637.0}}
+            ↳Other, 0x1047af1b0, {{0.0, 30.0}, {375.0, 637.0}}
+             ↳Other, 0x1047af2d0, {{0.0, 30.0}, {375.0, 637.0}}
+              ↳CollectionView, 0x1047af3f0, {{0.0, 30.0}, {375.0, 637.0}}
+               ↳Cell, 0x1047b3650, {{16.0, 572.0}, {343.0, 52.0}}
+                ↳Other, 0x1047b39b0, {{16.0, 572.0}, {343.0, 52.0}}
+                 ↳Other, 0x1047b3ad0, {{16.0, 572.0}, {343.0, 52.0}}
+                  ↳Other, 0x1047b3bf0, {{16.0, 572.0}, {343.0, 52.0}}
+                   ↳TextField, 0x1047b3d10, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+Query chain:
+ →Find: Target Application 'com.grahamdeno.overlap'
+  Output: {
+    Application, 0x1052ed1a0, pid: 87995, label: 'Overlap'
+  }
+  ↪︎Find: Descendants matching type TextField
+    Output: {
+      TextField, 0x105189f00, {{32.0, 338.5}, {311.0, 22.0}}, placeholderValue: 'Name', value: Alex Reedv, Keyboard Focused
+      TextField, 0x105087f50, {{32.0, 448.5}, {311.0, 22.0}}, placeholderValue: 'Nickname', value: Nickname
+      TextField, 0x1050895d0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+    }
+    ↪︎Find: Elements matching predicate '"City or zone, like Stuttgart or CET" IN identifiers'
+      Output: {
+        TextField, 0x105185e90, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+      }
+      ↪︎Find: First Match
+        Output: {
+          TextField, 0x1051798a0, {{32.0, 587.0}, {311.0, 22.0}}, placeholderValue: 'City or zone, like Stuttgart or CET', value: City or zone, like...
+        }
+
+    t =   135.43s Tear Down
+Test Case '-[OverlapUITests.AuditWalk testG_Core]' failed (136.065 seconds).
+Test Suite 'AuditWalk' failed at 2026-12-24 03:17:55.682.
+	 Executed 1 test, with 1 failure (0 unexpected) in 136.065 (136.069) seconds
+Test Suite 'OverlapUITests.xctest' failed at 2026-12-24 03:17:55.684.
+	 Executed 1 test, with 1 failure (0 unexpected) in 136.065 (136.071) seconds
+Test Suite 'Selected tests' failed at 2026-12-24 03:17:55.685.
+	 Executed 1 test, with 1 failure (0 unexpected) in 136.065 (136.074) seconds
+2026-12-24 03:19:46.013 xcodebuild[82828:213839] [MT] IDETestOperationsObserverDebug: 338.046 elapsed -- Testing started completed.
+2026-12-24 03:19:46.014 xcodebuild[82828:213839] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 03:19:46.014 xcodebuild[82828:213839] [MT] IDETestOperationsObserverDebug: 338.047 sec, +338.047 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-AuditWalk-2026.12.24_03-13-55-+0000.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started

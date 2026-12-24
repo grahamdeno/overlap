@@ -1,0 +1,3 @@
+G 1: shot first-screen
+G 2: shot alex-name
+G 2: not hittable: city field

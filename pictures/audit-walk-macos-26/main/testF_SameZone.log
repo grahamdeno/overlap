@@ -1,0 +1,225 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Overlap.xcodeproj -scheme AuditWalk -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd "-only-testing:OverlapUITests/AuditWalk/testF_SameZone"
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-24 03:38:05.071994+0000 OverlapUITests-Runner[36496:103961] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 03:38:07.047.
+2026-12-24 03:38:07.612 xcodebuild[35652:101775] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 03:38:07.612 xcodebuild[35652:101775] [MT] IDELaunchParametersSnapshot: no debugger version
+Test Suite 'OverlapUITests.xctest' started at 2026-12-24 03:38:07.048.
+Test Suite 'AuditWalk' started at 2026-12-24 03:38:07.048.
+Test Case '-[OverlapUITests.AuditWalk testF_SameZone]' started.
+    t =     0.00s Start Test at 2026-12-24 03:38:07.049
+    t =     0.09s Set Up
+    t =     0.09s Open com.grahamdeno.overlap
+    t =     0.09s     Launch com.grahamdeno.overlap
+objc[36496]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10887c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x108608398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     6.40s         Setting up automation session
+    t =     9.06s         Wait for com.grahamdeno.overlap to idle
+    t =    15.42s Waiting 5.0s for "Add someone new" Button to exist
+    t =    16.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Add someone new" Button`
+    t =    16.44s         Checking existence of `"Add someone new" Button`
+    t =    17.00s Find the "Add someone new" Button
+    t =    17.06s Tap "Add someone new" Button
+    t =    17.06s     Wait for com.grahamdeno.overlap to idle
+    t =    17.06s     Find the "Add someone new" Button
+    t =    17.09s     Check for interrupting elements affecting "Add someone new" Button
+    t =    17.15s     Synthesize event
+    t =    17.59s     Wait for com.grahamdeno.overlap to idle
+    t =    19.68s Waiting 5.0s for "Name" TextField to exist
+    t =    20.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Name" TextField`
+    t =    20.74s         Checking existence of `"Name" TextField`
+    t =    21.01s Find the "Name" TextField
+    t =    21.16s Tap "Name" TextField
+    t =    21.16s     Wait for com.grahamdeno.overlap to idle
+    t =    21.16s     Find the "Name" TextField
+    t =    21.35s     Check for interrupting elements affecting "Name" TextField
+    t =    21.49s     Synthesize event
+    t =    21.80s     Wait for com.grahamdeno.overlap to idle
+    t =    22.72s Type 'Chris Hall' into "Name" TextField
+    t =    22.72s     Wait for com.grahamdeno.overlap to idle
+    t =    23.08s     Find the "Name" TextField
+    t =    23.45s     Check for interrupting elements affecting "Name" TextField
+    t =    23.55s     Synthesize event
+    t =    23.92s     Wait for com.grahamdeno.overlap to idle
+    t =    23.93s Waiting 2.0s for "City or zone, like Stuttgart or CET" TextField to exist
+    t =    24.97s     Checking `Expect predicate `existsNoRetry == 1` for object "City or zone, like Stuttgart or CET" TextField`
+    t =    24.97s         Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    25.23s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    25.50s Swipe up Target Application 'com.grahamdeno.overlap'
+    t =    25.50s     Wait for com.grahamdeno.overlap to idle
+    t =    25.51s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    25.57s     Check for interrupting elements affecting "Overlap" Application
+    t =    25.65s     Synthesize event
+    t =    26.14s     Wait for com.grahamdeno.overlap to idle
+    t =    27.40s Waiting 5.0s for "City or zone, like Stuttgart or CET" TextField to exist
+    t =    28.45s     Checking `Expect predicate `existsNoRetry == 1` for object "City or zone, like Stuttgart or CET" TextField`
+    t =    28.45s         Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    28.67s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    28.88s Tap "City or zone, like Stuttgart or CET" TextField
+    t =    28.88s     Wait for com.grahamdeno.overlap to idle
+    t =    28.88s     Find the "City or zone, like Stuttgart or CET" TextField
+    t =    29.07s     Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =    29.14s     Synthesize event
+    t =    29.43s     Wait for com.grahamdeno.overlap to idle
+    t =    29.57s Type 'Boston' into "City or zone, like Stuttgart or CET" TextField
+    t =    29.57s     Wait for com.grahamdeno.overlap to idle
+    t =    29.60s     Find the "City or zone, like Stuttgart or CET" TextField
+    t =    29.83s     Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =    29.91s     Synthesize event
+    t =    30.22s     Wait for com.grahamdeno.overlap to idle
+    t =    30.24s Waiting 5.0s for Button (First Match) to exist
+    t =    31.29s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    31.30s         Checking existence of `Button (First Match)`
+    t =    31.48s Find the Button (First Match)
+    t =    31.68s Tap "Boston, Same time" Button
+    t =    31.68s     Wait for com.grahamdeno.overlap to idle
+    t =    31.68s     Find the "Boston, Same time" Button
+    t =    31.95s     Check for interrupting elements affecting "Boston, Same time" Button
+    t =    32.02s     Synthesize event
+    t =    32.33s     Wait for com.grahamdeno.overlap to idle
+    t =    32.62s Find the "Save" Button
+    t =    32.84s Waiting 5.0s for "Save" Button to exist
+    t =    33.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    33.89s         Checking existence of `"Save" Button`
+    t =    34.05s Find the "Save" Button
+    t =    34.22s Tap "Save" Button
+    t =    34.22s     Wait for com.grahamdeno.overlap to idle
+    t =    34.22s     Find the "Save" Button
+    t =    34.36s     Check for interrupting elements affecting "Save" Button
+    t =    34.43s     Synthesize event
+    t =    34.81s     Wait for com.grahamdeno.overlap to idle
+    t =    43.81s Waiting 5.0s for "Teams" Button to exist
+    t =    44.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Teams" Button`
+    t =    44.87s         Checking existence of `"Teams" Button`
+    t =    44.90s Find the "Teams" Button
+    t =    44.93s Tap "Teams" Button
+    t =    44.93s     Wait for com.grahamdeno.overlap to idle
+    t =    44.93s     Find the "Teams" Button
+    t =    44.95s     Check for interrupting elements affecting "Teams" Button
+    t =    44.98s     Synthesize event
+    t =    45.28s     Wait for com.grahamdeno.overlap to idle
+    t =    47.30s Waiting 5.0s for "Edit My team" Button to exist
+    t =    48.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit My team" Button`
+    t =    48.36s         Checking existence of `"Edit My team" Button`
+    t =    48.44s Find the "Edit My team" Button
+    t =    48.53s Tap "pencil" Button
+    t =    48.53s     Wait for com.grahamdeno.overlap to idle
+    t =    48.53s     Find the "pencil" Button
+    t =    48.61s     Check for interrupting elements affecting "pencil" Button
+    t =    48.66s     Synthesize event
+    t =    49.05s     Wait for com.grahamdeno.overlap to idle
+    t =    51.81s Waiting 5.0s for "Add someone new" Button to exist
+    t =    52.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Add someone new" Button`
+    t =    52.83s         Checking existence of `"Add someone new" Button`
+    t =    53.13s Find the "Add someone new" Button
+    t =    53.34s Tap "Add someone new" Button
+    t =    53.34s     Wait for com.grahamdeno.overlap to idle
+    t =    53.34s     Find the "Add someone new" Button
+    t =    53.45s     Check for interrupting elements affecting "Add someone new" Button
+    t =    53.50s     Synthesize event
+    t =    53.80s     Wait for com.grahamdeno.overlap to idle
+    t =    53.87s Waiting 5.0s for "Name" TextField to exist
+    t =    54.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Name" TextField`
+    t =    54.90s         Checking existence of `"Name" TextField`
+    t =    55.12s Find the "Name" TextField
+    t =    55.42s Tap "Name" TextField
+    t =    55.42s     Wait for com.grahamdeno.overlap to idle
+    t =    55.43s     Find the "Name" TextField
+    t =    55.67s     Check for interrupting elements affecting "Name" TextField
+    t =    55.78s     Synthesize event
+    t =    56.17s     Wait for com.grahamdeno.overlap to idle
+    t =    56.43s Type 'Yuki Sato' into "Name" TextField
+    t =    56.43s     Wait for com.grahamdeno.overlap to idle
+    t =    56.45s     Find the "Name" TextField
+    t =    57.08s     Check for interrupting elements affecting "Name" TextField
+    t =    57.20s     Synthesize event
+    t =    57.56s     Wait for com.grahamdeno.overlap to idle
+    t =    57.57s Waiting 2.0s for "City or zone, like Stuttgart or CET" TextField to exist
+    t =    58.61s     Checking `Expect predicate `existsNoRetry == 1` for object "City or zone, like Stuttgart or CET" TextField`
+    t =    58.61s         Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    59.02s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    59.44s Swipe up Target Application 'com.grahamdeno.overlap'
+    t =    59.44s     Wait for com.grahamdeno.overlap to idle
+    t =    59.45s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    59.56s     Check for interrupting elements affecting "Overlap" Application
+    t =    59.67s     Synthesize event
+    t =    60.18s     Wait for com.grahamdeno.overlap to idle
+    t =    61.44s Waiting 5.0s for "City or zone, like Stuttgart or CET" TextField to exist
+    t =    62.49s     Checking `Expect predicate `existsNoRetry == 1` for object "City or zone, like Stuttgart or CET" TextField`
+    t =    62.50s         Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    62.92s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    63.32s Tap "City or zone, like Stuttgart or CET" TextField
+    t =    63.32s     Wait for com.grahamdeno.overlap to idle
+    t =    63.33s     Find the "City or zone, like Stuttgart or CET" TextField
+    t =    63.90s     Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =    64.02s     Synthesize event
+    t =    64.35s     Wait for com.grahamdeno.overlap to idle
+    t =    64.39s Type 'Tokyo' into "City or zone, like Stuttgart or CET" TextField
+    t =    64.39s     Wait for com.grahamdeno.overlap to idle
+    t =    64.41s     Find the "City or zone, like Stuttgart or CET" TextField
+    t =    64.79s     Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =    64.91s     Synthesize event
+    t =    65.20s     Wait for com.grahamdeno.overlap to idle
+    t =    65.20s Waiting 5.0s for Button (First Match) to exist
+    t =    66.21s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    66.21s         Checking existence of `Button (First Match)`
+    t =    66.49s Find the Button (First Match)
+    t =    66.76s Tap "Tokyo, +14h" Button
+    t =    66.76s     Wait for com.grahamdeno.overlap to idle
+    t =    66.77s     Find the "Tokyo, +14h" Button
+    t =    67.06s     Check for interrupting elements affecting "Tokyo, +14h" Button
+    t =    67.17s     Synthesize event
+    t =    67.48s     Wait for com.grahamdeno.overlap to idle
+    t =    67.74s Find the "Save" Button
+    t =    68.04s Waiting 5.0s for "Save" Button to exist
+    t =    69.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    69.10s         Checking existence of `"Save" Button`
+    t =    69.26s Find the "Save" Button
+    t =    69.44s Tap "Save" Button
+    t =    69.44s     Wait for com.grahamdeno.overlap to idle
+    t =    69.45s     Find the "Save" Button
+    t =    69.58s     Check for interrupting elements affecting "Save" Button
+    t =    69.68s     Synthesize event
+    t =    69.99s     Wait for com.grahamdeno.overlap to idle
+    t =    71.94s Waiting 5.0s for "Done" Button to exist
+    t =    73.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    73.02s         Checking existence of `"Done" Button`
+    t =    73.10s Find the "Done" Button
+    t =    73.20s Tap "Done" Button
+    t =    73.20s     Wait for com.grahamdeno.overlap to idle
+    t =    73.20s     Find the "Done" Button
+    t =    73.27s     Check for interrupting elements affecting "Done" Button
+    t =    73.34s     Synthesize event
+    t =    73.64s     Wait for com.grahamdeno.overlap to idle
+    t =    76.26s Waiting 5.0s for Button (First Match) to exist
+    t =    77.31s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    77.31s         Checking existence of `Button (First Match)`
+    t =    77.32s Find the Button (First Match)
+    t =    77.35s Tap "Day: Wednesday, Dec 23" Button
+    t =    77.35s     Wait for com.grahamdeno.overlap to idle
+    t =    77.35s     Find the "Day: Wednesday, Dec 23" Button
+    t =    77.37s     Check for interrupting elements affecting "Day: Wednesday, Dec 23" Button
+    t =    77.39s     Synthesize event
+    t =    77.68s     Wait for com.grahamdeno.overlap to idle
+    t =    79.78s Tear Down
+Test Case '-[OverlapUITests.AuditWalk testF_SameZone]' passed (80.150 seconds).
+Test Suite 'AuditWalk' passed at 2026-12-24 03:39:27.200.
+	 Executed 1 test, with 0 failures (0 unexpected) in 80.150 (80.152) seconds
+Test Suite 'OverlapUITests.xctest' passed at 2026-12-24 03:39:27.201.
+	 Executed 1 test, with 0 failures (0 unexpected) in 80.150 (80.153) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 03:39:27.201.
+	 Executed 1 test, with 0 failures (0 unexpected) in 80.150 (80.154) seconds
+2026-12-24 03:39:28.612 xcodebuild[35652:101775] [MT] IDETestOperationsObserverDebug: 96.277 elapsed -- Testing started completed.
+2026-12-24 03:39:28.612 xcodebuild[35652:101775] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 03:39:28.612 xcodebuild[35652:101775] [MT] IDETestOperationsObserverDebug: 96.277 sec, +96.277 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-AuditWalk-2026.12.24_03-37-49-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
