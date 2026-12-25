@@ -246,4 +246,21 @@ final class AuditWalk: XCTestCase {
         shot("after-save")
         note("Rows: " + app.buttons.allElementsBoundByIndex.map(\.label).joined(separator: " | "))
     }
+
+    /// Can a person reach the buttons on the first screen and the two calendar steps at this text size?
+    func testI_LargeTextStart() {
+        start("I")
+        func reach(_ label: String) {
+            let b = button(label), w = app.windows.firstMatch.frame
+            note("\(label): exists \(b.exists), hittable \(b.exists && b.isHittable), frame \(b.exists ? "\(b.frame)" : "-"), window \(w)")
+        }
+        shot("first-screen"); reach("Start from a meeting"); reach("Add someone new")
+        app.swipeUp(); shot("first-screen-swiped"); reach("Start from a meeting"); reach("Add someone new")
+        app.swipeDown()
+        tap(button("Start from a meeting"), "Start from a meeting"); sleep(1)
+        shot("why-calendar"); reach("Continue"); reach("Add people yourself")
+        tap(button("Continue"), "Continue"); sleep(3)
+        tap(springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch, "Don't Allow"); sleep(2)
+        shot("calendar-off"); reach("Open Settings"); reach("Add people yourself")
+    }
 }
