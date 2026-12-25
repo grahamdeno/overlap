@@ -1,0 +1,14 @@
+I 1: shot first-screen
+I 1: Start from a meeting: exists true, hittable true, frame (36.0, 338.0, 330.0, 64.0), window (0.0, 0.0, 402.0, 874.0)
+I 1: Add someone new: exists true, hittable true, frame (36.0, 414.0, 330.0, 44.0), window (0.0, 0.0, 402.0, 874.0)
+I 2: shot first-screen-swiped
+I 2: Start from a meeting: exists true, hittable true, frame (36.0, 338.0, 330.0, 64.0), window (0.0, 0.0, 402.0, 874.0)
+I 2: Add someone new: exists true, hittable true, frame (36.0, 414.0, 330.0, 44.0), window (0.0, 0.0, 402.0, 874.0)
+I 3: shot why-calendar
+I 3: Continue: exists true, hittable false, frame (24.0, 1190.3333333333333, 354.0, 64.0), window (0.0, 0.0, 402.0, 874.0)
+I 3: Add people yourself: exists true, hittable false, frame (24.0, 1268.3333333333333, 354.0, 55.66666666666674), window (0.0, 0.0, 402.0, 874.0)
+I 3: not hittable: Continue
+I 3: MISSING Don't Allow
+I 4: shot calendar-off
+I 4: Open Settings: exists false, hittable false, frame -, window (0.0, 0.0, 402.0, 874.0)
+I 4: Add people yourself: exists true, hittable false, frame (24.0, 1268.3333333333333, 354.0, 55.66666666666674), window (0.0, 0.0, 402.0, 874.0)

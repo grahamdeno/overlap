@@ -1,0 +1,43 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Overlap.xcodeproj -scheme AuditWalk -destination id=B97653AA-1D6D-4716-9870-EF44F4BB768B -derivedDataPath build/dd "-only-testing:OverlapUITests/AuditWalk/testI_LargeTextStart"
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:B97653AA-1D6D-4716-9870-EF44F4BB768B, OS:26.5, name:AuditSE }
+{ platform:iOS Simulator, arch:x86_64, id:B97653AA-1D6D-4716-9870-EF44F4BB768B, OS:26.5, name:AuditSE }
+2026-12-25 02:04:48.208762+0000 OverlapUITests-Runner[20200:64912] [Default] Running tests...
+2026-12-25 02:04:48.404751+0000 OverlapUITests-Runner[20200:69021] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 02:04:48.441522+0000 OverlapUITests-Runner[20200:69021] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[20200]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107ec8310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1071d0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 02:05:07.133.
+Test Suite 'OverlapUITests.xctest' started at 2026-12-25 02:05:07.135.
+Test Suite 'AuditWalk' started at 2026-12-25 02:05:07.136.
+Test Case '-[OverlapUITests.AuditWalk testI_LargeTextStart]' started.
+    t =     0.00s Start Test at 2026-12-25 02:05:07.140
+2026-12-25 02:06:08.403 xcodebuild[18811:61529] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 02:06:08.405 xcodebuild[18811:61529] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.21s Set Up
+    t =     1.21s Open com.grahamdeno.overlap
+    t =     1.21s     Launch com.grahamdeno.overlap
+/Users/runner/work/overlap/overlap/audit/UITests/AuditWalk.swift:20: error: -[OverlapUITests.AuditWalk testI_LargeTextStart] : Failed to launch <XCUIApplicationImpl: 0x1037b6b40 com.grahamdeno.overlap at /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app> via Xcode: Timed out while launching application via Xcode.
+    t =    76.46s Tear Down
+Test Case '-[OverlapUITests.AuditWalk testI_LargeTextStart]' failed (82.021 seconds).
+Test Suite 'AuditWalk' failed at 2026-12-25 02:06:29.164.
+	 Executed 1 test, with 1 failure (0 unexpected) in 82.021 (82.028) seconds
+Test Suite 'OverlapUITests.xctest' failed at 2026-12-25 02:06:29.170.
+	 Executed 1 test, with 1 failure (0 unexpected) in 82.021 (82.035) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 02:06:29.172.
+	 Executed 1 test, with 1 failure (0 unexpected) in 82.021 (82.039) seconds
+2026-12-25 02:08:03.611 xcodebuild[18811:61529] [MT] IDETestOperationsObserverDebug: 245.276 elapsed -- Testing started completed.
+2026-12-25 02:08:03.613 xcodebuild[18811:61529] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 02:08:03.613 xcodebuild[18811:61529] [MT] IDETestOperationsObserverDebug: 245.276 sec, +245.276 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-AuditWalk-2026.12.25_02-03-47-+0000.xcresult
+
+Failing tests:
+	AuditWalk.testI_LargeTextStart()
+
+** TEST EXECUTE FAILED **
+
+Testing started
