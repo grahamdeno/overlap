@@ -113,6 +113,7 @@ struct TeamClockView: View {
                     ScrollView {
                         VStack(spacing: 0) {
                             Spacer(minLength: 0)
+                            addSomeone
                             rowsCard(groups, date: date, referenceID: refGroupID, meetings: dayShared)
                         }
                         .frame(minHeight: geo.size.height, alignment: .bottom)
@@ -514,6 +515,24 @@ struct TeamClockView: View {
         .padding(20)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .padding(.horizontal, 16)
+    }
+
+    /// Adding the next person, in sight above the rows. It scrolls with them, so it never takes room from the times.
+    private var addSomeone: some View {
+        Button { addingNew = true } label: {
+            Label("Add someone new", systemImage: "person.badge.plus")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.accentDeep)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Theme.accentSoft, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
     }
 
     private func rowsCard(_ groups: [ZoneGroup], date: Date, referenceID: String?, meetings: [SharedMeeting]) -> some View {

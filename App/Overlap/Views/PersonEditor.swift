@@ -7,6 +7,8 @@ struct PersonEditor: View {
 
     @State private var person: Person
     @State private var cityQuery: String
+    /// The city Overlap filled in from this person's own invites. It still needs a tap to be used.
+    @State private var guessedCity: String?
     @State private var emailsText: String
     @State private var photoItem: PhotosPickerItem?
     @State private var newPhoto: Data?
@@ -24,6 +26,36 @@ struct PersonEditor: View {
     }
 
     private var isNew: Bool { !model.people.contains { $0.id == person.id } }
+
+    /// What the text in "Where they work" means right now.
+    private var place: Cities.Entry {
+        Cities.entry(cityQuery, savedCity: person.city, isPlaced: person.isPlaced, guess: guessedCity)
+    }
+
+    /// The person as Save would store them, or nil while the place isn't settled.
+    private var placedPerson: Person? {
+        var p = person
+        switch place {
+        case .unchanged: return p
+        case .place(let c):
+            p.city = c.name
+            p.timeZoneID = c.timeZoneID
+            return p
+        case .empty, .pick, .noMatch: return nil
+        }
+    }
+
+    private var placeNote: String {
+        if let p = placedPerson {
+            let minutes = TimeMath.offsetMinutes(of: p.timeZone, from: .current, at: .now)
+            return "\(p.city): \(TimeMath.offsetWords(minutes)) of you."
+        }
+        switch place {
+        case .pick: return "Pick a match from the list to save."
+        case .noMatch: return "Try a larger city nearby, a country, or a zone like CET."
+        default: return "Pick a city so \(person.firstName.isEmpty ? "they" : person.firstName) can show on the clock."
+        }
+    }
 
     private var goesByBinding: Binding<String> {
         Binding(get: { person.goesBy ?? "" },
@@ -93,6 +125,11 @@ struct PersonEditor: View {
                     TextField("City or zone, like Stuttgart or CET", text: $cityQuery)
                         .autocorrectionDisabled()
                     let matches = Cities.search(cityQuery)
+                    if place == .noMatch {
+                        Text("No match for \u{201C}\(cityQuery.trimmingCharacters(in: .whitespaces))\u{201D}")
+                            .foregroundStyle(Theme.ink)
+                            .frame(minHeight: 44)
+                    }
                     if !(matches.count == 1 && matches[0].name == person.city) {
                         ForEach(matches) { c in
                             Button {
@@ -117,11 +154,7 @@ struct PersonEditor: View {
                 } header: {
                     Text("Where they work")
                 } footer: {
-                    if person.isPlaced {
-                        Text("\(person.city): \(TimeMath.offsetWords(TimeMath.offsetMinutes(of: person.timeZone, from: .current, at: .now))) of you.")
-                    } else {
-                        Text("Pick a city so \(person.firstName.isEmpty ? "they" : person.firstName) can show on the clock.")
-                    }
+                    Text(placeNote)
                 }
                 Section("Working hours, their time") {
                     DatePicker("Starts", selection: minutesBinding(\.workStart), displayedComponents: .hourAndMinute)
@@ -171,12 +204,14 @@ struct PersonEditor: View {
                 if !person.isPlaced, cityQuery.isEmpty,
                    let tz = model.zoneHint(email: person.emails.first, name: person.name) {
                     cityQuery = Cities.displayName(for: tz)
+                    guessedCity = cityQuery
                 }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        guard var person = placedPerson else { return }
                         person.name = person.name.trimmingCharacters(in: .whitespaces)
                         person.emails = emailsText
                             .split(whereSeparator: { $0 == "," || $0 == " " || $0 == ";" })
@@ -191,7 +226,7 @@ struct PersonEditor: View {
                         onSave?(person)
                         dismiss()
                     }
-                    .disabled(person.name.trimmingCharacters(in: .whitespaces).isEmpty || !person.isPlaced)
+                    .disabled(person.name.trimmingCharacters(in: .whitespaces).isEmpty || placedPerson == nil)
                 }
             }
         }
