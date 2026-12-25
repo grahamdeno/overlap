@@ -1,0 +1,584 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test -project Overlap.xcodeproj -scheme Overlap -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'OverlapTests' in project 'Overlap'
+        ➜ Explicit dependency on target 'Overlap' in project 'Overlap'
+    Target 'Overlap' in project 'Overlap'
+        ➜ Explicit dependency on target 'OverlapWidgets' in project 'Overlap'
+    Target 'OverlapWidgets' in project 'Overlap' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/overlap/overlap/App/Overlap/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 88d7b588fa118590ccae45ccdbcd6683
+Build description path: /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/XCBuildData/88d7b588fa118590ccae45ccdbcd6683.xcbuilddata
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/runner/work/overlap/overlap/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /Users/runner/work/overlap/overlap/Overlap.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/runner/work/overlap/overlap/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+ProcessInfoPlistFile /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapWidgets.appex/Info.plist /Users/runner/work/overlap/overlap/Config/Widgets-Info.plist (in target 'OverlapWidgets' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-infoPlistUtility /Users/runner/work/overlap/overlap/Config/Widgets-Info.plist -producttype com.apple.product-type.app-extension -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapWidgets.appex/Info.plist
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/empty-OverlapTests.plist (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/empty-OverlapTests.plist
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests.hmap (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests.DependencyStaticMetadataFileList (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests.DependencyMetadataFileList (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-project-headers.hmap (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-own-target-headers.hmap (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-generated-files.hmap (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-all-target-headers.hmap (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-all-non-framework-target-headers.hmap (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests_const_extract_protocols.json (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.SwiftFileList (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.SwiftConstValuesFileList (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.LinkFileList (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.LinkFileList
+
+MkDir /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    /bin/mkdir -p /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest
+
+WriteAuxiliaryFile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-OutputFileMap.json (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    write-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-OutputFileMap.json
+
+MkDir /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    /bin/mkdir -p /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks/libXCTestBundleInject.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks/XCUnit.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks/XCTest.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks/Testing.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapWidgets.appex /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapWidgets.appex (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapWidgets.appex /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns
+
+SwiftDriver OverlapTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name OverlapTests -Onone @/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/overlap/overlap/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/overlap/overlap/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-generated-files.hmap -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-project-headers.hmap -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-Swift.h -working-directory /Users/runner/work/overlap/overlap -experimental-emit-module-separately -disable-cmo
+
+ProcessInfoPlistFile /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Info.plist /Users/runner/work/overlap/overlap/Config/Info.plist (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-infoPlistUtility /Users/runner/work/overlap/overlap/Config/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/Overlap.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapWidgets.appex -o /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Info.plist
+
+CopySwiftLibs /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Overlap.debug.dylib --scan-folder /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks --scan-folder /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns --scan-folder /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/SystemExtensions --scan-folder /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.deSn0x/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/Overlap.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ValidateEmbeddedBinary /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapWidgets.appex (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapWidgets.appex -info-plist-path /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Info.plist
+
+ProcessInfoPlistFile /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/Info.plist /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/empty-OverlapTests.plist (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-infoPlistUtility /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/empty-OverlapTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/Info.plist
+
+SwiftCompile normal arm64 Compiling\ PlaceEntryTests.swift /Users/runner/work/overlap/overlap/App/OverlapTests/PlaceEntryTests.swift (in target 'OverlapTests' from project 'Overlap')
+
+SwiftCompile normal arm64 /Users/runner/work/overlap/overlap/App/OverlapTests/PlaceEntryTests.swift (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    
+
+SwiftCompile normal arm64 Compiling\ SharedMeetingsTests.swift /Users/runner/work/overlap/overlap/App/OverlapTests/SharedMeetingsTests.swift (in target 'OverlapTests' from project 'Overlap')
+SwiftCompile normal arm64 /Users/runner/work/overlap/overlap/App/OverlapTests/SharedMeetingsTests.swift (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ OverlapTests (in target 'OverlapTests' from project 'Overlap')
+
+EmitSwiftModule normal arm64 (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    
+
+SwiftCompile normal arm64 Compiling\ LayoutTests.swift,\ OverlapTests.swift /Users/runner/work/overlap/overlap/App/OverlapTests/LayoutTests.swift /Users/runner/work/overlap/overlap/App/OverlapTests/OverlapTests.swift (in target 'OverlapTests' from project 'Overlap')
+SwiftCompile normal arm64 /Users/runner/work/overlap/overlap/App/OverlapTests/LayoutTests.swift (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    
+
+SwiftCompile normal arm64 /Users/runner/work/overlap/overlap/App/OverlapTests/OverlapTests.swift (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for OverlapTests (in target 'OverlapTests' from project 'Overlap')
+
+SwiftDriver\ Compilation\ Requirements OverlapTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name OverlapTests -Onone @/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/overlap/overlap/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/overlap/overlap/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-generated-files.hmap -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-project-headers.hmap -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-Swift.h -working-directory /Users/runner/work/overlap/overlap -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling PlaceEntryTests.swift (in target 'OverlapTests' from project 'Overlap')
+
+SwiftMergeGeneratedHeaders /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources/OverlapTests-Swift.h /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-Swift.h (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-Swift.h -o /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources/OverlapTests-Swift.h
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftmodule (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftmodule /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftdoc (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftdoc /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.abi.json (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.abi.json /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftsourceinfo (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftsourceinfo /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/OverlapTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling SharedMeetingsTests.swift (in target 'OverlapTests' from project 'Overlap')
+
+SwiftDriverJobDiscovery normal arm64 Compiling LayoutTests.swift, OverlapTests.swift (in target 'OverlapTests' from project 'Overlap')
+
+SwiftDriver\ Compilation OverlapTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name OverlapTests -Onone @/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/overlap/overlap/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/overlap/overlap/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/overlap/overlap/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-generated-files.hmap -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests-project-headers.hmap -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-Swift.h -working-directory /Users/runner/work/overlap/overlap -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/OverlapTests normal (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Overlap -Xlinker -object_path_lto -Xlinker /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.swiftmodule @/Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/Overlap.debug.dylib -o /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/OverlapTests
+
+CopySwiftLibs /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/OverlapTests --scan-folder /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/Frameworks --scan-folder /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/PlugIns --scan-folder /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/SystemExtensions --scan-folder /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.deSn0x/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.deSn0x/Metal.xctoolchain --module-name OverlapTests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.grahamdeno.overlap.tests --output /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/OverlapTests --dependency-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests_dependency_info.dat --stringsdata-file /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.SwiftFileList --metadata-file-list /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/Objects-normal/arm64/OverlapTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-25 02:58:58.323 appintentsmetadataprocessor[3767:14595] Starting appintentsmetadataprocessor export
+2026-12-25 02:58:58.347 appintentsmetadataprocessor[3767:14595] Extracted no relevant App Intents symbols, skipping writing output
+
+AppIntentsSSUTraining (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/Info.plist --temp-dir-path /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/ssu --bundle-id com.grahamdeno.overlap.tests --product-path /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest --extracted-metadata-path /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/overlap/overlap/build/dd/Build/Intermediates.noindex/Overlap.build/Debug-iphonesimulator/OverlapTests.build/OverlapTests.DependencyMetadataFileList --source-file /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest/Info.plist --archive-ssu-assets
+2026-12-25 02:58:58.375 appintentsnltrainingprocessor[3768:14599] Parsing options for appintentsnltrainingprocessor
+2026-12-25 02:58:58.376 appintentsnltrainingprocessor[3768:14599] Starting AppIntents SSU YAML Generation
+2026-12-25 02:58:58.377 appintentsnltrainingprocessor[3768:14599] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-RegisterExecutionPolicyException /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest
+
+Touch /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest (in target 'OverlapTests' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    /usr/bin/touch -c /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app/PlugIns/OverlapTests.xctest
+
+Validate /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app (in target 'Overlap' from project 'Overlap')
+    cd /Users/runner/work/overlap/overlap
+    builtin-validationUtility /Users/runner/work/overlap/overlap/build/dd/Build/Products/Debug-iphonesimulator/Overlap.app -shallow-bundle -infoplist-subpath Info.plist
+
+2026-12-25 03:02:30.568053+0000 Overlap[4679:19783] [unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: client is not entitled
+2026-12-25 03:02:30.568519+0000 Overlap[4679:19783] [unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: client is not entitled
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-25 03:02:32.061537+0000 Overlap[4679:19783] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-25 03:02:33.471767+0000 Overlap[4679:19783] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-25 03:02:33.524310+0000 Overlap[4679:19783] [error] building pipeline primitive_color-fia6ca8feba4 took 1.462156 seconds
+2026-12-25 03:02:33.618507+0000 Overlap[4679:21517] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 03:02:33.791760+0000 Overlap[4679:21518] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-25 03:02:34.337414+0000 Overlap[4679:19783] [unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: client is not entitled
+2026-12-25 03:02:34.337766+0000 Overlap[4679:19783] [unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: client is not entitled
+Test Suite 'All tests' started at 2026-12-25 03:02:39.203.
+Test Suite 'OverlapTests.xctest' started at 2026-12-25 03:02:39.205.
+Test Suite 'AppearanceTests' started at 2026-12-25 03:02:39.205.
+Test Case '-[OverlapTests.AppearanceTests testOptionsAndOrder]' started.
+Test Case '-[OverlapTests.AppearanceTests testOptionsAndOrder]' passed (0.003 seconds).
+Test Case '-[OverlapTests.AppearanceTests testRawValuesMatchUIKit]' started.
+Test Case '-[OverlapTests.AppearanceTests testRawValuesMatchUIKit]' passed (0.003 seconds).
+Test Case '-[OverlapTests.AppearanceTests testUnknownStoredValueFallsBackToMatchIPhone]' started.
+Test Case '-[OverlapTests.AppearanceTests testUnknownStoredValueFallsBackToMatchIPhone]' passed (0.002 seconds).
+Test Suite 'AppearanceTests' passed at 2026-12-25 03:02:39.216.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.011) seconds
+Test Suite 'CopyNameTests' started at 2026-12-25 03:02:39.217.
+Test Case '-[OverlapTests.CopyNameTests testCopyFallsBackToYou]' started.
+Test Case '-[OverlapTests.CopyNameTests testCopyFallsBackToYou]' passed (0.003 seconds).
+Test Case '-[OverlapTests.CopyNameTests testCopyUsesYourName]' started.
+Test Case '-[OverlapTests.CopyNameTests testCopyUsesYourName]' passed (0.004 seconds).
+Test Case '-[OverlapTests.CopyNameTests testDayTag]' started.
+Test Case '-[OverlapTests.CopyNameTests testDayTag]' passed (0.003 seconds).
+Test Suite 'CopyNameTests' passed at 2026-12-25 03:02:39.418.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.010 (0.201) seconds
+Test Suite 'CopyTextTests' started at 2026-12-25 03:02:39.419.
+Test Case '-[OverlapTests.CopyTextTests testCopyListsEachZoneWithNames]' started.
+Test Case '-[OverlapTests.CopyTextTests testCopyListsEachZoneWithNames]' passed (0.020 seconds).
+Test Suite 'CopyTextTests' passed at 2026-12-25 03:02:39.630.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.020 (0.212) seconds
+Test Suite 'DayTests' started at 2026-12-25 03:02:39.630.
+Test Case '-[OverlapTests.DayTests testCopyNamesTheDayWhenNotToday]' started.
+Test Case '-[OverlapTests.DayTests testCopyNamesTheDayWhenNotToday]' passed (0.002 seconds).
+Test Case '-[OverlapTests.DayTests testSameDayTomorrowAndLater]' started.
+Test Case '-[OverlapTests.DayTests testSameDayTomorrowAndLater]' passed (0.002 seconds).
+Test Suite 'DayTests' passed at 2026-12-25 03:02:39.637.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.004 (0.007) seconds
+Test Suite 'DirectoryNameTests' started at 2026-12-25 03:02:39.638.
+Test Case '-[OverlapTests.DirectoryNameTests testCompanyAndArmyEntriesMerge]' started.
+Test Case '-[OverlapTests.DirectoryNameTests testCompanyAndArmyEntriesMerge]' passed (2.402 seconds).
+Test Case '-[OverlapTests.DirectoryNameTests testContractorAndCivilian]' started.
+Test Case '-[OverlapTests.DirectoryNameTests testContractorAndCivilian]' passed (0.001 seconds).
+Test Case '-[OverlapTests.DirectoryNameTests testNameInParenthesesIsWhatTheyGoBy]' started.
+Test Case '-[OverlapTests.DirectoryNameTests testNameInParenthesesIsWhatTheyGoBy]' passed (0.001 seconds).
+Test Case '-[OverlapTests.DirectoryNameTests testOfficerWithRank]' started.
+Test Case '-[OverlapTests.DirectoryNameTests testOfficerWithRank]' passed (0.001 seconds).
+Test Case '-[OverlapTests.DirectoryNameTests testOtherNamesAreLeftAlone]' started.
+Test Case '-[OverlapTests.DirectoryNameTests testOtherNamesAreLeftAlone]' passed (0.001 seconds).
+Test Case '-[OverlapTests.DirectoryNameTests testSavedArmyNameIsCleanedAndStillMatches]' started.
+Test Case '-[OverlapTests.DirectoryNameTests testSavedArmyNameIsCleanedAndStillMatches]' passed (0.003 seconds).
+Test Case '-[OverlapTests.DirectoryNameTests testWarrantOfficerAndTwoWordLastName]' started.
+Test Case '-[OverlapTests.DirectoryNameTests testWarrantOfficerAndTwoWordLastName]' passed (0.001 seconds).
+Test Suite 'DirectoryNameTests' passed at 2026-12-25 03:02:42.050.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 2.409 (2.412) seconds
+Test Suite 'FromNowTests' started at 2026-12-25 03:02:42.050.
+Test Case '-[OverlapTests.FromNowTests testCountsWholeClockMinutes]' started.
+Test Case '-[OverlapTests.FromNowTests testCountsWholeClockMinutes]' passed (0.001 seconds).
+Test Case '-[OverlapTests.FromNowTests testLaterEarlierAndNow]' started.
+Test Case '-[OverlapTests.FromNowTests testLaterEarlierAndNow]' passed (0.001 seconds).
+Test Suite 'FromNowTests' passed at 2026-12-25 03:02:43.347.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (1.297) seconds
+Test Suite 'InsightTests' started at 2026-12-25 03:02:43.348.
+Test Case '-[OverlapTests.InsightTests testBestStartFindsSharedHours]' started.
+Test Case '-[OverlapTests.InsightTests testBestStartFindsSharedHours]' passed (0.004 seconds).
+Test Case '-[OverlapTests.InsightTests testCleanName]' started.
+Test Case '-[OverlapTests.InsightTests testCleanName]' passed (0.002 seconds).
+Test Suite 'InsightTests' passed at 2026-12-25 03:02:43.356.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+Test Suite 'InviteListTests' started at 2026-12-25 03:02:43.357.
+Test Case '-[OverlapTests.InviteListTests testOrganizerAlsoAttendingCountsOncePerMeeting]' started.
+Test Case '-[OverlapTests.InviteListTests testOrganizerAlsoAttendingCountsOncePerMeeting]' passed (1.854 seconds).
+Test Case '-[OverlapTests.InviteListTests testOrganizersAreIncludedAndFrequentFirst]' started.
+Test Case '-[OverlapTests.InviteListTests testOrganizersAreIncludedAndFrequentFirst]' passed (0.001 seconds).
+Test Case '-[OverlapTests.InviteListTests testSameEmailCountsOnce]' started.
+Test Case '-[OverlapTests.InviteListTests testSameEmailCountsOnce]' passed (0.001 seconds).
+Test Case '-[OverlapTests.InviteListTests testSameNameWithoutEmailCountsOnce]' started.
+Test Case '-[OverlapTests.InviteListTests testSameNameWithoutEmailCountsOnce]' passed (0.001 seconds).
+Test Suite 'InviteListTests' passed at 2026-12-25 03:02:45.215.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.856 (1.858) seconds
+Test Suite 'LayoutTests' started at 2026-12-25 03:02:45.219.
+Test Case '-[OverlapTests.LayoutTests testCardFitsAtDefaultTextSize]' started.
+Test Case '-[OverlapTests.LayoutTests testCardFitsAtDefaultTextSize]' passed (0.031 seconds).
+Test Case '-[OverlapTests.LayoutTests testCardFitsAtLargestAccessibilityTextSize]' started.
+Test Case '-[OverlapTests.LayoutTests testCardFitsAtLargestAccessibilityTextSize]' passed (0.018 seconds).
+Test Case '-[OverlapTests.LayoutTests testCardFitsWhileSettingAnotherZone]' started.
+Test Case '-[OverlapTests.LayoutTests testCardFitsWhileSettingAnotherZone]' passed (0.006 seconds).
+Test Case '-[OverlapTests.LayoutTests testCardHeightStaysTheSameAsTheTimeMoves]' started.
+Test Case '-[OverlapTests.LayoutTests testCardHeightStaysTheSameAsTheTimeMoves]' passed (0.045 seconds).
+Test Case '-[OverlapTests.LayoutTests testTimePillSplitsAmPm]' started.
+Test Case '-[OverlapTests.LayoutTests testTimePillSplitsAmPm]' passed (0.008 seconds).
+Test Suite 'LayoutTests' passed at 2026-12-25 03:02:45.330.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.108 (0.111) seconds
+Test Suite 'OnePointOhTests' started at 2026-12-25 03:02:45.330.
+Test Case '-[OverlapTests.OnePointOhTests testDemoTeamsUseOnlyDemoPeople]' started.
+Test Case '-[OverlapTests.OnePointOhTests testDemoTeamsUseOnlyDemoPeople]' passed (0.001 seconds).
+Test Case '-[OverlapTests.OnePointOhTests testFirstStepFollowsCalendarAccess]' started.
+Test Case '-[OverlapTests.OnePointOhTests testFirstStepFollowsCalendarAccess]' passed (0.001 seconds).
+Test Case '-[OverlapTests.OnePointOhTests testNamesSummary]' started.
+Test Case '-[OverlapTests.OnePointOhTests testNamesSummary]' passed (02026-12-25 03:02:51.952894+0000 Overlap[4679:21523] [Client] XPC connection interrupted
+.002 seconds).
+Test Case '-[OverlapTests.OnePointOhTests testOffsetOnADay]' started.
+Test Case '-[OverlapTests.OnePointOhTests testOffsetOnADay]' passed (0.002 seconds).
+Test Case '-[OverlapTests.OnePointOhTests testPlaceholderTeamNames]' started.
+Test Case '-[OverlapTests.OnePointOhTests testPlaceholderTeamNames]' passed (0.001 seconds).
+Test Case '-[OverlapTests.OnePointOhTests testRulerLabelsInAnotherZone]' started.
+Test Case '-[OverlapTests.OnePointOhTests testRulerLabelsInAnotherZone]' passed (0.004 seconds).
+Test Case '-[OverlapTests.OnePointOhTests testSharedLineWords]' started.
+Test Case '-[OverlapTests.OnePointOhTests testSharedLineWords]' passed (0.003 seconds).
+Test Case '-[OverlapTests.OnePointOhTests testTeamNameFromMeeting]' started.
+Test Case '-[OverlapTests.OnePointOhTests testTeamNameFromMeeting]' passed (0.039 seconds).
+Test Suite 'OnePointOhTests' passed at 2026-12-25 03:02:58.316.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.054 (12.986) seconds
+Test Suite 'OverlapBandTests' started at 2026-12-25 03:02:58.317.
+Test Case '-[OverlapTests.OverlapBandTests testNoSharedWindowWithFarZones]' started.
+Test Case '-[OverlapTests.OverlapBandTests testNoSharedWindowWithFarZones]' passed (0.003 seconds).
+Test Case '-[OverlapTests.OverlapBandTests testQuickZoneMatching]' started.
+Test Case '-[OverlapTests.OverlapBandTests testQuickZoneMatching]' passed (0.003 seconds).
+Test Case '-[OverlapTests.OverlapBandTests testQuickZonePlacesSomeone]' started.
+Test Case '-[OverlapTests.OverlapBandTests testQuickZonePlacesSomeone]' passed (0.000 seconds).
+Test Case '-[OverlapTests.OverlapBandTests testSharedWindowAcrossUSZones]' started.
+Test Case '-[OverlapTests.OverlapBandTests testSharedWindowAcrossUSZones]' passed (1.223 seconds).
+Test Case '-[OverlapTests.OverlapBandTests testUnplacedPeopleDoNotBlockTheBand]' started.
+Test Case '-[OverlapTests.OverlapBandTests testUnplacedPeopleDoNotBlockTheBand]' passed (0.003 seconds).
+Test Suite 'OverlapBandTests' passed at 2026-12-25 03:02:59.558.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.232 (1.241) seconds
+Test Suite 'PeopleDetailTests' started at 2026-12-25 03:02:59.558.
+Test Case '-[OverlapTests.PeopleDetailTests testCopyUsesNickname]' started.
+Test Case '-[OverlapTests.PeopleDetailTests testCopyUsesNickname]' passed (0.001 seconds).
+Test Case '-[OverlapTests.PeopleDetailTests testDifferentNamesStaySeparate]' started.
+Test Case '-[OverlapTests.PeopleDetailTests testDifferentNamesStaySeparate]' passed (0.001 seconds).
+Test Case '-[OverlapTests.PeopleDetailTests testLastCommaFirstMatchesFirstLast]' started.
+Test Case '-[OverlapTests.PeopleDetailTests testLastCommaFirstMatchesFirstLast]' passed (0.004 seconds).
+Test Case '-[OverlapTests.PeopleDetailTests testNicknameIsShown]' started.
+Test Case '-[OverlapTests.PeopleDetailTests testNicknameIsShown]' passed (0.001 seconds).
+Test Case '-[OverlapTests.PeopleDetailTests testOneWordNamesAreNeverMerged]' started.
+Test Case '-[OverlapTests.PeopleDetailTests testOneWordNamesAreNeverMerged]' passed (0.001 seconds).
+Test Case '-[OverlapTests.PeopleDetailTests testPeopleSavedBefore07StillLoad]' started.
+Test Case '-[OverlapTests.PeopleDetailTests testPeopleSavedBefore07StillLoad]' passed (0.006 seconds).
+Test Case '-[OverlapTests.PeopleDetailTests testSameFullNameWithTwoEmailsShowsOnce]' started.
+Test Case '-[OverlapTests.PeopleDetailTests testSameFullNameWithTwoEmailsShowsOnce]' passed (3.048 seconds).
+Test Case '-[OverlapTests.PeopleDetailTests testSavedPersonFoundByEitherEmail]' started.
+Test Case '-[OverlapTests.PeopleDetailTests testSavedPersonFoundByEitherEmail]' passed (0.001 seconds).
+Test Case '-[OverlapTests.PeopleDetailTests testSearchByNameOrEmail]' started.
+Test Case '-[OverlapTests.PeopleDetailTests testSearchByNameOrEmail]' passed (0.002 seconds).
+Test Suite 'PeopleDetailTests' passed at 2026-12-25 03:03:02.639.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.065 (3.081) seconds
+Test Suite 'PlaceEntryTests' started at 2026-12-25 03:03:02.639.
+Test Case '-[OverlapTests.PlaceEntryTests testAGuessNeedsATap]' started.
+Test Case '-[OverlapTests.PlaceEntryTests testAGuessNeedsATap]' passed (0.036 seconds).
+Test Case '-[OverlapTests.PlaceEntryTests testAmbiguousPlacesAskForAPick]' started.
+Test Case '-[OverlapTests.PlaceEntryTests testAmbiguousPlacesAskForAPick]' passed (0.233 seconds).
+Test Case '-[OverlapTests.PlaceEntryTests testEveryListedZoneExists]' started.
+Test Case '-[OverlapTests.PlaceEntryTests testEveryListedZoneExists]' passed (0.008 seconds).
+Test Case '-[OverlapTests.PlaceEntryTests testPlacesTheAuditCouldNotFind]' started.
+Test Case '-[OverlapTests.PlaceEntryTests testPlacesTheAuditCouldNotFind]' passed (0.042 seconds).
+Test Case '-[OverlapTests.PlaceEntryTests testSavedPlaceStaysSavable]' started.
+Test Case '-[OverlapTests.PlaceEntryTests testSavedPlaceStaysSavable]' passed (0.002 seconds).
+Test Case '-[OverlapTests.PlaceEntryTests testTypingAnotherCityOverASavedOneUsesIt]' started.
+Test Case '-[OverlapTests.PlaceEntryTests testTypingAnotherCityOverASavedOneUsesIt]' passed (0.001 seconds).
+Test Case '-[OverlapTests.PlaceEntryTests testUnsettledTextNeverKeepsTheOldCity]' started.
+Test Case '-[OverlapTests.PlaceEntryTests testUnsettledTextNeverKeepsTheOldCity]' passed (2.541 seconds).
+Test Case '-[OverlapTests.PlaceEntryTests testZoneNamesAreUnchanged]' started.
+Test Case '-[OverlapTests.PlaceEntryTests testZoneNamesAreUnchanged]' passed (0.001 seconds).
+Test Suite 'PlaceEntryTests' passed at 2026-12-25 03:03:06.248.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.864 (3.609) seconds
+Test Suite 'ProTests' started at 2026-12-25 03:03:06.250.
+Test Case '-[OverlapTests.ProTests testFreeKeepsOneTeam]' started.
+Test Case '-[OverlapTests.ProTests testFreeKeepsOneTeam]' passed (0.003 seconds).
+Test Case '-[OverlapTests.ProTests testRulerHandPlacesNeedleAwayFromThumb]' started.
+Test Case '-[OverlapTests.ProTests testRulerHandPlacesNeedleAwayFromThumb]' passed (0.001 seconds).
+Test Case '-[OverlapTests.ProTests testWidgetSnapshotGroupsZones]' started.
+Test Case '-[OverlapTests.ProTests testWidgetSnapshotGroupsZones]' passed (0.103 seconds).
+Test Suite 'ProTests' passed at 2026-12-25 03:03:06.360.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.108 (0.109) seconds
+Test Suite 'QuickInputTests' started at 2026-12-25 03:03:06.360.
+Test Case '-[OverlapTests.QuickInputTests testAddPerson]' started.
+Test Case '-[OverlapTests.QuickInputTests testAddPerson]' passed (0.029 seconds).
+Test Case '-[OverlapTests.QuickInputTests testConvertForCityAndZone]' started.
+Test Case '-[OverlapTests.QuickInputTests testConvertForCityAndZone]' passed (0.002 seconds).
+Test Case '-[OverlapTests.QuickInputTests testConvertForPerson]' started.
+Test Case '-[OverlapTests.QuickInputTests testConvertForPerson]' passed (0.001 seconds).
+Test Case '-[OverlapTests.QuickInputTests testNothing]' started.
+Test Case '-[OverlapTests.QuickInputTests testNothing]' passed (0.003 seconds).
+Test Suite 'QuickInputTests' passed at 2026-12-25 03:03:06.398.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.035 (0.037) seconds
+Test Suite 'SettingsOrderTests' started at 2026-12-25 03:03:06.430.
+Test Case '-[OverlapTests.SettingsOrderTests testSectionOrder]' started.
+Test Case '-[OverlapTests.SettingsOrderTests testSectionOrder]' passed (0.007 seconds).
+Test Suite 'SettingsOrderTests' passed at 2026-12-25 03:03:06.438.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'SharedHoursTests' started at 2026-12-25 03:03:06.438.
+Test Case '-[OverlapTests.SharedHoursTests testLengthWords]' started.
+Test Case '-[OverlapTests.SharedHoursTests testLengthWords]' passed (0.002 seconds).
+Test Case '-[OverlapTests.SharedHoursTests testNoOverlapIsEmpty]' started.
+Test Case '-[OverlapTests.SharedHoursTests testNoOverlapIsEmpty]' passed (0.001 seconds).
+Test Case '-[OverlapTests.SharedHoursTests testOneTimeZoneIsItsOwnWorkingDay]' started.
+Test Case '-[OverlapTests.SharedHoursTests testOneTimeZoneIsItsOwnWorkingDay]' passed (0.002 seconds).
+Test Suite 'SharedHoursTests' passed at 2026-12-25 03:03:06.447.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+Test Suite 'SharedMeetingsColumnTests' started at 2026-12-25 03:03:08.042.
+Test Case '-[OverlapTests.SharedMeetingsColumnTests testBlockMatchesNeedleOnADayAfterAClockChange]' started.
+Test Case '-[OverlapTests.SharedMeetingsColumnTests testBlockMatchesNeedleOnADayAfterAClockChange]' passed (0.001 seconds).
+Test Suite 'SharedMeetingsColumnTests' passed at 2026-12-25 03:03:08.044.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'SharedMeetingsTests' started at 2026-12-25 03:03:08.044.
+Test Case '-[OverlapTests.SharedMeetingsTests testBlockLandsRightOnADaylightSavingDay]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testBlockLandsRightOnADaylightSavingDay]' passed (0.002 seconds).
+Test Case '-[OverlapTests.SharedMeetingsTests testDemoMeetingsAreTodayOnlyAndMadeUp]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testDemoMeetingsAreTodayOnlyAndMadeUp]' passed (0.044 seconds).
+Test Case '-[OverlapTests.SharedMeetingsTests testHostileTitleIsOneLineOfPlainText]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testHostileTitleIsOneLineOfPlainText]' passed (0.002 seconds).
+Test Case '-[OverlapTests.SharedMeetingsTests testMeetingCrossingMidnightIsClippedToEachDay]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testMeetingCrossingMidnightIsClippedToEachDay]' passed (0.003 seconds).
+Test Case '-[OverlapTests.SharedMeetingsTests testMeetingWithPacificTeammateLandsAtTheRightTime]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testMeetingWithPacificTeammateLandsAtTheRightTime]' passed (0.002 seconds).
+Test Case '-[OverlapTests.SharedMeetingsTests testMembersListedInTeamOrder]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testMembersListedInTeamOrder]' passed (0.295 seconds).
+Test Case '-[OverlapTests.SharedMeetingsTests testNoAccessMeansNoMeetings]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testNoAccessMeansNoMeetings]' passed (0.001 seconds).
+Test Case '-[OverlapTests.SharedMeetingsTests testOnlyMeetingsWithTeamMembersCountMatchedByEmailThenName]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testOnlyMeetingsWithTeamMembersCountMatchedByEmailThenName]' passed (0.001 seconds).
+Test Case '-[OverlapTests.SharedMeetingsTests testTeammateInNoMeetingGetsNoLine]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testTeammateInNoMeetingGetsNoLine]' passed (0.001 seconds).
+Test Case '-[OverlapTests.SharedMeetingsTests testYourCardWording]' started.
+Test Case '-[OverlapTests.SharedMeetingsTests testYourCardWording]' passed (0.001 seconds).
+Test Suite 'SharedMeetingsTests' passed at 2026-12-25 03:03:08.468.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.350 (0.424) seconds
+Test Suite 'TeamClockTests' started at 2026-12-25 03:03:08.468.
+Test Case '-[OverlapTests.TeamClockTests testDifferentHoursSplitAZone]' started.
+Test Case '-[OverlapTests.TeamClockTests testDifferentHoursSplitAZone]' passed (0.001 seconds).
+Test Case '-[OverlapTests.TeamClockTests testFarthestFirstAndAheadWinsTies]' started.
+Test Case '-[OverlapTests.TeamClockTests testFarthestFirstAndAheadWinsTies]' passed (0.002 seconds).
+Test Case '-[OverlapTests.TeamClockTests testGroupsByZoneAndHours]' started.
+Test Case '-[OverlapTests.TeamClockTests testGroupsByZoneAndHours]' passed (0.009 seconds).
+Test Case '-[OverlapTests.TeamClockTests testHourDifferenceText]' started.
+Test Case '-[OverlapTests.TeamClockTests testHourDifferenceText]' passed (0.119 seconds).
+Test Case '-[OverlapTests.TeamClockTests testStatusWordsAndSymbols]' started.
+Test Case '-[OverlapTests.TeamClockTests testStatusWordsAndSymbols]' passed (0.003 seconds).
+Test Case '-[OverlapTests.TeamClockTests testUnplacedPeopleStayOffTheClock]' started.
+Test Case '-[OverlapTests.TeamClockTests testUnplacedPeopleStayOffTheClock]' passed (0.005 seconds).
+Test Case '-[OverlapTests.TeamClockTests testZoneName]' started.
+Test Case '-[OverlapTests.TeamClockTests testZoneName]' passed (0.019 seconds).
+Test Suite 'TeamClockTests' passed at 2026-12-25 03:03:08.635.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.158 (0.167) seconds
+Test Suite 'TeamEditorDataTests' started at 2026-12-25 03:03:08.636.
+Test Case '-[OverlapTests.TeamEditorDataTests testFirstNameAloneInSettingsDoesNotHideOthers]' started.
+Test Case '-[OverlapTests.TeamEditorDataTests testFirstNameAloneInSettingsDoesNotHideOthers]' passed (0.001 seconds).
+Test Case '-[OverlapTests.TeamEditorDataTests testRepeatingMeetingsGroupIntoOneSeries]' started.
+Test Case '-[OverlapTests.TeamEditorDataTests testRepeatingMeetingsGroupIntoOneSeries]' passed (0.002 seconds).
+Test Case '-[OverlapTests.TeamEditorDataTests testYouNeverAppearEvenUnderYourOtherAddress]' started.
+Test Case '-[OverlapTests.TeamEditorDataTests testYouNeverAppearEvenUnderYourOtherAddress]' passed (0.002 seconds).
+Test Case '-[OverlapTests.TeamEditorDataTests testYourFullNameFromSettingsIsLeftOut]' started.
+Test Case '-[OverlapTests.TeamEditorDataTests testYourFullNameFromSettingsIsLeftOut]' passed (0.002 seconds).
+Test Suite 'TeamEditorDataTests' passed at 2026-12-25 03:03:08.881.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.008 (0.245) seconds
+Test Suite 'TeamMigrationTests' started at 2026-12-25 03:03:09.447.
+Test Case '-[OverlapTests.TeamMigrationTests testEmptySavedListAlsoMigrates]' started.
+Test Case '-[OverlapTests.TeamMigrationTests testEmptySavedListAlsoMigrates]' passed (0.001 seconds).
+Test Case '-[OverlapTests.TeamMigrationTests testEveryoneGoesIntoMyTeam]' started.
+Test Case '-[OverlapTests.TeamMigrationTests testEveryoneGoesIntoMyTeam]' passed (0.003 seconds).
+Test Case '-[OverlapTests.TeamMigrationTests testSavedTeamsAreKept]' started.
+Test Case '-[OverlapTests.TeamMigrationTests testSavedTeamsAreKept]' passed (0.003 seconds).
+Test Case '-[OverlapTests.TeamMigrationTests testTeamsSurviveSaving]' started.
+Test Case '-[OverlapTests.TeamMigrationTests testTeamsSurviveSaving]' passed (0.004 seconds).
+Test Suite 'TeamMigrationTests' passed at 2026-12-25 03:03:11.062.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.011 (1.615) seconds
+Test Suite 'TeamOrderTests' started at 2026-12-25 03:03:11.063.
+Test Case '-[OverlapTests.TeamOrderTests testDragDown]' started.
+Test Case '-[OverlapTests.TeamOrderTests testDragDown]' passed (0.003 seconds).
+Test Case '-[OverlapTests.TeamOrderTests testDragUp]' started.
+Test Case '-[OverlapTests.TeamOrderTests testDragUp]' passed (0.001 seconds).
+Test Case '-[OverlapTests.TeamOrderTests testNudge]' started.
+Test Case '-[OverlapTests.TeamOrderTests testNudge]' passed (0.001 seconds).
+Test Case '-[OverlapTests.TeamOrderTests testNudgeAtTheEndsDoesNothing]' started.
+Test Case '-[OverlapTests.TeamOrderTests testNudgeAtTheEndsDoesNothing]' passed (0.001 seconds).
+Test Suite 'TeamOrderTests' passed at 2026-12-25 03:03:11.217.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.154) seconds
+Test Suite 'TimeMathTests' started at 2026-12-25 03:03:11.217.
+Test Case '-[OverlapTests.TimeMathTests testClockChangeGapInMarch]' started.
+Test Case '-[OverlapTests.TimeMathTests testClockChangeGapInMarch]' passed (0.001 seconds).
+Test Case '-[OverlapTests.TimeMathTests testClockFormats]' started.
+Test Case '-[OverlapTests.TimeMathTests testClockFormats]' passed (0.001 seconds).
+Test Case '-[OverlapTests.TimeMathTests testDayShift]' started.
+Test Case '-[OverlapTests.TimeMathTests testDayShift]' passed (0.001 seconds).
+Test Case '-[OverlapTests.TimeMathTests testOffsetLabels]' started.
+Test Case '-[OverlapTests.TimeMathTests testOffsetLabels]' passed (0.002 seconds).
+Test Case '-[OverlapTests.TimeMathTests testOffsetsInWinter]' started.
+Test Case '-[OverlapTests.TimeMathTests testOffsetsInWinter]' passed (0.001 seconds).
+Test Case '-[OverlapTests.TimeMathTests testStages]' started.
+Test Case '-[OverlapTests.TimeMathTests testStages]' passed (0.000 seconds).
+Test Suite 'TimeMathTests' passed at 2026-12-25 03:03:11.322.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.006 (0.104) seconds
+Test Suite 'OverlapTests.xctest' passed at 2026-12-25 03:03:11.322.
+	 Executed 106 tests, with 0 failures (0 unexpected) in 12.333 (32.117) seconds
+Test Suite 'All tests' passed at 2026-12-25 03:03:11.323.
+	 Executed 106 tests, with 0 failures (0 unexpected) in 12.333 (32.121) seconds
+2026-12-25 03:03:15.834 xcodebuild[3574:13953] [MT] IDETestOperationsObserverDebug: 257.381 elapsed -- Testing started completed.
+2026-12-25 03:03:15.835 xcodebuild[3574:13953] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 03:03:15.835 xcodebuild[3574:13953] [MT] IDETestOperationsObserverDebug: 257.381 sec, +257.381 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-Overlap-2026.12.25_02-58-48-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

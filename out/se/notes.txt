@@ -1,0 +1,6 @@
+J 0: Save enabled: true
+J 1: shot one-person
+J 1: Add on main: exists true, hittable true
+J 1: Save enabled: true
+J 2: shot two-people
+J 2: Rows: Day: Thursday, Dec 24 | Teams | Settings | Copy times |  | My team, 2 people | Add someone new | Rosa M., Barcelona. Central European, 6 hours ahead. 4:29 am Fri, night. | Alex R., London. United Kingdom, 5 hours ahead. 3:29 am Fri, night. | 4:29, am, Night · Fri | 3:29, am, Night · Fri

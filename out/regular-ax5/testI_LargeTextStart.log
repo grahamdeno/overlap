@@ -1,0 +1,129 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Overlap.xcodeproj -scheme AuditWalk -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd "-only-testing:OverlapUITests/AuditWalk/testI_LargeTextStart"
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-25 03:17:26.574058+0000 OverlapUITests-Runner[33655:101570] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 03:17:28.509.
+2026-12-25 03:17:31.173 xcodebuild[32297:98070] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 03:17:31.173 xcodebuild[32297:98070] [MT] IDELaunchParametersSnapshot: no debugger version
+Test Suite 'OverlapUITests.xctest' started at 2026-12-25 03:17:28.511.
+Test Suite 'AuditWalk' started at 2026-12-25 03:17:28.511.
+Test Case '-[OverlapUITests.AuditWalk testI_LargeTextStart]' started.
+    t =     0.00s Start Test at 2026-12-25 03:17:28.513
+    t =     0.11s Set Up
+    t =     0.11s Open com.grahamdeno.overlap
+    t =     0.11s     Launch com.grahamdeno.overlap
+objc[33655]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1063f0310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106354398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     7.71s         Setting up automation session
+    t =    19.37s         Wait for com.grahamdeno.overlap to idle
+    t =    28.67s Find the Window (First Match)
+    t =    28.76s Checking existence of `"Start from a meeting" Button`
+    t =    28.86s Checking existence of `"Start from a meeting" Button`
+    t =    28.93s Find the "Start from a meeting" Button
+    t =    29.05s Checking existence of `"Start from a meeting" Button`
+    t =    29.10s Find the "Start from a meeting" Button
+    t =    29.18s Find the Window (First Match)
+    t =    29.21s Checking existence of `"Add someone new" Button`
+    t =    29.26s Checking existence of `"Add someone new" Button`
+    t =    29.33s Find the "Add someone new" Button
+    t =    29.42s Checking existence of `"Add someone new" Button`
+    t =    29.51s Find the "Add someone new" Button
+    t =    29.59s Swipe up Target Application 'com.grahamdeno.overlap'
+    t =    29.59s     Wait for com.grahamdeno.overlap to idle
+    t =    29.59s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    29.64s     Check for interrupting elements affecting "Overlap" Application
+    t =    29.69s     Synthesize event
+    t =    30.15s     Wait for com.grahamdeno.overlap to idle
+    t =    31.04s Find the Window (First Match)
+    t =    31.06s Checking existence of `"Start from a meeting" Button`
+    t =    31.12s Checking existence of `"Start from a meeting" Button`
+    t =    31.18s Find the "Start from a meeting" Button
+    t =    31.28s Checking existence of `"Start from a meeting" Button`
+    t =    31.33s Find the "Start from a meeting" Button
+    t =    31.49s Find the Window (First Match)
+    t =    31.59s Checking existence of `"Add someone new" Button`
+    t =    31.66s Checking existence of `"Add someone new" Button`
+    t =    31.73s Find the "Add someone new" Button
+    t =    31.82s Checking existence of `"Add someone new" Button`
+    t =    31.87s Find the "Add someone new" Button
+    t =    31.94s Swipe down Target Application 'com.grahamdeno.overlap'
+    t =    31.94s     Wait for com.grahamdeno.overlap to idle
+    t =    31.95s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    31.98s     Check for interrupting elements affecting "Overlap" Application
+    t =    32.03s     Synthesize event
+    t =    32.45s     Wait for com.grahamdeno.overlap to idle
+    t =    32.46s Waiting 5.0s for "Start from a meeting" Button to exist
+    t =    33.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Start from a meeting" Button`
+    t =    33.50s         Checking existence of `"Start from a meeting" Button`
+    t =    33.56s Find the "Start from a meeting" Button
+    t =    33.67s Tap "Start from a meeting" Button
+    t =    33.67s     Wait for com.grahamdeno.overlap to idle
+    t =    33.67s     Find the "Start from a meeting" Button
+    t =    33.75s     Check for interrupting elements affecting "Start from a meeting" Button
+    t =    33.81s     Synthesize event
+    t =    34.15s     Wait for com.grahamdeno.overlap to idle
+    t =    36.51s Find the Window (First Match)
+    t =    36.54s Checking existence of `"Continue" Button`
+    t =    37.01s Checking existence of `"Continue" Button`
+    t =    37.58s Find the "Continue" Button
+    t =    38.01s Checking existence of `"Continue" Button`
+    t =    38.32s Find the "Continue" Button
+    t =    38.92s Find the Window (First Match)
+    t =    38.96s Checking existence of `"Add people yourself" Button`
+    t =    39.28s Checking existence of `"Add people yourself" Button`
+    t =    39.48s Find the "Add people yourself" Button
+    t =    39.69s Checking existence of `"Add people yourself" Button`
+    t =    39.89s Find the "Add people yourself" Button
+    t =    40.17s Waiting 5.0s for "Continue" Button to exist
+    t =    41.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    41.19s         Checking existence of `"Continue" Button`
+    t =    41.57s Find the "Continue" Button
+    t =    42.01s Tap "Continue" Button
+    t =    42.01s     Wait for com.grahamdeno.overlap to idle
+    t =    42.01s     Find the "Continue" Button
+    t =    42.24s     Check for interrupting elements affecting "Continue" Button
+    t =    42.34s     Synthesize event
+    t =    42.67s     Wait for com.grahamdeno.overlap to idle
+    t =    45.70s Waiting 5.0s for Button (First Match) to exist
+    t =    46.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    46.72s         Checking existence of `Button (First Match)`
+    t =    46.84s Find the Button (First Match)
+    t =    46.96s Tap "Don’t Allow" Button
+    t =    46.96s     Wait for com.apple.springboard to idle
+    t =    46.96s     Find the "Don’t Allow" Button
+    t =    47.07s     Check for interrupting elements affecting "Don’t Allow" Button
+    t =    47.16s     Synthesize event
+    t =    47.55s     Wait for com.apple.springboard to idle
+    t =    50.77s Find the Window (First Match)
+    t =    50.81s Checking existence of `"Open Settings" Button`
+    t =    51.14s Checking existence of `"Open Settings" Button`
+    t =    51.39s Find the "Open Settings" Button
+    t =    51.64s Checking existence of `"Open Settings" Button`
+    t =    51.85s Find the "Open Settings" Button
+    t =    52.06s Find the Window (First Match)
+    t =    52.09s Checking existence of `"Add people yourself" Button`
+    t =    52.30s Checking existence of `"Add people yourself" Button`
+    t =    52.53s Find the "Add people yourself" Button
+    t =    52.81s Checking existence of `"Add people yourself" Button`
+    t =    53.06s Find the "Add people yourself" Button
+    t =    53.33s Tear Down
+Test Case '-[OverlapUITests.AuditWalk testI_LargeTextStart]' passed (53.653 seconds).
+Test Suite 'AuditWalk' passed at 2026-12-25 03:18:22.167.
+	 Executed 1 test, with 0 failures (0 unexpected) in 53.653 (53.655) seconds
+Test Suite 'OverlapUITests.xctest' passed at 2026-12-25 03:18:22.167.
+	 Executed 1 test, with 0 failures (0 unexpected) in 53.653 (53.657) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 03:18:22.167.
+	 Executed 1 test, with 0 failures (0 unexpected) in 53.653 (53.658) seconds
+2026-12-25 03:18:23.565 xcodebuild[32297:98070] [MT] IDETestOperationsObserverDebug: 75.732 elapsed -- Testing started completed.
+2026-12-25 03:18:23.565 xcodebuild[32297:98070] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 03:18:23.565 xcodebuild[32297:98070] [MT] IDETestOperationsObserverDebug: 75.732 sec, +75.732 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-AuditWalk-2026.12.25_03-16-59-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

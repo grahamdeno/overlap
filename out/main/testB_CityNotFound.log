@@ -1,0 +1,157 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Overlap.xcodeproj -scheme AuditWalk -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd "-only-testing:OverlapUITests/AuditWalk/testB_CityNotFound"
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-25 03:07:36.826154+0000 OverlapUITests-Runner[10738:40253] [Default] Running tests...
+2026-12-25 03:07:36.966089+0000 OverlapUITests-Runner[10738:42359] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 03:07:37.010505+0000 OverlapUITests-Runner[10738:42359] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[10738]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10964c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1089dc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 03:07:49.476.
+Test Suite 'OverlapUITests.xctest' started at 2026-12-25 03:07:49.476.
+Test Suite 'AuditWalk' started at 2026-12-25 03:07:49.476.
+Test Case '-[OverlapUITests.AuditWalk testB_CityNotFound]' started.
+    t =     0.00s Start Test at 2026-12-25 03:07:49.477
+    t =     1.25s Set Up
+    t =     1.26s Open com.grahamdeno.overlap
+    t =     1.26s     Launch com.grahamdeno.overlap
+2026-12-25 03:07:52.943 xcodebuild[7320:30646] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 03:07:52.945 xcodebuild[7320:30646] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    11.69s         Setting up automation session
+    t =    23.24s         Wait for com.grahamdeno.overlap to idle
+    t =    30.01s Waiting 5.0s for "Add someone new" Button to exist
+    t =    31.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Add someone new" Button`
+    t =    31.03s         Checking existence of `"Add someone new" Button`
+    t =    31.22s Find the "Add someone new" Button
+    t =    31.42s Tap "Add someone new" Button
+    t =    31.42s     Wait for com.grahamdeno.overlap to idle
+    t =    31.42s     Find the "Add someone new" Button
+    t =    31.55s     Check for interrupting elements affecting "Add someone new" Button
+    t =    31.68s     Synthesize event
+    t =    32.12s     Wait for com.grahamdeno.overlap to idle
+    t =    32.94s Waiting 5.0s for "Name" TextField to exist
+    t =    33.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Name" TextField`
+    t =    33.98s         Checking existence of `"Name" TextField`
+    t =    34.97s Find the "Name" TextField
+    t =    35.33s Tap "Name" TextField
+    t =    35.33s     Wait for com.grahamdeno.overlap to idle
+    t =    35.33s     Find the "Name" TextField
+    t =    35.83s     Check for interrupting elements affecting "Name" TextField
+    t =    35.98s     Synthesize event
+    t =    36.28s     Wait for com.grahamdeno.overlap to idle
+    t =    38.53s Type 'Rosa Marti' into "Name" TextField
+    t =    38.54s     Wait for com.grahamdeno.overlap to idle
+    t =    38.64s     Find the "Name" TextField
+    t =    40.84s     Check for interrupting elements affecting "Name" TextField
+    t =    41.00s     Synthesize event
+    t =    41.37s     Wait for com.grahamdeno.overlap to idle
+    t =    41.46s Checking existence of `Keyboard (First Match)`
+    t =    41.58s Find the Keyboard (First Match)
+    t =    41.65s Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    42.45s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    43.11s Press Target Application 'com.grahamdeno.overlap'[0.50, 0.42] for 0.1 seconds, then drag to Target Application 'com.grahamdeno.overlap'[0.50, 0.42] -> (0.0, -110.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    43.11s     Wait for com.grahamdeno.overlap to idle
+    t =    43.13s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    43.27s     Check for interrupting elements affecting "Overlap" Application
+    t =    43.40s     Synthesize event
+    t =    43.41s         Find the Target Application 'com.grahamdeno.overlap'
+    t =    43.52s         Find the Target Application 'com.grahamdeno.overlap'
+    t =    43.64s         Find the Target Application 'com.grahamdeno.overlap'
+    t =    43.74s         Find the Target Application 'com.grahamdeno.overlap'
+    t =    43.88s         Find the Target Application 'com.grahamdeno.overlap'
+    t =    44.51s     Wait for com.grahamdeno.overlap to idle
+    t =    46.83s Checking existence of `Keyboard (First Match)`
+    t =    46.89s Find the Keyboard (First Match)
+    t =    46.93s Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    47.35s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    47.71s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    48.11s Waiting 5.0s for "City or zone, like Stuttgart or CET" TextField to exist
+    t =    49.18s     Checking `Expect predicate `existsNoRetry == 1` for object "City or zone, like Stuttgart or CET" TextField`
+    t =    49.19s         Checking existence of `"City or zone, like Stuttgart or CET" TextField`
+    t =    49.62s Find the "City or zone, like Stuttgart or CET" TextField
+    t =    50.02s Tap "City or zone, like Stuttgart or CET" TextField
+    t =    50.03s     Wait for com.grahamdeno.overlap to idle
+    t =    50.03s     Find the "City or zone, like Stuttgart or CET" TextField
+    t =    50.39s     Check for interrupting elements affecting "City or zone, like Stuttgart or CET" TextField
+    t =    50.53s     Synthesize event
+    t =    50.84s     Wait for com.grahamdeno.overlap to idle
+    t =    51.15s Checking existence of `Keyboard (First Match)`
+    t =    51.24s Type 'Barcelona' into Target Application 'com.grahamdeno.overlap'
+    t =    51.24s     Wait for com.grahamdeno.overlap to idle
+    t =    51.26s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    51.38s     Check for interrupting elements affecting "Overlap" Application
+    t =    51.51s     Synthesize event
+    t =    51.51s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    52.22s     Wait for com.grahamdeno.overlap to idle
+    t =    52.52s Checking existence of `Keyboard (First Match)`
+    t =    53.91s Find the "Save" Button
+    t =    54.43s Checking existence of `Keyboard (First Match)`
+    t =    54.53s Type 'India' into Target Application 'com.grahamdeno.overlap'
+    t =    54.53s     Wait for com.grahamdeno.overlap to idle
+    t =    54.53s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    54.70s     Check for interrupting elements affecting "Overlap" Application
+    t =    54.82s     Synthesize event
+    t =    54.83s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    55.36s     Wait for com.grahamdeno.overlap to idle
+    t =    56.43s Checking existence of `Keyboard (First Match)`
+    t =    57.61s Find the "Save" Button
+    t =    57.85s Checking existence of `Keyboard (First Match)`
+    t =    57.90s Type 'Texas' into Target Application 'com.grahamdeno.overlap'
+    t =    57.90s     Wait for com.grahamdeno.overlap to idle
+    t =    57.90s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    58.03s     Check for interrupting elements affecting "Overlap" Application
+    t =    58.14s     Synthesize event
+    t =    58.15s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    58.60s     Wait for com.grahamdeno.overlap to idle
+    t =    59.38s Checking existence of `Keyboard (First Match)`
+    t =    60.40s Find the "Save" Button
+    t =    60.65s Checking existence of `Keyboard (First Match)`
+    t =    60.69s Type 'Zzyzx' into Target Application 'com.grahamdeno.overlap'
+    t =    60.69s     Wait for com.grahamdeno.overlap to idle
+    t =    60.69s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    61.08s     Check for interrupting elements affecting "Overlap" Application
+    t =    61.67s     Synthesize event
+    t =    61.68s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    62.21s     Wait for com.grahamdeno.overlap to idle
+    t =    62.90s Checking existence of `Keyboard (First Match)`
+    t =    63.95s Find the "Save" Button
+    t =    64.17s Checking existence of `Keyboard (First Match)`
+    t =    64.20s Type 'Milwaukee' into Target Application 'com.grahamdeno.overlap'
+    t =    64.20s     Wait for com.grahamdeno.overlap to idle
+    t =    64.21s     Find the Target Application 'com.grahamdeno.overlap'
+    t =    64.32s     Check for interrupting elements affecting "Overlap" Application
+    t =    64.46s     Synthesize event
+    t =    64.47s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    65.01s     Wait for com.grahamdeno.overlap to idle
+    t =    67.63s Checking existence of `Keyboard (First Match)`
+    t =    69.23s Find the "Save" Button
+    t =    70.39s Waiting 5.0s for "Save" Button to exist
+    t =    71.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    71.42s         Checking existence of `"Save" Button`
+    t =    71.77s Find the "Save" Button
+    t =    72.17s Tap "Save" Button
+    t =    72.17s     Wait for com.grahamdeno.overlap to idle
+    t =    72.18s     Find the "Save" Button
+    t =    72.60s     Check for interrupting elements affecting "Save" Button
+    t =    73.00s     Synthesize event
+    t =    73.37s     Wait for com.grahamdeno.overlap to idle
+    t =    75.30s Tear Down
+Test Case '-[OverlapUITests.AuditWalk testB_CityNotFound]' passed (75.879 seconds).
+Test Suite 'AuditWalk' passed at 2026-12-25 03:09:05.358.
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.879 (75.881) seconds
+Test Suite 'OverlapUITests.xctest' passed at 2026-12-25 03:09:05.359.
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.879 (75.882) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 03:09:05.359.
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.879 (75.883) seconds
+2026-12-25 03:09:07.208 xcodebuild[7320:30646] [MT] IDETestOperationsObserverDebug: 216.178 elapsed -- Testing started completed.
+2026-12-25 03:09:07.209 xcodebuild[7320:30646] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 03:09:07.209 xcodebuild[7320:30646] [MT] IDETestOperationsObserverDebug: 216.178 sec, +216.178 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/overlap/overlap/build/dd/Logs/Test/Test-AuditWalk-2026.12.25_03-05-11-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
