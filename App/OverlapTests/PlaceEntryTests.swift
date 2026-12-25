@@ -27,6 +27,7 @@ final class PlaceEntryTests: XCTestCase {
 
     func testAGuessNeedsATap() {
         XCTAssertEqual(entry("Berlin", guess: "Berlin"), .pick)
+        XCTAssertEqual(entry("GMT+5", guess: "GMT+5"), .noMatch)
         XCTAssertEqual(entry("Munich", guess: "Berlin"), .place(City(name: "Munich", timeZoneID: "Europe/Berlin")))
     }
 
@@ -41,7 +42,8 @@ final class PlaceEntryTests: XCTestCase {
 
     /// A place on several clocks, or a name two places share, is never settled without a pick.
     func testAmbiguousPlacesAskForAPick() {
-        for name in ["Texas", "Canada", "Florida", "Australia", "Spain", "Georgia", "Washington", "Birmingham"] {
+        for name in ["Texas", "Canada", "Florida", "Australia", "Spain", "Georgia", "Washington", "Birmingham",
+                     "Newcastle", "Durham", "Richmond", "Valencia", "St Petersburg", "Saint Petersburg"] {
             XCTAssertEqual(entry(name), .pick, name)
         }
         XCTAssertTrue(Cities.search("Texas").allSatisfy { $0.name.hasPrefix("Texas") })

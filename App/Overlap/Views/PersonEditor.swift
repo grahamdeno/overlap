@@ -130,7 +130,7 @@ struct PersonEditor: View {
                             .foregroundStyle(Theme.ink)
                             .frame(minHeight: 44)
                     }
-                    if !(matches.count == 1 && matches[0].name == person.city) {
+                    if !(place == .unchanged && matches.count == 1) {
                         ForEach(matches) { c in
                             Button {
                                 person.city = c.name
@@ -190,6 +190,9 @@ struct PersonEditor: View {
                 Text("They come off every team, and their picture is removed. This can't be undone.")
             }
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: place == .noMatch) { _, missing in
+                if missing { AccessibilityNotification.Announcement("No match. \(placeNote)").post() }
+            }
             .onChange(of: photoItem) { _, item in
                 guard let item else { return }
                 Task {

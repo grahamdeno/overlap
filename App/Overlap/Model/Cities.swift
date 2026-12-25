@@ -74,13 +74,14 @@ enum Cities {
         ("Cleveland", "America/New_York"), ("Cincinnati", "America/New_York"), ("Buffalo", "America/New_York"),
         ("Rochester, New York", "America/New_York"), ("Albany", "America/New_York"),
         ("Syracuse", "America/New_York"), ("Hartford", "America/New_York"), ("Providence", "America/New_York"),
-        ("Newark", "America/New_York"), ("Richmond", "America/New_York"), ("Virginia Beach", "America/New_York"),
-        ("Greensboro", "America/New_York"), ("Durham", "America/New_York"), ("Savannah", "America/New_York"),
+        ("Newark", "America/New_York"), ("Richmond, Virginia", "America/New_York"), ("Virginia Beach", "America/New_York"),
+        ("Greensboro", "America/New_York"), ("Durham, North Carolina", "America/New_York"), ("Savannah", "America/New_York"),
         ("Charleston", "America/New_York"), ("Greenville", "America/New_York"), ("Knoxville", "America/New_York"),
-        ("Akron", "America/New_York"), ("Dayton", "America/New_York"), ("Toledo", "America/New_York"),
+        ("Akron", "America/New_York"), ("Dayton", "America/New_York"), ("Toledo, Ohio", "America/New_York"),
         ("Fort Lauderdale", "America/New_York"), ("West Palm Beach", "America/New_York"),
         ("Fort Myers", "America/New_York"), ("St. Petersburg, Florida", "America/New_York"),
-        ("Cambridge, Massachusetts", "America/New_York"), ("Worcester", "America/New_York"),
+        ("Saint Petersburg, Florida", "America/New_York"),
+        ("Cambridge, Massachusetts", "America/New_York"), ("Worcester, Massachusetts", "America/New_York"),
         ("Portland, Maine", "America/New_York"), ("Burlington", "America/New_York"),
         ("Springfield, Massachusetts", "America/New_York"), ("Fort Eisenhower", "America/New_York"),
         ("Fort Drum", "America/New_York"), ("Fort Stewart", "America/New_York"),
@@ -105,7 +106,7 @@ enum Cities {
         ("Palo Alto", "America/Los_Angeles"), ("Santa Barbara", "America/Los_Angeles"),
         ("Reno", "America/Los_Angeles"), ("Eugene", "America/Los_Angeles"), ("Fort Irwin", "America/Los_Angeles"),
         ("Ottawa", "America/Toronto"), ("Quebec City", "America/Toronto"), ("Hamilton, Ontario", "America/Toronto"),
-        ("Mississauga", "America/Toronto"), ("Waterloo", "America/Toronto"),
+        ("Mississauga", "America/Toronto"), ("Waterloo, Ontario", "America/Toronto"),
         ("Calgary", "America/Edmonton"),
         ("Victoria, British Columbia", "America/Vancouver"),
         ("Saskatoon", "America/Regina"),
@@ -117,7 +118,7 @@ enum Cities {
         ("Birmingham, UK", "Europe/London"), ("Manchester", "Europe/London"), ("Leeds", "Europe/London"),
         ("Liverpool", "Europe/London"), ("Bristol", "Europe/London"), ("Sheffield", "Europe/London"),
         ("Edinburgh", "Europe/London"), ("Glasgow", "Europe/London"), ("Cardiff", "Europe/London"),
-        ("Cambridge, UK", "Europe/London"), ("Oxford", "Europe/London"), ("Newcastle", "Europe/London"),
+        ("Cambridge, UK", "Europe/London"), ("Oxford", "Europe/London"), ("Newcastle, UK", "Europe/London"),
         ("Nottingham", "Europe/London"),
         ("Cork", "Europe/Dublin"), ("Galway", "Europe/Dublin"),
         ("Porto", "Europe/Lisbon"),
@@ -135,7 +136,7 @@ enum Cities {
         ("Bern", "Europe/Zurich"),
         ("Milan", "Europe/Rome"), ("Turin", "Europe/Rome"), ("Florence", "Europe/Rome"), ("Bologna", "Europe/Rome"),
         ("Venice", "Europe/Rome"), ("Aviano", "Europe/Rome"),
-        ("Barcelona", "Europe/Madrid"), ("Valencia", "Europe/Madrid"), ("Seville", "Europe/Madrid"),
+        ("Barcelona", "Europe/Madrid"), ("Valencia, Spain", "Europe/Madrid"), ("Seville", "Europe/Madrid"),
         ("Malaga", "Europe/Madrid"), ("Bilbao", "Europe/Madrid"),
         ("Krakow", "Europe/Warsaw"), ("Wroclaw", "Europe/Warsaw"), ("Gdansk", "Europe/Warsaw"),
         ("Lodz", "Europe/Warsaw"), ("Katowice", "Europe/Warsaw"), ("Rzeszow", "Europe/Warsaw"),
@@ -148,7 +149,7 @@ enum Cities {
         ("Thessaloniki", "Europe/Athens"),
         ("Lviv", "Europe/Kyiv"), ("Odesa", "Europe/Kyiv"),
         ("Ankara", "Europe/Istanbul"), ("Izmir", "Europe/Istanbul"),
-        ("Saint Petersburg, Russia", "Europe/Moscow"),
+        ("Saint Petersburg, Russia", "Europe/Moscow"), ("St. Petersburg, Russia", "Europe/Moscow"),
         ("Haifa", "Asia/Jerusalem"),
         ("Jeddah", "Asia/Riyadh"), ("Dammam", "Asia/Riyadh"),
         ("Sharjah", "Asia/Dubai"),
@@ -368,7 +369,9 @@ enum Cities {
         guard !key.isEmpty else { return [] }
         var results: [City] = []
         if let code = codes[key] { results.append(City(name: code.0, timeZoneID: code.1)) }
-        let prefix = all.filter { normalize($0.name).hasPrefix(key) }
+        // The full name leads, so "India" isn't listed under "Indianapolis".
+        let exact = all.filter { normalize($0.name) == key }
+        let prefix = exact + all.filter { normalize($0.name) != key && normalize($0.name).hasPrefix(key) }
         let contains = all.filter { !normalize($0.name).hasPrefix(key) && normalize($0.name).contains(key) }
         for c in prefix + contains where !results.contains(c) {
             results.append(c)
@@ -397,7 +400,7 @@ enum Cities {
         let key = normalize(text)
         if key.isEmpty { return .empty }
         if isPlaced, key == normalize(savedCity) { return .unchanged }
-        if let guess, key == normalize(guess) { return .pick }
+        if let guess, key == normalize(guess) { return search(text).isEmpty ? .noMatch : .pick }
         if let city = match(text) { return .place(city) }
         return search(text).isEmpty ? .noMatch : .pick
     }
