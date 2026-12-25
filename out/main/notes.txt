@@ -1,0 +1,19 @@
+H 0: Save enabled: true
+H 1: shot row-open
+H 2: shot edit-open
+H 3: shot typed-tokyo
+H 3: Save enabled: false
+H 4: shot after-save
+H 4: Rows: Day: Thursday, Dec 24 | Teams | Settings | Copy times |  | My team, 1 people | Add someone new | Alex R., Tokyo. Japan Standard, 14 hours ahead. 12:06 pm Fri, working hours. | 12:06, pm, In hours · Fri
+J 0: Save enabled: true
+J 1: shot one-person
+J 1: Add on main: exists true, hittable true
+J 1: Save enabled: true
+J 2: shot two-people
+J 2: Rows: Day: Thursday, Dec 24 | Teams | Settings | Copy times |  | My team, 2 people | Add someone new | Rosa M., Barcelona. Central European, 6 hours ahead. 4:10 am Fri, night. | Alex R., London. United Kingdom, 5 hours ahead. 3:10 am Fri, night. | 4:10, am, Night · Fri | 3:10, am, Night · Fri
+C 1: shot why-calendar
+C 2: shot system-prompt
+C 2: Prompt buttons: 
+C 2: MISSING Don't Allow
+C 3: shot after-deny
+C 4: shot by-hand-after-deny

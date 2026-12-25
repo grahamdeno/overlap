@@ -1,0 +1,20 @@
+I 1: shot first-screen
+I 1: Start from a meeting: exists true, hittable true, frame (36.0, 380.3333333333333, 330.0, 63.99999999999994), window (0.0, 0.0, 402.0, 874.0)
+I 1: Add someone new: exists true, hittable true, frame (36.0, 456.33333333333326, 330.0, 44.0), window (0.0, 0.0, 402.0, 874.0)
+I 2: shot first-screen-swiped
+I 2: Start from a meeting: exists true, hittable true, frame (36.0, 380.3333333333333, 330.0, 63.99999999999994), window (0.0, 0.0, 402.0, 874.0)
+I 2: Add someone new: exists true, hittable true, frame (36.0, 456.33333333333326, 330.0, 44.0), window (0.0, 0.0, 402.0, 874.0)
+I 3: shot why-calendar
+I 3: Continue: exists true, hittable true, frame (24.0, 704.0, 354.0, 64.0), window (0.0, 0.0, 402.0, 874.0)
+I 3: Add people yourself: exists true, hittable true, frame (24.0, 776.0, 354.0, 48.0), window (0.0, 0.0, 402.0, 874.0)
+I 4: shot calendar-off
+I 4: Open Settings: exists true, hittable true, frame (24.0, 704.0, 354.0, 64.0), window (0.0, 0.0, 402.0, 874.0)
+I 4: Add people yourself: exists true, hittable true, frame (24.0, 776.0, 354.0, 48.0), window (0.0, 0.0, 402.0, 874.0)
+J 0: Save enabled: true
+J 1: shot one-person
+J 1: Add on main: exists true, hittable false
+J 1: not hittable: Add someone new on main
+J 1: MISSING Name field
+J 1: city field not reached
+J 1: MISSING city field
+J 1: MISSING city choice Barcelona
