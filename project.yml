@@ -66,7 +66,26 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.grahamdeno.overlap.tests
         GENERATE_INFOPLIST_FILE: YES
+  OverlapUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - audit/UITests
+    dependencies:
+      - target: Overlap
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.grahamdeno.overlap.uitests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
+  AuditWalk:
+    build:
+      targets:
+        Overlap: all
+        OverlapUITests: [test]
+    test:
+      targets:
+        - OverlapUITests
   Overlap:
     build:
       targets:

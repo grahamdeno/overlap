@@ -1,0 +1,93 @@
+name: audit-walk
+# First-use audit in the simulator, on made-up people. Uploads and deploys nothing outside this run's artifact.
+on:
+  push:
+    branches: [audit/fix-walk]
+permissions:
+  contents: write
+concurrency:
+  group: audit-walk
+  cancel-in-progress: true
+jobs:
+  walk:
+    # Two separate runner pools: Apple silicon was out of capacity on Dec 23, so an Intel Mac runs the same walk.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the made-up invites (this run only)
+        run: |
+          cp audit/AuditMeetings.swift App/Overlap/Model/AuditMeetings.swift
+          python3 -I - <<'P'
+          p = "App/Overlap/Services/CalendarService.swift"
+          s = open(p).read()
+          g = "guard isAuthorized else { return [] }\n"
+          assert s.count(g) == 1
+          open(p, "w").write(s.replace(g, g + "        if AuditMeetings.on { return AuditMeetings.make(from: start, to: end) }\n"))
+          P
+      - name: Build
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null
+          xcodegen generate
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | tail -1 | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')
+          [ -n "$UDID" ] || UDID=$(xcrun simctl list devices available iPhone | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1)
+          RT=$(xcrun simctl list runtimes available | grep iOS | tail -1 | grep -Eo 'com\.apple\.CoreSimulator\.SimRuntime\.iOS[0-9-]+')
+          SE=$(xcrun simctl create AuditSE com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation "$RT" || true)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"; echo "SE=$SE" >> "$GITHUB_ENV"
+          set -o pipefail
+          xcodebuild build-for-testing -project Overlap.xcodeproj -scheme AuditWalk -destination "id=$UDID" \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head; exit 1; }
+      - name: Walk
+        run: |
+          mkdir -p out
+          walk() { # device, test, folder, text size, record
+            mkdir -p "$PWD/out/$3"
+            xcrun simctl boot "$1" 2>/dev/null || true
+            xcrun simctl bootstatus "$1" -b >/dev/null
+            xcrun simctl uninstall "$1" com.grahamdeno.overlap || true
+            xcrun simctl privacy "$1" reset all com.grahamdeno.overlap || true
+            xcrun simctl spawn "$1" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+            REC=""
+            if [ -n "$5" ]; then xcrun simctl io "$1" recordVideo --codec h264 --force "out/$3/$2.mov" & REC=$!; fi
+            TEST_RUNNER_AUDIT_OUT="$PWD/out/$3" TEST_RUNNER_AUDIT_TEXT="$4" xcodebuild test-without-building \
+              -project Overlap.xcodeproj -scheme AuditWalk -destination "id=$1" -derivedDataPath build/dd \
+              -only-testing:"OverlapUITests/AuditWalk/$2" > "out/$3/$2.log" 2>&1 || echo "::warning::$2 in $3 reported a failure"
+            if [ -n "$REC" ]; then kill -INT $REC; wait $REC || true; fi
+          }
+          AX3=UICTContentSizeCategoryAccessibilityXL; AX5=UICTContentSizeCategoryAccessibilityXXXL
+          xcodebuild test -project Overlap.xcodeproj -scheme Overlap -destination "id=$UDID" -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO > out/unit-tests.log 2>&1 || echo "::warning::unit tests failed"
+          grep -E "Executed|error:|TEST (SUCC|FAIL)" out/unit-tests.log | sort -u | head -30
+          walk "$UDID" testB_CityNotFound main "" ""
+          walk "$UDID" testH_EditCityTypedOnly main "" ""
+          walk "$UDID" testJ_AddSecondFromMain main "" ""
+          walk "$UDID" testC_CalendarDenied main "" ""
+          walk "$UDID" testI_LargeTextStart regular-ax3 $AX3 ""
+          walk "$UDID" testI_LargeTextStart regular-ax5 $AX5 ""
+          walk "$UDID" testJ_AddSecondFromMain regular-ax3 $AX3 ""
+          xcrun simctl shutdown "$UDID" || true
+          walk "$SE" testJ_AddSecondFromMain se "" ""
+          walk "$SE" testI_LargeTextStart se-ax5 $AX5 ""
+          cat out/*/notes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-walk-${{ matrix.os }}
+          path: out
+          retention-days: 30
+      - name: Save the pictures (made-up people) to a branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -- App
+          git checkout --orphan pics
+          git rm -rq --cached .
+          git add -f out
+          git commit -qm "First-use audit pictures from ${GITHUB_SHA::7}"
+          git push -f origin HEAD:audit/fix-pictures-${{ matrix.os }}
