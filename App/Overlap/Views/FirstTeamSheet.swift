@@ -123,56 +123,59 @@ struct FirstTeamSheet: View {
     // MARK: Steps
 
     private var reason: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: "calendar")
-                .font(.system(size: 34))
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
-            Text("Read your calendar on this iPhone?")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(Theme.ink)
-            Text("Overlap looks at your meetings to find who is invited, so you can pick your team. Later, it shows which of your meetings your teammates are in. It reads meeting times, titles and invitees on this iPhone only. Nothing is sent anywhere, and Overlap never changes your calendar.")
-                .font(.body)
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Button {
-                Task {
-                    await model.requestCalendar()
-                    step = model.isCalendarAuthorized ? .pick : .calendarOff
-                }
-            } label: {
-                Text("Continue").font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
+        calendarStep(symbol: "calendar", tint: Theme.accent, title: "Read your calendar on this iPhone?",
+                     text: "Overlap looks at your meetings to find who is invited, so you can pick your team. Later, it shows which of your meetings your teammates are in. It reads meeting times, titles and invitees on this iPhone only. Nothing is sent anywhere, and Overlap never changes your calendar.",
+                     action: "Continue") {
+            Task {
+                await model.requestCalendar()
+                step = model.isCalendarAuthorized ? .pick : .calendarOff
             }
-            .buttonStyle(.borderedProminent)
-            wideButton("Add people yourself") { addByHand() }
         }
-        .padding(24)
     }
 
     private var calendarOff: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: "calendar.badge.exclamationmark")
-                .font(.system(size: 34))
-                .foregroundStyle(Theme.muted)
-                .accessibilityHidden(true)
-            Text("Calendar access is off")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(Theme.ink)
-            Text("Turn it on in Settings to start from a meeting, or add people yourself.")
-                .font(.body)
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Button {
-                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-            } label: {
-                Text("Open Settings").font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
-            }
-            .buttonStyle(.borderedProminent)
-            wideButton("Add people yourself") { addByHand() }
+        calendarStep(symbol: "calendar.badge.exclamationmark", tint: Theme.muted, title: "Calendar access is off",
+                     text: "Turn it on in Settings to start from a meeting, or add people yourself.",
+                     action: "Open Settings") {
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         }
-        .padding(24)
+    }
+
+    /// Words that scroll, with both buttons always on screen below them, at every text size.
+    private func calendarStep(symbol: String, tint: Color, title: String, text: String, action: String,
+                              onAction: @escaping () -> Void) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Image(systemName: symbol)
+                    .font(.system(size: 34))
+                    .foregroundStyle(tint)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(text)
+                    .font(.body)
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 8) {
+                Button(action: onAction) {
+                    Text(action).font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(.borderedProminent)
+                wideButton("Add people yourself") { addByHand() }
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
+            .background(Theme.ground)
+        }
     }
 
     private func wideButton(_ title: String, action: @escaping () -> Void) -> some View {
